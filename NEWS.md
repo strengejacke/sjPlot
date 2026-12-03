@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Added `show.method` to `tab_corr()` to hide the correlation method footer (#974).
+
 * Fixed random-effect intervals in `plot_model()` for `glmmTMB` models with one or more grouping factors (#978).
 
 * Fixed corrupted labels in the inline HTML output of `view_df()` (#953).
