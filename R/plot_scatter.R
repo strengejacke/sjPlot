@@ -288,9 +288,11 @@ scatter_helper <- function(
     }
   }
 
-  # try to automatically set labels is not passed as parameter
+  # Plain character groups get labels from the plotted factor levels below.
+  grl <- sjlabelled::get_labels(grp, attr.only = TRUE)
+  auto.char.labels <- is.null(legend.labels) && is.character(grp) && is.null(grl)
 
-  if (is.null(legend.labels) && !is.null(grp)) {
+  if (is.null(legend.labels) && !is.null(grp) && !auto.char.labels) {
     legend.labels <- sjlabelled::get_labels(
       grp,
       attr.only = FALSE,
@@ -345,9 +347,6 @@ scatter_helper <- function(
     # we don't need legend here
     show.legend <- FALSE
   }
-
-  # get value labels from attribute
-  grl <- sjlabelled::get_labels(grp, attr.only = TRUE)
 
   # simple data frame
   dat <- stats::na.omit(data.frame(x = x, y = y, grp = grp))
@@ -479,10 +478,17 @@ scatter_helper <- function(
     scp <- scp + ggplot2::facet_wrap(~grp)
   }
 
+  # The palette was built before filtering out incomplete rows.
+  pal.len <- if (auto.char.labels) {
+    dplyr::n_distinct(grp, na.rm = TRUE)
+  } else {
+    length(legend.labels)
+  }
+
   sj.setGeomColors(
     scp,
     colors,
-    length(legend.labels),
+    pal.len,
     show.legend,
     legend.labels
   )
