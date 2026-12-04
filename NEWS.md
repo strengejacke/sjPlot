@@ -18,6 +18,8 @@
 * Corrected documentation for `tab_model()` and `plot_model()` regarding the
   `p.adjust` argument.
 
+* Fixed mislabeled model groups in `plot_models()` (#903).
+
 # sjPlot 2.8.17
 
 ## Bug fixes
