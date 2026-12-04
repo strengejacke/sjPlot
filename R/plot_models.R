@@ -250,7 +250,8 @@ plot_models <- function(
     m.labels <- suppressMessages(tidy_label(m.labels))
   }
 
-  ff$group <- as.factor(ff$group)
+  # Keep the original model indices when assigning labels.
+  ff$group <- factor(ff$group, levels = as.character(seq_along(fl)))
   levels(ff$group) <- m.labels
 
   # reverse group, to plot correct order from top to bottom

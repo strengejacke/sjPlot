@@ -372,6 +372,17 @@ tab_model <- function(
   auto.transform <- missing(transform)
   ci.lvl <- ifelse(is.null(show.ci), .95, show.ci)
 
+  format_number <- function(x) {
+    formatted <- sprintf("%.*f", digits, x)
+    negative <- grepl("^-\\d", formatted)
+    formatted[negative] <- sprintf("%s%s", paste0(minus.sign, ""), substring(formatted[negative], 2L))
+    formatted
+  }
+
+  format_ci <- function(low, high) {
+    sprintf("%s%s%s", format_number(low), ci.hyphen, format_number(high))
+  }
+
   copos <- which("est" == col.order)
   if (!sjmisc::is_empty(copos)) col.order[copos] <- "estimate"
 
@@ -478,14 +489,7 @@ tab_model <- function(
 
       if (all(c("conf.low", "conf.high") %in% names(dat))) {
         dat <- dat |>
-          dplyr::mutate(conf.int = sprintf(
-            "%.*f%s%.*f",
-            digits,
-            .data$conf.low,
-            ci.hyphen,
-            digits,
-            .data$conf.high
-          )) |>
+          dplyr::mutate(conf.int = format_ci(.data$conf.low, .data$conf.high)) |>
           dplyr::select(-.data$conf.low, -.data$conf.high)
       }
 
@@ -494,14 +498,7 @@ tab_model <- function(
       if (is.stan(model)) {
         dat <- dat |>
           sjmisc::var_rename(conf.int = "ci.outer") |>
-          dplyr::mutate(ci.inner = sprintf(
-            "%.*f%s%.*f",
-            digits,
-            .data$conf.low50,
-            ci.hyphen,
-            digits,
-            .data$conf.high50
-          )) |>
+          dplyr::mutate(ci.inner = format_ci(.data$conf.low50, .data$conf.high50)) |>
             dplyr::select(-.data$conf.low50, -.data$conf.high50)
       }
 
@@ -552,14 +549,7 @@ tab_model <- function(
 
         dat <- tmp_dat |>
           sjmisc::add_columns(dat) |>
-          dplyr::mutate(std.conf.int = sprintf(
-            "%.*f%s%.*f",
-            digits,
-            .data$std.conf.low,
-            ci.hyphen,
-            digits,
-            .data$std.conf.high
-          )) |>
+          dplyr::mutate(std.conf.int = format_ci(.data$std.conf.low, .data$std.conf.high)) |>
           dplyr::select(-.data$std.conf.low, -.data$std.conf.high)
         # if t-statistic is the same for standardized and unstandardized model
         # remove standardized; ignore intercept
@@ -576,9 +566,9 @@ tab_model <- function(
 
       if (grepl("stars", p.style)) {
         if (obj_has_name(dat, "estimate"))
-          dat$estimate <- sprintf("%.*f <sup>%s</sup>", digits, dat$estimate, dat$p.stars)
+          dat$estimate <- sprintf("%s <sup>%s</sup>", format_number(dat$estimate), dat$p.stars)
         if (!show.est && obj_has_name(dat, "std.estimate")) {
-          dat$std.estimate <- sprintf("%.*f <sup>%s</sup>", digits, dat$std.estimate, dat$std.p.stars)
+          dat$std.estimate <- sprintf("%s <sup>%s</sup>", format_number(dat$std.estimate), dat$std.p.stars)
           dat <- dplyr::select(dat, -.data$std.p.stars)
         }
       }
@@ -602,7 +592,7 @@ tab_model <- function(
       # for HTML, convert numerics to character ----
 
       dat <- dat |>
-        purrr::map_if(is.numeric, ~ sprintf("%.*f", digits, .x)) |>
+        purrr::map_if(is.numeric, format_number) |>
         as.data.frame(stringsAsFactors = FALSE)
 
 
@@ -661,10 +651,6 @@ tab_model <- function(
           dat <- dplyr::select(dat, -string_starts_with("std.se", x = colnames(dat)))
         }
       }
-
-
-      # replace minus signs
-      dat[] <- lapply(dat, function(i) gsub("-(\\d)(.*)", paste0(minus.sign, "\\1\\2"), i))
 
 
       # handle zero-inflation part ----

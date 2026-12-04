@@ -824,9 +824,16 @@ plot_likert <- function(
         call. = FALSE
       )
     }
+
+    label_size <- ggplot2::GeomText$default_aes$size
+    text_repel <- ggrepel::geom_text_repel
+    if (is.numeric(label_size) && length(label_size) == 1L) {
+      text_repel <- function(...) ggrepel::geom_text_repel(..., size = label_size)
+    }
+
     # show them in middle of bar
     gp <- gp +
-      ggrepel::geom_text_repel(
+      text_repel(
         data = dplyr::filter(mydat.pos, .data$frq > 0),
         ggplot2::aes(
           x = .data$x,
@@ -838,7 +845,7 @@ plot_likert <- function(
         force = .5,
         point.padding = NA
       ) +
-      ggrepel::geom_text_repel(
+      text_repel(
         data = dplyr::filter(mydat.neg, .data$frq < 0),
         ggplot2::aes(
           x = .data$x,

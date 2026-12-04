@@ -177,14 +177,7 @@ plot_type_int <- function(
       p <- p + ggplot2::labs(colour = legend.title)
     }
 
-    # set axis limits
-    if (!is.null(axis.lim)) {
-      if (is.list(axis.lim)) {
-        p <- p + ggplot2::xlim(axis.lim[[1]]) + ggplot2::ylim(axis.lim[[2]])
-      } else {
-        p <- p + ggplot2::ylim(axis.lim)
-      }
-    }
+    p <- set_marginal_axis_limits(p, axis.lim)
 
     # add plot result to final return value
 

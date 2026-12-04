@@ -170,9 +170,12 @@
 #'   labels always match the related axis value, no matter in which way
 #'   axis labels are sorted.
 #' @param axis.lim Numeric vector of length 2, defining the range of the plot
-#'   axis. Depending on plot-type, may effect either x- or y-axis. For
-#'   \emph{Marginal Effects} plots, \code{axis.lim} may also be a list of two
-#'   vectors of length 2, defining axis limits for both the x and y axis.
+#'   axis. The affected axis depends on the plot type. Marginal effects plots
+#'   (\code{"pred"}, \code{"eff"}, \code{"emm"}, and \code{"int"}) zoom to the
+#'   specified y range and retain the underlying confidence interval values.
+#'   For these plots, a list of two length-two vectors specifies the x and y
+#'   ranges. If you add \code{ggplot2::coord_flip()} later, pass the bounds to
+#'   its \code{xlim} and \code{ylim} arguments to retain the same ranges.
 #' @param legend.title Character vector, used as legend title for plots that
 #'   have a legend.
 #' @param grid.breaks Numeric value or vector; if \code{grid.breaks} is a
