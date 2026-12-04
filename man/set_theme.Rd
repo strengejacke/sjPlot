@@ -92,8 +92,8 @@ metrics from \code{theme_gray()} are used. See 'Details'.}
 \item{geom.outline.color}{Color of geom outline. Only applies, if \code{geom.outline.size}
 is larger than 0.}
 
-\item{geom.outline.size}{size of bar outlines. Default is 0.1. Use
-size of \code{0} to remove geom outline.}
+\item{geom.outline.size}{Size of bar outlines. The default of \code{0}
+removes the outline.}
 
 \item{geom.boxoutline.size}{size of outlines and median bar especially for boxplots.
 Default is 0.5. Use size of \code{0} to remove boxplot outline.}
