@@ -14,6 +14,8 @@
 #' @param corr.method Indicates the correlation computation method. May be one of
 #'          \code{"pearson"} (default), \code{"spearman"} or \code{"kendall"}.
 #'          May be abbreviated.
+#' @param show.method Logical, whether to display the footer with the correlation
+#'          method and missing-value deletion method. Defaults to \code{TRUE}.
 #' @param p.numeric Logical, if \code{TRUE}, the p-values are printed
 #'          as numbers. If \code{FALSE} (default), asterisks are used.
 #' @param fade.ns Logical, if \code{TRUE} (default), non-significant correlation-values
@@ -107,7 +109,8 @@ tab_corr <- function(
   encoding = NULL,
   file = NULL,
   use.viewer = TRUE,
-  remove.spaces = TRUE
+  remove.spaces = TRUE,
+  show.method = TRUE
 ) {
   # --------------------------------------------------------
   # check p-value-style option
@@ -541,22 +544,21 @@ tab_corr <- function(
     page.content <- paste0(page.content, "  </tr>\n")
   }
   # -------------------------------------
-  # feedback...
+  # correlation method footer
   # -------------------------------------
-  page.content <- paste0(page.content, "  <tr>\n")
-  page.content <- paste0(
-    page.content,
-    sprintf("    <td colspan=\"%i\" class=\"summary\">", ncol(corr) + 1)
-  )
-  page.content <- paste0(
-    page.content,
-    sprintf(
-      "Computed correlation used %s-method with %s-deletion.",
-      corr.method,
-      na.deletion
+  if (show.method) {
+    page.content <- paste0(
+      page.content,
+      "  <tr>\n",
+      sprintf("    <td colspan=\"%i\" class=\"summary\">", ncol(corr) + 1),
+      sprintf(
+        "Computed correlation used %s-method with %s-deletion.",
+        corr.method,
+        na.deletion
+      ),
+      "</td>\n  </tr>\n"
     )
-  )
-  page.content <- paste0(page.content, "</td>\n  </tr>\n")
+  }
   # -------------------------------------
   # finish table
   # -------------------------------------
