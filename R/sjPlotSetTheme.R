@@ -11,8 +11,8 @@
 #' @param title.align alignment of plot title. Must be one of \code{"left"} (default),
 #'          \code{"center"} or \code{"right"}. You may use initial letter only.
 #' @param title.vjust numeric, vertical adjustment for plot title.
-#' @param geom.outline.size size of bar outlines. Default is 0.1. Use
-#'          size of \code{0} to remove geom outline.
+#' @param geom.outline.size Size of bar outlines. The default of \code{0}
+#'          removes the outline.
 #' @param geom.outline.color Color of geom outline. Only applies, if \code{geom.outline.size}
 #'          is larger than 0.
 #' @param geom.boxoutline.size size of outlines and median bar especially for boxplots.
@@ -645,10 +645,12 @@ sj.theme_geoms <- function(
       alpha = geom.alpha
     )
   )
-  ggplot2::update_geom_defaults(
-    'bar',
-    list(colour = geom.outline.color, size = geom.outline.size)
-  )
+  outline <- list(colour = if (isTRUE(geom.outline.size == 0)) NA else geom.outline.color)
+  width <- if ("linewidth" %in% names(ggplot2::GeomBar$default_aes)) "linewidth" else "size"
+  outline[width] <- list(geom.outline.size)
+  # Older ggplot2 versions give columns their own defaults.
+  bars <- if (inherits(ggplot2::GeomCol, "GeomBar")) "bar" else c("bar", "col")
+  updateGeoms(bars, outline)
   ggplot2::update_geom_defaults('line', list(linetype = geom.linetype))
   updateGeoms(
     c('errorbar', 'errorbarh'),
