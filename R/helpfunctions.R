@@ -14,12 +14,16 @@ get_dot_data <- function(data, dots) {
     # get valid variable names
     vars <- vars[vars %in% colnames(data)]
     vars.is.empty <- sjmisc::is_empty(vars)
-    if (!is.null(vars) && !vars.is.empty)
+    if (!is.null(vars) && !vars.is.empty) {
+      if (inherits(data, "grouped_df")) {
+        vars <- c(vars, setdiff(dplyr::group_vars(data), vars))
+      }
       # select variables, if any
       x <- data[, vars, drop = FALSE]
-    else
+    } else {
       # else return complete data frame
       x <- data
+    }
   }
 
   x
