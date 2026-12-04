@@ -4,6 +4,11 @@
 
 CRAN release: 2025-07-10
 
+- Respect the bar outline size in
+  [`set_theme()`](https://strengejacke.github.io/sjPlot/reference/set_theme.md),
+  including zero-width Likert bar outlines
+  ([\#892](https://github.com/strengejacke/sjPlot/issues/892)).
+
 - Added `show.method` to
   [`tab_corr()`](https://strengejacke.github.io/sjPlot/reference/tab_corr.md)
   to hide the correlation method footer
@@ -27,6 +32,10 @@ CRAN release: 2025-07-10
 - Fixed corrupted labels in the inline HTML output of
   [`view_df()`](https://strengejacke.github.io/sjPlot/reference/view_df.md)
   ([\#953](https://github.com/strengejacke/sjPlot/issues/953)).
+
+- [`tab_model()`](https://strengejacke.github.io/sjPlot/reference/tab_model.md)
+  applies `minus.sign` to both negative bounds of confidence intervals
+  ([\#762](https://github.com/strengejacke/sjPlot/issues/762)).
 
 - Preserve grouping when selecting variables in
   [`sjplot()`](https://strengejacke.github.io/sjPlot/reference/sjplot.md)

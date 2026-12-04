@@ -112,8 +112,7 @@ set_theme(
 
 - geom.outline.size:
 
-  size of bar outlines. Default is 0.1. Use size of `0` to remove geom
-  outline.
+  Size of bar outlines. The default of `0` removes the outline.
 
 - geom.boxoutline.size:
 

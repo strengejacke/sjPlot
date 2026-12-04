@@ -120,13 +120,13 @@ cat(tab$page.content)
 #> <tr>
 #> <td class="tdata firsttablecol col1">carer' age</td>
 #> <td class="tdata centeralign modelcolumn1 col2">&#45;0.22</td>
-#> <td class="tdata centeralign modelcolumn1 col3">&#45;0.36&nbsp;&ndash;&nbsp;-0.08</td>
+#> <td class="tdata centeralign modelcolumn1 col3">&#45;0.36&nbsp;&ndash;&nbsp;&#45;0.08</td>
 #> <td class="tdata centeralign modelcolumn1 col4"><strong>0.002</strong></td>
 #> </tr>
 #> <tr>
 #> <td class="tdata firsttablecol col1">average number of hours<br>of care per week</td>
 #> <td class="tdata centeralign modelcolumn1 col2">&#45;0.28</td>
-#> <td class="tdata centeralign modelcolumn1 col3">&#45;0.31&nbsp;&ndash;&nbsp;-0.24</td>
+#> <td class="tdata centeralign modelcolumn1 col3">&#45;0.31&nbsp;&ndash;&nbsp;&#45;0.24</td>
 #> <td class="tdata centeralign modelcolumn1 col4"><strong>&lt;0.001</strong></td>
 #> </tr>
 #> <tr>
