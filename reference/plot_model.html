@@ -388,9 +388,12 @@ or axis labels are displayed in one line and when a line break is inserted.</p><
 
 <dt id="arg-axis-lim">axis.lim<a class="anchor" aria-label="anchor" href="#arg-axis-lim"></a></dt>
 <dd><p>Numeric vector of length 2, defining the range of the plot
-axis. Depending on plot-type, may effect either x- or y-axis. For
-<em>Marginal Effects</em> plots, <code>axis.lim</code> may also be a list of two
-vectors of length 2, defining axis limits for both the x and y axis.</p></dd>
+axis. The affected axis depends on the plot type. Marginal effects plots
+(<code>"pred"</code>, <code>"eff"</code>, <code>"emm"</code>, and <code>"int"</code>) zoom to the
+specified y range and retain the underlying confidence interval values.
+For these plots, a list of two length-two vectors specifies the x and y
+ranges. If you add <code><a href="https://ggplot2.tidyverse.org/reference/coord_flip.html" class="external-link">ggplot2::coord_flip()</a></code> later, pass the bounds to
+its <code>xlim</code> and <code>ylim</code> arguments to retain the same ranges.</p></dd>
 
 
 <dt id="arg-grid-breaks">grid.breaks<a class="anchor" aria-label="anchor" href="#arg-grid-breaks"></a></dt>

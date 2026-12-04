@@ -38,6 +38,9 @@ CRAN release: 2025-07-10
 
 - Fix confusing warning message.
 
+- Preserve marginal-effect confidence bands when setting plot axis
+  limits ([\#933](https://github.com/strengejacke/sjPlot/issues/933)).
+
 - Fix incorrect labeling of coefficients when `transform = NULL` with a
   probit model.
 

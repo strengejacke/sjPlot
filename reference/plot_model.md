@@ -365,10 +365,15 @@ get_model_data(
 
 - axis.lim:
 
-  Numeric vector of length 2, defining the range of the plot axis.
-  Depending on plot-type, may effect either x- or y-axis. For *Marginal
-  Effects* plots, `axis.lim` may also be a list of two vectors of length
-  2, defining axis limits for both the x and y axis.
+  Numeric vector of length 2, defining the range of the plot axis. The
+  affected axis depends on the plot type. Marginal effects plots
+  (`"pred"`, `"eff"`, `"emm"`, and `"int"`) zoom to the specified y
+  range and retain the underlying confidence interval values. For these
+  plots, a list of two length-two vectors specifies the x and y ranges.
+  If you add
+  [`ggplot2::coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
+  later, pass the bounds to its `xlim` and `ylim` arguments to retain
+  the same ranges.
 
 - grid.breaks:
 
