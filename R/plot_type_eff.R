@@ -149,14 +149,24 @@ plot_type_eff <- function(
     }
   }
 
-  # set axis limits
-  if (!is.null(axis.lim)) {
-    if (is.list(axis.lim)) {
-      p <- p + ggplot2::xlim(axis.lim[[1]]) + ggplot2::ylim(axis.lim[[2]])
-    } else {
-      p <- p + ggplot2::ylim(axis.lim)
-    }
+  set_marginal_axis_limits(p, axis.lim)
+}
+
+
+set_marginal_axis_limits <- function(plot, axis.lim) {
+  if (is.null(axis.lim)) {
+    return(plot)
   }
 
-  p
+  limits <- if (is.list(axis.lim)) {
+    ggplot2::coord_cartesian(xlim = axis.lim[[1]], ylim = axis.lim[[2]])
+  } else {
+    ggplot2::coord_cartesian(ylim = axis.lim)
+  }
+
+  if (inherits(plot, "ggplot")) {
+    plot + limits
+  } else {
+    purrr::map(plot, ~ .x + limits)
+  }
 }
