@@ -2,9 +2,13 @@
 
 * Fixed mismatched legend labels for character groups in `plot_scatter()` (#906).
 
+* `plot_likert()` applies the label size from `set_theme()` to all category labels (#950).
+
 * Fixed random-effect intervals in `plot_model()` for `glmmTMB` models with one or more grouping factors (#978).
 
 * Fixed corrupted labels in the inline HTML output of `view_df()` (#953).
+
+* Preserve grouping when selecting variables in `sjplot()` and `sjtab()` (#980).
 
 * Fix namespace clash with new ggplot2 version.
 
@@ -15,6 +19,8 @@
 
 * Corrected documentation for `tab_model()` and `plot_model()` regarding the
   `p.adjust` argument.
+
+* Fixed mislabeled model groups in `plot_models()` (#903).
 
 # sjPlot 2.8.17
 
