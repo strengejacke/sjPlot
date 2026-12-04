@@ -69,11 +69,11 @@ sjplot <- function(data, ..., fun = c("grpfrq", "xtab", "aov1", "likert")) {
   fun <- match.arg(fun)
 
   # evaluate arguments, generate data
-  x <- get_dot_data(data, match.call(expand.dots = FALSE)$`...`)
+  dots <- match.call(expand.dots = FALSE)[["..."]]
+  x <- get_dot_data(data, dots)
 
   # check remaining arguments
-  args <- match.call(expand.dots = FALSE)$`...`
-  args <- args[names(args) != ""]
+  args <- dots[nzchar(names(dots))]
 
   p <- NULL
   pl <- NULL
@@ -81,7 +81,7 @@ sjplot <- function(data, ..., fun = c("grpfrq", "xtab", "aov1", "likert")) {
   # do we have a grouped data frame?
   if (inherits(x, "grouped_df")) {
     # get grouped data
-    grps <- get_grouped_data(x)
+    grps <- get_grouped_data(x, selected = dot_names(dots))
 
     # now plot everything
     for (i in seq_len(nrow(grps))) {
@@ -127,18 +127,18 @@ sjtab <- function(data, ..., fun = c("xtab", "stackfrq")) {
   fun <- match.arg(fun)
 
   # evaluate arguments, generate data
-  x <- get_dot_data(data, match.call(expand.dots = FALSE)$`...`)
+  dots <- match.call(expand.dots = FALSE)[["..."]]
+  x <- get_dot_data(data, dots)
 
   tabs.list <- list()
 
   # check remaining arguments
-  args <- match.call(expand.dots = FALSE)$`...`
-  args <- args[names(args) != ""]
+  args <- dots[nzchar(names(dots))]
 
   # do we have a grouped data frame?
   if (inherits(x, "grouped_df")) {
     # get grouped data
-    grps <- get_grouped_data(x)
+    grps <- get_grouped_data(x, selected = dot_names(dots))
 
     # now plot everything
     for (i in seq_len(nrow(grps))) {
@@ -250,14 +250,27 @@ get_title_part <- function(x, grps, level, i) {
 
 #' @importFrom rlang .data
 #'
-get_grouped_data <- function(x) {
+get_grouped_data <- function(x, selected = NULL) {
   # retain observations that are complete wrt grouping vars, then nest
   grps <- x |>
     dplyr::group_modify(~ dplyr::filter(.x, stats::complete.cases(.y))) |>
     tidyr::nest()
 
+  group_vars <- dplyr::group_vars(x)
+  selected <- selected[selected %in% names(x)]
+  selected_keys <- intersect(selected, group_vars)
+  if (length(selected_keys)) {
+    grps$data <- lapply(seq_len(nrow(grps)), function(i) {
+      group_data <- grps$data[[i]]
+      for (key in selected_keys) {
+        group_data[[key]] <- rep(grps[[key]][i], nrow(group_data))
+      }
+      group_data[, selected, drop = FALSE]
+    })
+  }
+
   # arrange data
-  if (length(dplyr::group_vars(x)) == 1)
+  if (length(group_vars) == 1)
     reihe <- order(grps[[1]])
   else
     reihe <- order(grps[[1]], grps[[2]])
