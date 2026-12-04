@@ -4,6 +4,21 @@
 
 CRAN release: 2025-07-10
 
+- Added `show.method` to
+  [`tab_corr()`](https://strengejacke.github.io/sjPlot/reference/tab_corr.md)
+  to hide the correlation method footer
+  ([\#974](https://github.com/strengejacke/sjPlot/issues/974)).
+
+- Fixed mismatched legend labels for character groups in
+  [`plot_scatter()`](https://strengejacke.github.io/sjPlot/reference/plot_scatter.md)
+  ([\#906](https://github.com/strengejacke/sjPlot/issues/906)).
+
+- [`plot_likert()`](https://strengejacke.github.io/sjPlot/reference/plot_likert.md)
+  applies the label size from
+  [`set_theme()`](https://strengejacke.github.io/sjPlot/reference/set_theme.md)
+  to all category labels
+  ([\#950](https://github.com/strengejacke/sjPlot/issues/950)).
+
 - Fixed random-effect intervals in
   [`plot_model()`](https://strengejacke.github.io/sjPlot/reference/plot_model.md)
   for `glmmTMB` models with one or more grouping factors
@@ -31,6 +46,10 @@ CRAN release: 2025-07-10
   and
   [`plot_model()`](https://strengejacke.github.io/sjPlot/reference/plot_model.md)
   regarding the `p.adjust` argument.
+
+- Fixed mislabeled model groups in
+  [`plot_models()`](https://strengejacke.github.io/sjPlot/reference/plot_models.md)
+  ([\#903](https://github.com/strengejacke/sjPlot/issues/903)).
 
 ## sjPlot 2.8.17
 

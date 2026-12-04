@@ -26,7 +26,8 @@ tab_corr(
   encoding = NULL,
   file = NULL,
   use.viewer = TRUE,
-  remove.spaces = TRUE
+  remove.spaces = TRUE,
+  show.method = TRUE
 )
 ```
 
@@ -141,6 +142,11 @@ tab_corr(
   final string that contains the html-data. Use this, if you want to
   remove parantheses for html-tags. The html-source may look less
   pretty, but it may help when exporting html-tables to office tools.
+
+- show.method:
+
+  Logical, whether to display the footer with the correlation method and
+  missing-value deletion method. Defaults to `TRUE`.
 
 ## Value
 
