@@ -4,6 +4,8 @@
 
 * Fixed corrupted labels in the inline HTML output of `view_df()` (#953).
 
+* `tab_model()` applies `minus.sign` to both negative bounds of confidence intervals (#762).
+
 * Fix namespace clash with new ggplot2 version.
 
 * Fix confusing warning message.
