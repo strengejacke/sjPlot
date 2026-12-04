@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Added `show.method` to `tab_corr()` to hide the correlation method footer (#974).
+
 * Fixed mismatched legend labels for character groups in `plot_scatter()` (#906).
 
 * `plot_likert()` applies the label size from `set_theme()` to all category labels (#950).
