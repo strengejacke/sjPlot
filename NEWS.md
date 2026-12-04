@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `plot_likert()` applies the label size from `set_theme()` to all category labels (#950).
+
 * Fixed random-effect intervals in `plot_model()` for `glmmTMB` models with one or more grouping factors (#978).
 
 * Fixed corrupted labels in the inline HTML output of `view_df()` (#953).
