@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Fixed mismatched legend labels for character groups in `plot_scatter()` (#906).
+
 * `plot_likert()` applies the label size from `set_theme()` to all category labels (#950).
 
 * Fixed random-effect intervals in `plot_model()` for `glmmTMB` models with one or more grouping factors (#978).
