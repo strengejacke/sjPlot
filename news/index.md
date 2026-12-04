@@ -13,6 +13,12 @@ CRAN release: 2025-07-10
   [`view_df()`](https://strengejacke.github.io/sjPlot/reference/view_df.md)
   ([\#953](https://github.com/strengejacke/sjPlot/issues/953)).
 
+- Preserve grouping when selecting variables in
+  [`sjplot()`](https://strengejacke.github.io/sjPlot/reference/sjplot.md)
+  and
+  [`sjtab()`](https://strengejacke.github.io/sjPlot/reference/sjplot.md)
+  ([\#980](https://github.com/strengejacke/sjPlot/issues/980)).
+
 - Fix namespace clash with new ggplot2 version.
 
 - Fix confusing warning message.

@@ -2,7 +2,7 @@
 
     ## Loading required package: Rcpp
 
-    ## Loading 'brms' package (version 2.23.0). Useful instructions
+    ## Loading 'brms' package (version 2.24.0). Useful instructions
     ## can be found by typing help('brms'). A more detailed introduction
     ## to the package is available through vignette('brms_overview').
 
@@ -76,9 +76,9 @@ tab_model(m1)
 |            child             |         6.44          | 3.46 – 12.95 |     |
 |            camper            |         0.43          | 0.21 – 0.87  |     |
 |        Random Effects        |                       |              |     |
-|              σ²              |         5.22          |              |     |
-|             τ₀₀              |         33.72         |              |     |
-|             ICC              |         0.13          |              |     |
+|              σ²              |         5.32          |              |     |
+|             τ₀₀              |         33.55         |              |     |
+|             ICC              |         0.14          |              |     |
 |         N _(persons)         |           4           |              |     |
 |         Observations         |          250          |              |     |
 | Marginal R² / Conditional R² |     0.186 / 0.248     |              |     |
@@ -102,8 +102,8 @@ tab_model(m2)
 |     count      |   0.00    | -0.00 – 0.00  |           |               |
 |   Trt: Trt1    |           |               |   -0.32   | -4.36 – 1.43  |
 | Random Effects |           |               |           |               |
-|       σ²       |   54.29   |               |           |               |
-|      τ₀₀       |   4.54    |               |           |               |
+|       σ²       |   54.52   |               |           |               |
+|      τ₀₀       |   4.09    |               |           |               |
 |      ICC       |   0.96    |               |           |               |
 |  N _(patient)  |    59     |               |           |               |
 |  Observations  |    236    |               |           |               |
@@ -125,8 +125,8 @@ tab_model(m2, show.ci50 = TRUE)
 | count | 0.00 | -0.00 – 0.00 | -0.00 – 0.00 |  |  |  |
 | Trt: Trt1 |  |  |  | -0.32 | -1.91 – 0.69 | -4.36 – 1.43 |
 | Random Effects |  |  |  |  |  |  |
-| σ² | 54.49 |  |  |  |  |  |
-| τ₀₀ | 3.96 |  |  |  |  |  |
+| σ² | 57.01 |  |  |  |  |  |
+| τ₀₀ | 4.48 |  |  |  |  |  |
 | ICC | 0.96 |  |  |  |  |  |
 | N _(patient) | 59 |  |  |  |  |  |
 | Observations | 236 |  |  |  |  |  |
@@ -159,8 +159,8 @@ tab_model(m1, m2)
 | child | 6.44 | 3.46 – 12.95 |  |  |  |
 | camper | 0.43 | 0.21 – 0.87 |  |  |  |
 | Random Effects |  |  |  |  |  |
-| σ² | 5.49 |  | 55.22 |  |  |
-| τ₀₀ | 33.50 |  | 4.43 |  |  |
+| σ² | 5.42 |  | 55.26 |  |  |
+| τ₀₀ | 33.73 |  | 4.45 |  |  |
 | ICC | 0.14 |  | 0.96 |  |  |
 | N | 4 _(persons) |  | 59 _(patient) |  |  |
 | Observations | 250 |  | 236 |  |  |
