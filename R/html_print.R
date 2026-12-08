@@ -119,7 +119,7 @@ tab_df <- function(x,
       sprintf("%.*f", digits, .i)
     else
       .i
-  }))
+  }), check.names = FALSE)
 
   # get HTML content
   page.content <- tab_df_content(
