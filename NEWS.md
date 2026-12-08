@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Fixed `sort.frq` in `plot_stackfrq()` for factor items and items with missing categories (#726).
+
 * Respect the bar outline size in `set_theme()`, including zero-width Likert bar outlines (#892).
 
 * Added `show.method` to `tab_corr()` to hide the correlation method footer (#974).
