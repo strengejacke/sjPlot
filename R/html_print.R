@@ -941,8 +941,7 @@ create_random_effects <- function(rv.len, rv, rv.string, clean.rv, var.names, su
       }
     }
 
-    page.content <- paste0(page.content, "  </tr>
-")
+    page.content <- paste0(page.content, "  </tr>\n")
   }
 
   page.content
