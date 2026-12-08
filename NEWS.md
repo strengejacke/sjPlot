@@ -1,6 +1,6 @@
 # sjPlot 2.9.0
 
-* `tab_model(show.fstat = TRUE)` prints the F-statistic of linear models, see also #753 and #785 (#642).
+* `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
 
 * Respect the bar outline size in `set_theme()`, including zero-width Likert bar outlines (#892).
 

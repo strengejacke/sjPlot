@@ -345,7 +345,7 @@ model_fstat <- function(x) {
       if (is.null(f)) {
         return(NULL)
       }
-      sprintf("%.2f (df = %i, %i)", f[["value"]], as.integer(f[["numdf"]]), as.integer(f[["dendf"]]))
+      sprintf("%.3f (df = %i, %i)", f[["value"]], as.integer(f[["numdf"]]), as.integer(f[["dendf"]]))
     },
     error = function(x) { NULL }
   )
