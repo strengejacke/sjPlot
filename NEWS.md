@@ -1,6 +1,6 @@
 # sjPlot 2.9.0
 
-* `tab_model(p.style = "stars")` no longer prints three stars for every coefficient of Bayesian models (#972).
+* `tab_model(p.style = "stars")` and `plot_models(show.p = TRUE)` no longer print three stars for every coefficient of Bayesian models (#972).
 
 * Respect the bar outline size in `set_theme()`, including zero-width Likert bar outlines (#892).
 
