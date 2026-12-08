@@ -257,11 +257,6 @@ plot_stackfrq <- function(items,
     ))))
   }
 
-  # if we have legend labels, we know the exact
-  # amount of groups
-
-  countlen <- length(legend.labels)
-
   # create cross table for stats, summary etc.
   # and weight variable. do this for each item that was
   # passed as parameter
@@ -330,10 +325,10 @@ plot_stackfrq <- function(items,
   # Check if ordering was requested
 
   if (!is.null(sort.frq)) {
-    # order by first or last category, as given by the order of the values.
-    # items that lack this category have a percentage of zero
+    # order by first or last category, in the same order as the plotted
+    # categories. items that lack this category have a percentage of zero
     item.idx <- as.integer(as.character(mydat$grp))
-    all.cats <- unique(mydat$val)
+    all.cats <- sort(unique(mydat$val))
     sort.cat <- if (sort.frq == "first") all.cats[1] else all.cats[length(all.cats)]
     cat.prc <- vapply(
       seq_along(dummy),

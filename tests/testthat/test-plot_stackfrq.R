@@ -14,3 +14,16 @@ test_that("plot_stackfrq sorts factor items with non-numeric categories", {
   expect_identical(asc, c("V2 (n=4)", "V1 (n=4)", "V3 (n=4)"))
   expect_identical(item_order("last.desc"), rev(asc))
 })
+
+test_that("plot_stackfrq sorts by the lowest value when the first item lacks it", {
+  items <- data.frame(
+    a = c(2, 3, 4, 4, 2),
+    b = c(1, 2, 3, 4, 1),
+    c = c(1, 1, 1, 4, 4)
+  )
+  p <- suppressMessages(plot_stackfrq(items, sort.frq = "first.asc"))
+  expect_identical(
+    as.character(ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y$get_labels()),
+    c("a (n=5)", "b (n=5)", "c (n=5)")
+  )
+})
