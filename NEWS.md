@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `plot_likert()` applies the label color and alpha from `set_theme()` to value labels (#775).
+
 * Respect the bar outline size in `set_theme()`, including zero-width Likert bar outlines (#892).
 
 * Added `show.method` to `tab_corr()` to hide the correlation method footer (#974).

@@ -825,10 +825,14 @@ plot_likert <- function(
       )
     }
 
-    label_size <- ggplot2::GeomText$default_aes$size
-    text_repel <- ggrepel::geom_text_repel
-    if (is.numeric(label_size) && length(label_size) == 1L) {
-      text_repel <- function(...) ggrepel::geom_text_repel(..., size = label_size)
+    # use text defaults (see `set_theme()`), when they are plain values
+    label_defaults <- ggplot2::GeomText$default_aes[c("size", "colour", "alpha")]
+    label_defaults <- Filter(
+      function(x) is.atomic(x) && length(x) == 1L && !is.na(x),
+      label_defaults
+    )
+    text_repel <- function(...) {
+      do.call(ggrepel::geom_text_repel, c(list(...), label_defaults))
     }
 
     # show them in middle of bar
