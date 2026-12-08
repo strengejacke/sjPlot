@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Fixed `title` and `axis.title` in `plot_model(type = "pred")` when the model has a single predictor and `terms` is not specified (#959).
+
 * Respect the bar outline size in `set_theme()`, including zero-width Likert bar outlines (#892).
 
 * Added `show.method` to `tab_corr()` to hide the correlation method footer (#974).
