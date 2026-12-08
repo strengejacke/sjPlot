@@ -206,7 +206,7 @@ tidy_stan_model <- function(model, ci.lvl, tf, type, bpe, show.zeroinf, facets, 
   dat <- data_frame(
     term = names(est),
     estimate = est,
-    p.value = 0,
+    p.value = NA_real_,
     std.error = purrr::map_dbl(mod.dat, stats::mad)
   ) |>
     dplyr::inner_join(

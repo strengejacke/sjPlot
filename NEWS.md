@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `tab_model(p.style = "stars")` no longer prints three stars for every coefficient of Bayesian models (#972).
+
 * Respect the bar outline size in `set_theme()`, including zero-width Likert bar outlines (#892).
 
 * Added `show.method` to `tab_corr()` to hide the correlation method footer (#974).
