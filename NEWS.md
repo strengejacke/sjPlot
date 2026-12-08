@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `tab_model(show.fstat = TRUE)` prints the F-statistic of linear models, see also #753 and #785 (#642).
+
 * Respect the bar outline size in `set_theme()`, including zero-width Likert bar outlines (#892).
 
 * Added `show.method` to `tab_corr()` to hide the correlation method footer (#974).
