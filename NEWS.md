@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Fixed the axis title of `plot_models()` when `transform = NULL` (#790).
+
 * Respect the bar outline size in `set_theme()`, including zero-width Likert bar outlines (#892).
 
 * Added `show.method` to `tab_corr()` to hide the correlation method footer (#974).
