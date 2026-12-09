@@ -2,6 +2,12 @@
 
 * Fixed `sort.frq` in `plot_stackfrq()` for factor items and items with missing categories (#726).
 
+* `tab_model(p.style = "stars")` and `plot_models(show.p = TRUE)` no longer print three stars for every coefficient of Bayesian models (#972).
+
+* Fixed `title` and `axis.title` in `plot_model(type = "pred")` when the model has a single predictor and `terms` is not specified (#959).
+
+* Fixed unclosed table rows in the random-effects section of `tab_model()` HTML, which made Quarto warn about unparsable tables (#958).
+
 * Respect the bar outline size in `set_theme()`, including zero-width Likert bar outlines (#892).
 
 * Added `show.method` to `tab_corr()` to hide the correlation method footer (#974).

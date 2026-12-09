@@ -122,12 +122,20 @@ plot_type_eff <- function(
     }
   } else if (!is.null(axis.title) && is.null(terms)) {
     if (length(axis.title) > 1) {
-      p <- purrr::map(
-        p,
-        ~ .x + ggplot2::labs(x = axis.title[1], y = axis.title[2])
-      )
+      p <- if (inherits(p, "ggplot")) {
+        p + ggplot2::labs(x = axis.title[1], y = axis.title[2])
+      } else {
+        purrr::map(
+          p,
+          ~ .x + ggplot2::labs(x = axis.title[1], y = axis.title[2])
+        )
+      }
     } else {
-      p <- purrr::map(p, ~ .x + ggplot2::labs(y = axis.title))
+      p <- if (inherits(p, "ggplot")) {
+        p + ggplot2::labs(y = axis.title)
+      } else {
+        purrr::map(p, ~ .x + ggplot2::labs(y = axis.title))
+      }
     }
   }
 
@@ -135,7 +143,11 @@ plot_type_eff <- function(
   if (!is.null(title) && !is.null(terms)) {
     p <- p + ggplot2::ggtitle(title)
   } else if (!is.null(title) && is.null(terms)) {
-    p <- purrr::map(p, ~ .x + ggplot2::ggtitle(title))
+    p <- if (inherits(p, "ggplot")) {
+      p + ggplot2::ggtitle(title)
+    } else {
+      purrr::map(p, ~ .x + ggplot2::ggtitle(title))
+    }
   }
 
   # set axis and plot titles
