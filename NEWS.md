@@ -2,6 +2,20 @@
 
 * `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
 
+* `plot_likert()` applies the label color and alpha from `set_theme()` to value labels (#775).
+
+* `tab_df()` keeps non-syntactic column names such as `x+y` (#759).
+
+* Fixed the axis title of `plot_models()` when `transform = NULL` (#790).
+
+* Fixed `sort.frq` in `plot_stackfrq()` for factor items and items with missing categories (#726).
+
+* `tab_model(p.style = "stars")` and `plot_models(show.p = TRUE)` no longer print three stars for every coefficient of Bayesian models (#972).
+
+* Fixed `title` and `axis.title` in `plot_model(type = "pred")` when the model has a single predictor and `terms` is not specified (#959).
+
+* Fixed unclosed table rows in the random-effects section of `tab_model()` HTML, which made Quarto warn about unparsable tables (#958).
+
 * Respect the bar outline size in `set_theme()`, including zero-width Likert bar outlines (#892).
 
 * Added `show.method` to `tab_corr()` to hide the correlation method footer (#974).

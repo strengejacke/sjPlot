@@ -66,3 +66,19 @@ test_that("Likert labels share the configured text size (#950)", {
     expect_identical(sizes, rep(size, 3L))
   }
 })
+
+test_that("Likert labels share the configured text color and alpha (#775)", {
+  skip_if_not_installed("ggrepel")
+
+  text_geom <- ggplot2::GeomText
+  text_defaults <- text_geom$default_aes
+  on.exit(text_geom$default_aes <- text_defaults, add = TRUE)
+
+  ggplot2::update_geom_defaults("text", list(colour = "red", alpha = 0.5))
+  plot <- plot_likert(data.frame(agreement = rep(1:5, each = 2)), cat.neutral = 3, values = "show")
+  layers <- ggplot2::ggplot_build(plot)$data
+  labels <- Filter(function(layer) "label" %in% names(layer), layers)
+
+  expect_identical(unlist(lapply(labels, function(layer) unique(layer$colour))), rep("red", 3L))
+  expect_identical(unlist(lapply(labels, function(layer) unique(layer$alpha))), rep(0.5, 3L))
+})
