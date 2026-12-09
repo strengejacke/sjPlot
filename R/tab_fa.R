@@ -338,6 +338,9 @@ tab_fa <- function(data,
   # -------------------------------------
   # data rows
   # -------------------------------------
+  # communalities are not reordered by psych::fa.sort(), so match by item name
+  communalities <- fadata$communalities
+  if (!is.null(names(communalities))) communalities <- communalities[rownames(df)]
   # iterate all rows of df
   for (i in seq_len(nrow(df))) {
     # start table row
@@ -371,7 +374,7 @@ tab_fa <- function(data,
                                                                arcstring,
                                                                rowcss,
                                                                digits,
-                                                               fadata$communalities[[i]]))
+                                                               communalities[[i]]))
     # close row
     page.content <- paste0(page.content, "  </tr>\n")
   }
