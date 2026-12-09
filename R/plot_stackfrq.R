@@ -387,7 +387,7 @@ plot_stackfrq <- function(items,
     ggvaluelabels <- ggplot2::geom_text(
       ggplot2::aes(
         y = .data$ypos,
-        label = sprintf("%.*f%%", .data$digits, 100 * .data$prc)
+        label = dec_mark(sprintf("%.*f%%", .data$digits, 100 * .data$prc))
       ),
       vjust = vjust
     )
@@ -403,12 +403,12 @@ plot_stackfrq <- function(items,
     ggvaluelabels <- ggplot2::geom_text(
       ggplot2::aes(
         y = .data$ypos,
-        label = sprintf(
+        label = dec_mark(sprintf(
           "%.*f%% (n=%i)",
           .data$digits,
           100 * .data$prc,
           as.integer(.data$frq)
-        )
+        ))
       ),
       vjust = vjust
     )
