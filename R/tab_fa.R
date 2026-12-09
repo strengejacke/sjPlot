@@ -279,7 +279,7 @@ tab_fa <- function(data,
       # highest loading on the same factor
       # match items by name, since the loadings may be sorted
       items <- names(itemloadings)[itemloadings == n]
-      cbv <- c(cbv, performance::cronbachs_alpha(stats::na.omit(dataframe[, items, drop = FALSE])))
+      cbv <- c(cbv, performance::cronbachs_alpha(stats::na.omit(dataframe[, items])))
     }
     # cbv now contains the factor numbers and the related alpha values
     # for each "factor dimension scale"

@@ -1,7 +1,5 @@
 # sjPlot 2.9.0
 
-* `tab_fa(sort = TRUE)` reports Cronbach's alpha for the items of each factor instead of items at the sorted row positions (#896).
-
 * `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
 
 * `plot_likert()` applies the label color and alpha from `set_theme()` to value labels (#775).
@@ -42,6 +40,8 @@
 
 * Fix incorrect labeling of coefficients when `transform = NULL` with a probit
   model.
+
+* `tab_fa(sort = TRUE)` computes Cronbach's alpha from the items of each factor, so the values match `sort = FALSE` (#896).
 
 * Corrected documentation for `tab_model()` and `plot_model()` regarding the
   `p.adjust` argument.
