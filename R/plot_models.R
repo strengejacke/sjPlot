@@ -402,7 +402,7 @@ plot_models <- function(
           input_list[[1]],
           axis.title,
           type = "est",
-          transform = !is.null(tf)
+          transform = tf
         ),
         wrap = wrap.title
       ),
