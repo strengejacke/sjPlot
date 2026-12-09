@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* The default encoding of HTML tables is "UTF-8" on Windows when R runs in a UTF-8 session, so non-ASCII labels from `tab_xtab()` and similar functions are no longer declared as "Windows-1252" (#611).
+
 * `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
 
 * `plot_likert()` applies the label color and alpha from `set_theme()` to value labels (#775).

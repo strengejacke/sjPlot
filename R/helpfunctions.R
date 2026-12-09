@@ -217,7 +217,7 @@ get.encoding <- function(encoding, data = NULL) {
       if (encoding == "unknown") {
         encoding <- "UTF-8"
       }
-    } else if (.Platform$OS.type == "unix") {
+    } else if (.Platform$OS.type == "unix" || isTRUE(l10n_info()[["UTF-8"]])) {
       encoding <- "UTF-8"
     } else {
       encoding <- "Windows-1252"
