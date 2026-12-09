@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `tab_df()` keeps non-syntactic column names such as `x+y` (#759).
+
 * Fixed the axis title of `plot_models()` when `transform = NULL` (#790).
 
 * Fixed `sort.frq` in `plot_stackfrq()` for factor items and items with missing categories (#726).
