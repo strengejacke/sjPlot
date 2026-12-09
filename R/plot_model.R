@@ -202,6 +202,8 @@
 #'   model is also plotted. Default is \code{FALSE}. If \code{transform =
 #'   "exp"}, please note that due to exponential transformation of estimates,
 #'   the intercept in some cases is non-finite and the plot can not be created.
+#'   For ordinal models, this also controls the threshold coefficients
+#'   (e.g. \code{"3|4"} in \code{MASS::polr()}).
 #' @param show.values Logical, whether values should be plotted or not.
 #' @param show.p Logical, adds asterisks that indicate the significance level of
 #'   estimates to the value labels.
