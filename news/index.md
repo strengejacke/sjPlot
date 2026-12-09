@@ -4,6 +4,12 @@
 
 CRAN release: 2025-07-10
 
+- `tab_model(show.fstat = TRUE)` now prints the F-statistic and its
+  degrees of freedom for linear models
+  ([\#642](https://github.com/strengejacke/sjPlot/issues/642),
+  [\#753](https://github.com/strengejacke/sjPlot/issues/753),
+  [\#785](https://github.com/strengejacke/sjPlot/issues/785)).
+
 - [`plot_likert()`](https://strengejacke.github.io/sjPlot/reference/plot_likert.md)
   applies the label color and alpha from
   [`set_theme()`](https://strengejacke.github.io/sjPlot/reference/set_theme.md)

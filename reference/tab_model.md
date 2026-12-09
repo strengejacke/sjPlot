@@ -192,8 +192,9 @@ tab_model(
 
 - show.fstat:
 
-  Logical, if `TRUE`, the F-statistics for each model is printed in the
-  table summary. This option is not supported by all model types.
+  Logical, if `TRUE`, the F-statistic and its degrees of freedom for
+  each model are printed in the table summary. This option is only
+  supported for linear models (`lm`).
 
 - show.aic:
 
