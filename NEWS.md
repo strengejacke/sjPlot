@@ -36,6 +36,8 @@
 
 * Fix namespace clash with new ggplot2 version.
 
+* HTML tables declare "UTF-8" instead of "Windows-1252" on Windows when R runs in a UTF-8 session, so non-ASCII labels display correctly in the viewer (#611).
+
 * Fix confusing warning message.
 
 * Preserve marginal-effect confidence bands when setting plot axis limits (#933).
