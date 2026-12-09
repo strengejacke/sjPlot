@@ -352,15 +352,32 @@ tab_stackfrq <- function(items,
   # -------------------------------------
   # replace class-attributes with inline-style-definitions
   # -------------------------------------
-  knitr <- gsub(tag.tdata, css.tdata, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.thead, css.thead, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.centeralign, css.centeralign, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.firsttablecol, css.firsttablecol, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.ncol, css.ncol, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.skewcol, css.skewcol, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.kurtcol, css.kurtcol, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.summary, css.summary, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.arc, css.arc, knitr, fixed = TRUE, useBytes = TRUE)
+  # replace tags only inside style attributes, not in labels or values
+  knitr <- replace_css_tags(
+    knitr,
+    tags = c(
+      tag.tdata,
+      tag.thead,
+      tag.centeralign,
+      tag.firsttablecol,
+      tag.ncol,
+      tag.skewcol,
+      tag.kurtcol,
+      tag.summary,
+      tag.arc
+    ),
+    css = c(
+      css.tdata,
+      css.thead,
+      css.centeralign,
+      css.firsttablecol,
+      css.ncol,
+      css.skewcol,
+      css.kurtcol,
+      css.summary,
+      css.arc
+    )
+  )
   # -------------------------------------
   # remove spaces?
   # -------------------------------------

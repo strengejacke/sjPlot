@@ -596,31 +596,29 @@ tab_corr <- function(
   # -------------------------------------
   # replace class-attributes with inline-style-definitions
   # -------------------------------------
-  knitr <- gsub(tag.tdata, css.tdata, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.thead, css.thead, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(
-    tag.centeralign,
-    css.centeralign,
+  # replace tags only inside style attributes, not in labels or values
+  knitr <- replace_css_tags(
     knitr,
-    fixed = TRUE,
-    useBytes = TRUE
-  )
-  knitr <- gsub(tag.notsig, css.notsig, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.pval, css.pval, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.summary, css.summary, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(
-    tag.firsttablecol,
-    css.firsttablecol,
-    knitr,
-    fixed = TRUE,
-    useBytes = TRUE
-  )
-  knitr <- gsub(
-    tag.valueremove,
-    css.valueremove,
-    knitr,
-    fixed = TRUE,
-    useBytes = TRUE
+    tags = c(
+      tag.tdata,
+      tag.thead,
+      tag.centeralign,
+      tag.notsig,
+      tag.pval,
+      tag.summary,
+      tag.firsttablecol,
+      tag.valueremove
+    ),
+    css = c(
+      css.tdata,
+      css.thead,
+      css.centeralign,
+      css.notsig,
+      css.pval,
+      css.summary,
+      css.firsttablecol,
+      css.valueremove
+    )
   )
   # -------------------------------------
   # remove spaces?

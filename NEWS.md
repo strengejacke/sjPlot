@@ -1,7 +1,5 @@
 # sjPlot 2.9.0
 
-* `tab_fa()` and `tab_pca()` no longer replace CSS class names such as "arc" inside variable labels (#509).
-
 * `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
 
 * `plot_likert()` applies the label color and alpha from `set_theme()` to value labels (#775).
@@ -37,6 +35,8 @@
 * Fix namespace clash with new ggplot2 version.
 
 * Fix confusing warning message.
+
+* `tab_stackfrq()`, `tab_fa()`, `tab_pca()`, `tab_corr()` and `tab_xtab()` no longer corrupt labels and titles that contain CSS class names, such as "arc" in "research", in knitr and file output (#509, #852).
 
 * Preserve marginal-effect confidence bands when setting plot axis limits (#933).
 
