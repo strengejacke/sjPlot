@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `plot_likert()` applies the label color and alpha from `set_theme()` to value labels (#775).
+
 * `tab_df()` keeps non-syntactic column names such as `x+y` (#759).
 
 * Fixed the axis title of `plot_models()` when `transform = NULL` (#790).
