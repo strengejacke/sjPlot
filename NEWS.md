@@ -32,6 +32,8 @@
 
 * Preserve grouping when selecting variables in `sjplot()` and `sjtab()` (#980).
 
+* `plot_model(type = "int")` sizes the palette for each interaction plot, so plots with more groups than the first plot no longer repeat colors (#739).
+
 * Fix namespace clash with new ggplot2 version.
 
 * Fix confusing warning message.

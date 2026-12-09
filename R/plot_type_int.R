@@ -133,9 +133,11 @@ plot_type_int <- function(
       log.y <- eval(add.args[["log.y"]])
     }
 
-    # select color palette
+    # select color palette. use a separate variable, so the palette is
+    # recomputed for the number of groups of each interaction term
+    pal.colors <- geom.colors
     if (is.null(geom.colors) || geom.colors[1] != "bw") {
-      geom.colors <- col_check2(geom.colors, dplyr::n_distinct(dat$group))
+      pal.colors <- col_check2(geom.colors, dplyr::n_distinct(dat$group))
     }
 
     # save plot of marginal effects for interaction terms
@@ -145,7 +147,7 @@ plot_type_int <- function(
       show_ci = !is.na(ci.lvl),
       facets = facets,
       show_data = show.data,
-      colors = geom.colors,
+      colors = pal.colors,
       jitter = jitter,
       use_theme = FALSE,
       case = case,
