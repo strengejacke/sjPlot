@@ -26,3 +26,15 @@ test_that("plot_models() keeps labels aligned with model coefficients", {
   expect_identical(as.character(filtered$data$group), custom_labels[-2L])
   expect_identical(levels(filtered$data$group), rev(custom_labels[-2L]))
 })
+
+test_that("plot_models() labels the axis according to the transformation", {
+  m1 <- glm(am ~ wt, data = mtcars, family = binomial())
+  m2 <- glm(am ~ hp, data = mtcars, family = binomial())
+  axis_title <- function(...) {
+    suppressWarnings(plot_models(m1, m2, ...), classes = "lifecycle_warning_deprecated")$labels$y
+  }
+
+  expect_identical(axis_title(), "Odds Ratios")
+  expect_identical(axis_title(transform = "exp"), "Odds Ratios")
+  expect_identical(axis_title(transform = NULL), "Log-Odds")
+})
