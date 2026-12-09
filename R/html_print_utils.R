@@ -14,6 +14,22 @@ check_css_param <- function(CSS) {
 }
 
 
+# Replaces CSS class names by their definitions, but only inside style
+# attributes. Replacing in the whole HTML would also change labels that
+# contain a class name, e.g. "research" contains "arc".
+
+replace_css_tags <- function(x, tags, css) {
+  style.attr <- gregexpr("style=\"[^\"]*\"", x)
+  regmatches(x, style.attr) <- lapply(regmatches(x, style.attr), function(attr) {
+    for (i in seq_along(tags)) {
+      attr <- gsub(tags[i], css[i], attr, fixed = TRUE, useBytes = TRUE)
+    }
+    attr
+  })
+  x
+}
+
+
 # This functions creates the body of the HTML page, i.e. it puts
 # the content of a data frame into a HTML table that is returned.
 
