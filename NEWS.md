@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Fixed unclosed table rows in the random-effects section of `tab_model()` HTML, which made Quarto warn about unparsable tables (#958).
+
 * Respect the bar outline size in `set_theme()`, including zero-width Likert bar outlines (#892).
 
 * Added `show.method` to `tab_corr()` to hide the correlation method footer (#974).
