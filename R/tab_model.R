@@ -905,6 +905,7 @@ tab_model <- function(
     if (!is.null(fi) && (insight::is_multivariate(models[[1]]) || fi$is_categorical)) {
 
       show.response <- FALSE
+      user.dv.labels <- dv.labels
 
       if (fi$is_categorical) {
         dv.labels <- sprintf(
@@ -919,6 +920,11 @@ tab_model <- function(
         model.data <- split(model.data[[1]], model.data[[1]]["response.level_1"])
         dv.labels <- dv.labels[match(names(dv.labels), names(model.data))]
         dv.labels <- sjmisc::word_wrap(dv.labels, wrap = wrap.labels, linesep = "<br>")
+      }
+
+      # use labels provided by the user, if they match the number of responses
+      if (!is.null(user.dv.labels) && length(user.dv.labels) == length(model.data)) {
+        dv.labels <- user.dv.labels
       }
 
       model.data <- purrr::map2(model.data, seq_along(model.data), function(x, y) {

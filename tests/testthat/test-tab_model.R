@@ -97,3 +97,14 @@ if (suppressWarnings(
     }
   }
 }
+
+test_that("tab_model uses dv.labels for multivariate brms models", {
+  skip_on_cran()
+  skip_if_not_installed("brms")
+  skip_if_not_installed("insight")
+  model <- try(insight::download_model("brms_mv_2"), silent = TRUE)
+  skip_if(inherits(model, "try-error") || is.null(model))
+  tab <- tab_model(model, dv.labels = c("Label A", "Label B"))
+  expect_true(grepl("Label A", tab$page.content, fixed = TRUE))
+  expect_true(grepl("Label B", tab$page.content, fixed = TRUE))
+})
