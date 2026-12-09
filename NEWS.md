@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `tab_model(p.style = "stars")` and `plot_models(show.p = TRUE)` no longer print three stars for every coefficient of Bayesian models (#972).
+
 * Fixed `title` and `axis.title` in `plot_model(type = "pred")` when the model has a single predictor and `terms` is not specified (#959).
 
 * Fixed unclosed table rows in the random-effects section of `tab_model()` HTML, which made Quarto warn about unparsable tables (#958).
