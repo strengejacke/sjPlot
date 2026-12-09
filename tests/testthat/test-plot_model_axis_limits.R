@@ -46,3 +46,26 @@ test_that("prediction limits apply to every plot when terms are omitted", {
   expect_length(plots, 2)
   expect_identical(unname(lapply(plots, function(plot) plot$coordinates$limits$y)), rep(list(limits), 2))
 })
+
+test_that("coefficient and random-effects plots keep axis.lim as given", {
+  skip_if_not_installed("lme4")
+  y_scale <- function(plot) {
+    suppressWarnings(plot, classes = "lifecycle_warning_deprecated")$scales$get_scales("y")
+  }
+
+  model <- suppressMessages(lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy))
+  re <- y_scale(plot_model(model, type = "re", axis.lim = c(-0.5, 0.5), grid = FALSE)[[1]])
+  expect_identical(re$limits, c(-0.5, 0.5))
+
+  fit <- stats::lm(mpg ~ wt, data = mtcars)
+  expect_identical(y_scale(plot_model(fit, axis.lim = c(-8, 0.5)))$limits, c(-8, 0.5))
+
+  # narrow limits still get several breaks
+  breaks <- y_scale(plot_model(fit, axis.lim = c(-0.1, 0.1)))$breaks
+  expect_gt(sum(breaks >= -0.1 & breaks <= 0.1), 2)
+
+  # exponentiated estimates on a log scale
+  m1 <- stats::glm(am ~ wt, family = stats::binomial(), data = mtcars)
+  m2 <- stats::glm(vs ~ mpg, family = stats::binomial(), data = mtcars)
+  expect_equal(10^y_scale(plot_models(m1, m2, axis.lim = c(0.005, 100)))$limits, c(0.005, 100))
+})

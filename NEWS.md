@@ -54,6 +54,8 @@
 * Corrected documentation for `tab_model()` and `plot_model()` regarding the
   `p.adjust` argument.
 
+* `plot_model()` and `plot_models()` no longer widen `axis.lim` to the range of the axis ticks in coefficient and random-effects plots (#440, #600, #720).
+
 * Fixed mislabeled model groups in `plot_models()` (#903).
 
 # sjPlot 2.8.17
