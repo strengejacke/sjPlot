@@ -48,7 +48,8 @@ plot_grpfrq(
   coord.flip = FALSE,
   y.offset = NULL,
   vjust = "bottom",
-  hjust = "center"
+  hjust = "center",
+  digits = 1
 )
 }
 \arguments{
@@ -212,6 +213,9 @@ labels. Allowed are same values as for \code{vjust} aesthetics from
 \code{ggplot2}: "left", "center", "right", "bottom", "middle", "top" and
 new options like "inward" and "outward", which align text towards and
 away from the center of the plot respectively.}
+
+\item{digits}{Numeric, amount of digits after decimal point when rounding
+estimates or values.}
 }
 \value{
 A ggplot-object.
