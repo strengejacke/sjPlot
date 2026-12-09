@@ -257,11 +257,6 @@ plot_stackfrq <- function(items,
     ))))
   }
 
-  # if we have legend labels, we know the exact
-  # amount of groups
-
-  countlen <- length(legend.labels)
-
   # create cross table for stats, summary etc.
   # and weight variable. do this for each item that was
   # passed as parameter
@@ -330,13 +325,17 @@ plot_stackfrq <- function(items,
   # Check if ordering was requested
 
   if (!is.null(sort.frq)) {
-    # order by first cat
-    if (sort.frq == "first") {
-      facord <- order(mydat$prc[which(mydat$cat == 1)])
-    } else {
-      # order by last cat
-      facord <- order(mydat$prc[which(mydat$cat == countlen)])
-    }
+    # order by first or last category, in the same order as the plotted
+    # categories. items that lack this category have a percentage of zero
+    item.idx <- as.integer(as.character(mydat$grp))
+    all.cats <- sort(unique(mydat$val))
+    sort.cat <- if (sort.frq == "first") all.cats[1] else all.cats[length(all.cats)]
+    cat.prc <- vapply(
+      seq_along(dummy),
+      function(.i) sum(mydat$prc[item.idx == .i & mydat$val == sort.cat], na.rm = TRUE),
+      numeric(1)
+    )
+    facord <- order(cat.prc)
 
     # create dummy vectors from 1 to itemlength
     dummy1 <- dummy2 <- seq_len(length(facord))
@@ -358,15 +357,9 @@ plot_stackfrq <- function(items,
       dummy2[facord] <- dummy1
     }
 
-    # now we have the order of either lowest to highest counts of first
-    # or last category of "items". We now need to repeat these values as
-    # often as we have answer categories
-    orderedrow <- unlist(tapply(dummy2, seq_len(length(dummy2)), function(x) {
-      rep(x, countlen)
-    }))
-
-    # replace old grp-order by new order
-    mydat$grp <- as.factor(orderedrow)
+    # replace old grp-order by new order. items may lack some categories,
+    # so map each row to the new position of its item
+    mydat$grp <- as.factor(dummy2[item.idx])
 
     # reorder axis labels as well
     axis.labels <- axis.labels[order(dummy2)]

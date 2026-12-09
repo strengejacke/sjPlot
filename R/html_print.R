@@ -119,7 +119,7 @@ tab_df <- function(x,
       sprintf("%.*f", digits, .i)
     else
       .i
-  }))
+  }), check.names = FALSE)
 
   # get HTML content
   page.content <- tab_df_content(
@@ -940,6 +940,8 @@ create_random_effects <- function(rv.len, rv, rv.string, clean.rv, var.names, su
 
       }
     }
+
+    page.content <- paste0(page.content, "  </tr>\n")
   }
 
   page.content
