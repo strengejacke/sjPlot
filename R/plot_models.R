@@ -101,6 +101,7 @@ plot_models <- function(
   vcov.fun = NULL,
   vcov.args = NULL,
   vline.color = NULL,
+  vline.type = "solid",
   digits = 2,
   grid = FALSE,
   auto.label = TRUE,
@@ -283,7 +284,8 @@ plot_models <- function(
   layer_vertical_line <- geom_intercept_line(
     yintercept,
     axis.scaling,
-    vline.color
+    vline.color,
+    vline.type
   )
 
   # reorder terms

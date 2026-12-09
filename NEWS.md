@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Added `vline.type` to `plot_model()` and `plot_models()` to set the line type of the zero effect line (#855).
+
 * `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
 
 * `plot_likert()` applies the label color and alpha from `set_theme()` to value labels (#775).

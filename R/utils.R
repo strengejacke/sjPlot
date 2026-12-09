@@ -196,7 +196,7 @@ nulldef <- function(x, y, z = NULL) {
 }
 
 
-geom_intercept_line <- function(yintercept, axis.scaling, vline.color) {
+geom_intercept_line <- function(yintercept, axis.scaling, vline.color, vline.type = "solid") {
   if (
     yintercept > axis.scaling$axis.lim[1] &&
       yintercept < axis.scaling$axis.lim[2]
@@ -209,7 +209,12 @@ geom_intercept_line <- function(yintercept, axis.scaling, vline.color) {
     minor_size <- nulldef(t$panel.grid.minor$size, .125)
     major_size <- nulldef(t$panel.grid.major$size, minor_size * 1.5)
     size <- major_size * 1.5
-    ggplot2::geom_hline(yintercept = yintercept, color = color, size = size)
+    ggplot2::geom_hline(
+      yintercept = yintercept,
+      color = color,
+      size = size,
+      linetype = vline.type
+    )
   } else {
     NULL
   }
