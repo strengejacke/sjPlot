@@ -21,6 +21,7 @@ plot_stackfrq(
   geom.colors = "Blues",
   show.prc = TRUE,
   show.n = FALSE,
+  show.prc.sign = TRUE,
   show.total = TRUE,
   show.axis.prc = TRUE,
   show.legend = TRUE,
@@ -84,6 +85,8 @@ need smaller values than dot sizes.}
 \item{show.prc}{Logical, whether percentage values should be plotted or not.}
 
 \item{show.n}{Logical, whether count values hould be plotted or not.}
+
+\item{show.prc.sign}{Logical, if \code{TRUE} (default), \%-signs are added to the percentage value labels.}
 
 \item{show.total}{logical, if \code{TRUE}, adds total number of cases for each
 group or category to the labels.}
