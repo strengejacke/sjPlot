@@ -58,6 +58,8 @@
 
 * Fixed mislabeled model groups in `plot_models()` (#903).
 
+* `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels as reference rows when `show.reflvl = TRUE` (#654).
+
 # sjPlot 2.8.17
 
 ## Bug fixes

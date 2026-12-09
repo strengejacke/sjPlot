@@ -1051,6 +1051,8 @@ tab_model <- function(
         pl <- pred.labels
         dupes <- which(pred.labels == names(pred.labels))
         if (!sjmisc::is_empty(dupes)) pl <- pl[-dupes]
+        # terms removed via `rm.terms` must not re-appear as reference rows
+        if (!is.null(rm.terms)) pl <- pl[!(names(pl) %in% parse_terms(rm.terms))]
         dat <- merge(dat, data.frame(term = names(pl)), by = "term", all = TRUE)
         # resort, in case reference level is alphabetically after other categories
         found <- match(names(pl), dat$term)
