@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Fixed `sort.frq` in `plot_stackfrq()` for factor items and items with missing categories (#726).
+
 * `tab_model(p.style = "stars")` and `plot_models(show.p = TRUE)` no longer print three stars for every coefficient of Bayesian models (#972).
 
 * Fixed `title` and `axis.title` in `plot_model(type = "pred")` when the model has a single predictor and `terms` is not specified (#959).
