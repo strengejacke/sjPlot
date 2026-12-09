@@ -501,21 +501,44 @@ tab_pca <- function(data,
   # -------------------------------------
   # replace class-attributes with inline-style-definitions
   # -------------------------------------
-  knitr <- gsub(tag.tdata, css.tdata, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.thead, css.thead, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.centeralign, css.centeralign, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.rightalign, css.rightalign, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.cronbach, css.cronbach, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.msa, css.msa, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.pov, css.pov, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.arc, css.arc, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.cpov, css.cpov, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.kmo, css.kmo, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.rotate, css.rotate, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.minval, css.minval, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.removable, css.removable, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.firsttablerow, css.firsttablerow, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.firsttablecol, css.firsttablecol, knitr, fixed = TRUE, useBytes = TRUE)
+  # replace tags only inside style attributes, not in labels or values
+  knitr <- replace_css_tags(
+    knitr,
+    tags = c(
+      tag.tdata,
+      tag.thead,
+      tag.centeralign,
+      tag.rightalign,
+      tag.cronbach,
+      tag.msa,
+      tag.pov,
+      tag.arc,
+      tag.cpov,
+      tag.kmo,
+      tag.rotate,
+      tag.minval,
+      tag.removable,
+      tag.firsttablerow,
+      tag.firsttablecol
+    ),
+    css = c(
+      css.tdata,
+      css.thead,
+      css.centeralign,
+      css.rightalign,
+      css.cronbach,
+      css.msa,
+      css.pov,
+      css.arc,
+      css.cpov,
+      css.kmo,
+      css.rotate,
+      css.minval,
+      css.removable,
+      css.firsttablerow,
+      css.firsttablecol
+    )
+  )
   # -------------------------------------
   # remove spaces?
   # -------------------------------------

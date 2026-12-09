@@ -40,6 +40,8 @@
 
 * Fix confusing warning message.
 
+* `tab_stackfrq()`, `tab_fa()`, `tab_pca()`, `tab_corr()` and `tab_xtab()` no longer corrupt labels and titles that contain CSS class names, such as "arc" in "research", in knitr and file output (#509, #852).
+
 * Preserve marginal-effect confidence bands when setting plot axis limits (#933).
 
 * `tab_fa(sort = TRUE, show.comm = TRUE)` shows the communality of each item next to its own loadings (#822).

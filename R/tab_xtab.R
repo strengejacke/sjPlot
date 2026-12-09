@@ -543,25 +543,44 @@ tab_xtab <- function(var.row,
   # -------------------------------------
   # replace class-attributes with inline-style-definitions
   # -------------------------------------
-  knitr <- gsub(tag.tdata, css.tdata, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.thead, css.thead, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.secondtablerow, css.secondtablerow, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.firstcolborder, css.firstcolborder, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.leftalign, css.leftalign, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.centeralign, css.centeralign, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.horline, css.horline, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.lasttablerow, css.lasttablerow, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.totcol, css.totcol, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.summary, css.summary, knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.tothi, css.tothi, knitr, fixed = TRUE, useBytes = TRUE)
+  # replace tags only inside style attributes, not in labels or values
+  knitr <- replace_css_tags(
+    knitr,
+    tags = c(
+      tag.tdata,
+      tag.thead,
+      tag.secondtablerow,
+      tag.firstcolborder,
+      tag.leftalign,
+      tag.centeralign,
+      tag.horline,
+      tag.lasttablerow,
+      tag.totcol,
+      tag.summary,
+      tag.tothi
+    ),
+    css = c(
+      css.tdata,
+      css.thead,
+      css.secondtablerow,
+      css.firstcolborder,
+      css.leftalign,
+      css.centeralign,
+      css.horline,
+      css.lasttablerow,
+      css.totcol,
+      css.summary,
+      css.tothi
+    )
+  )
   # -------------------------------------
   # replace color-attributes for legend
   # -------------------------------------
-  knitr <- gsub(tag.td_ex, sprintf("color:%s;",tdcol.expected), knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.td_cl, sprintf("color:%s;",tdcol.col), knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.td_rw, sprintf("color:%s;",tdcol.row), knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.td_c, sprintf("color:%s;",tdcol.cell), knitr, fixed = TRUE, useBytes = TRUE)
-  knitr <- gsub(tag.td_n, sprintf("color:%s;",tdcol.n), knitr, fixed = TRUE, useBytes = TRUE)
+  knitr <- replace_css_tags(
+    knitr,
+    tags = c(tag.td_ex, tag.td_cl, tag.td_rw, tag.td_c, tag.td_n),
+    css = sprintf("color:%s;", c(tdcol.expected, tdcol.col, tdcol.row, tdcol.cell, tdcol.n))
+  )
   # -------------------------------------
   # remove spaces?
   # -------------------------------------
