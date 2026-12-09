@@ -49,6 +49,8 @@
 * Fix incorrect labeling of coefficients when `transform = NULL` with a probit
   model.
 
+* `tab_fa(sort = TRUE)` computes Cronbach's alpha from the items of each factor, so the values match `sort = FALSE` (#896).
+
 * Corrected documentation for `tab_model()` and `plot_model()` regarding the
   `p.adjust` argument.
 
