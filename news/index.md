@@ -4,6 +4,19 @@
 
 CRAN release: 2025-07-10
 
+- Fixed `sort.frq` in
+  [`plot_stackfrq()`](https://strengejacke.github.io/sjPlot/reference/plot_stackfrq.md)
+  for factor items and items with missing categories
+  ([\#726](https://github.com/strengejacke/sjPlot/issues/726)).
+
+- `tab_model(p.style = "stars")` and `plot_models(show.p = TRUE)` no
+  longer print three stars for every coefficient of Bayesian models
+  ([\#972](https://github.com/strengejacke/sjPlot/issues/972)).
+
+- Fixed `title` and `axis.title` in `plot_model(type = "pred")` when the
+  model has a single predictor and `terms` is not specified
+  ([\#959](https://github.com/strengejacke/sjPlot/issues/959)).
+
 - Fixed unclosed table rows in the random-effects section of
   [`tab_model()`](https://strengejacke.github.io/sjPlot/reference/tab_model.md)
   HTML, which made Quarto warn about unparsable tables

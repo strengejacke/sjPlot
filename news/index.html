@@ -57,7 +57,10 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.9.0" id="sjplot-290">sjPlot 2.9.0<a class="anchor" aria-label="anchor" href="#sjplot-290"></a></h2><p class="text-muted">CRAN release: 2025-07-10</p>
-<ul><li><p>Fixed unclosed table rows in the random-effects section of <code><a href="../reference/tab_model.html">tab_model()</a></code> HTML, which made Quarto warn about unparsable tables (<a href="https://github.com/strengejacke/sjPlot/issues/958" class="external-link">#958</a>).</p></li>
+<ul><li><p>Fixed <code>sort.frq</code> in <code><a href="../reference/plot_stackfrq.html">plot_stackfrq()</a></code> for factor items and items with missing categories (<a href="https://github.com/strengejacke/sjPlot/issues/726" class="external-link">#726</a>).</p></li>
+<li><p><code>tab_model(p.style = "stars")</code> and <code>plot_models(show.p = TRUE)</code> no longer print three stars for every coefficient of Bayesian models (<a href="https://github.com/strengejacke/sjPlot/issues/972" class="external-link">#972</a>).</p></li>
+<li><p>Fixed <code>title</code> and <code>axis.title</code> in <code>plot_model(type = "pred")</code> when the model has a single predictor and <code>terms</code> is not specified (<a href="https://github.com/strengejacke/sjPlot/issues/959" class="external-link">#959</a>).</p></li>
+<li><p>Fixed unclosed table rows in the random-effects section of <code><a href="../reference/tab_model.html">tab_model()</a></code> HTML, which made Quarto warn about unparsable tables (<a href="https://github.com/strengejacke/sjPlot/issues/958" class="external-link">#958</a>).</p></li>
 <li><p>Respect the bar outline size in <code><a href="../reference/set_theme.html">set_theme()</a></code>, including zero-width Likert bar outlines (<a href="https://github.com/strengejacke/sjPlot/issues/892" class="external-link">#892</a>).</p></li>
 <li><p>Added <code>show.method</code> to <code><a href="../reference/tab_corr.html">tab_corr()</a></code> to hide the correlation method footer (<a href="https://github.com/strengejacke/sjPlot/issues/974" class="external-link">#974</a>).</p></li>
 <li><p>Fixed mismatched legend labels for character groups in <code><a href="../reference/plot_scatter.html">plot_scatter()</a></code> (<a href="https://github.com/strengejacke/sjPlot/issues/906" class="external-link">#906</a>).</p></li>
