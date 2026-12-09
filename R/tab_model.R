@@ -935,7 +935,7 @@ tab_model <- function(
 
   # Join all models into one data frame, and replace NA by empty strings
 
-  dat <- join_model_data(model.data) |>
+  dat <- join_model_data(model.data, match.response = show.response) |>
     purrr::map_df(~ dplyr::if_else(.x %in% na.vals | is.na(.x), "", .x))
 
   # remove unwanted columns and rows ----
@@ -1423,19 +1423,21 @@ prepare.labels <- function(x, grp, categorical, models) {
 # join the data of all models by term. For models with a response level
 # (e.g. multinomial models), rows are matched by term and response level,
 # else each term would be repeated for every response level of other models.
-join_model_data <- function(model.data) {
+# A single model that was split by response level into columns
+# (match.response = FALSE) is joined by term only.
+join_model_data <- function(model.data, match.response = TRUE) {
   resp.cols <- lapply(model.data, function(.x) {
     string_starts_with("response.level", x = colnames(.x))
   })
-  by <- "term"
-  if (length(model.data) > 1 && all(lengths(resp.cols) > 0)) {
+  join.by <- "term"
+  if (match.response && length(model.data) > 1 && all(lengths(resp.cols) > 0)) {
     model.data <- purrr::map2(model.data, resp.cols, function(.x, .y) {
       .x[[".response_key"]] <- as.character(.x[[.y[1]]])
       .x
     })
-    by <- c("term", ".response_key")
+    join.by <- c("term", ".response_key")
   }
-  dat <- purrr::reduce(model.data, ~ dplyr::full_join(.x, .y, by = by))
+  dat <- purrr::reduce(model.data, ~ dplyr::full_join(.x, .y, by = join.by))
   dat[[".response_key"]] <- NULL
   dat
 }

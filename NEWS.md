@@ -1,6 +1,6 @@
 # sjPlot 2.9.0
 
-* Fixed `tab_model()` repeating terms when several multinomial models are shown side by side (#913).
+* Fixed `tab_model()` repeating terms when several multinomial models are shown side by side (#558, #913).
 
 * `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
 
