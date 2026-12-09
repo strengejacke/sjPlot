@@ -8,7 +8,7 @@ test_that("tab_model counts groups of nested random effects", {
   )
   d$y <- rnorm(100) + as.numeric(d$A)
   m <- suppressMessages(suppressWarnings(lme4::lmer(y ~ x + (1 | A / B), data = d)))
-  expect_equal(unname(lme4::ngrps(m)), c(10, 5))
+  expect_identical(unname(lme4::ngrps(m)), c(10, 5))
 
   tab <- tab_model(m)
   expect_match(tab$page.content, ">10</td>", fixed = TRUE)
