@@ -158,12 +158,12 @@ in the table summary.}
 \item{show.aicc}{Logical, if \code{TRUE}, the second-order AIC value for each model
 is printed in the table summary.}
 
+\item{show.bic}{Logical, if \code{TRUE}, the BIC value for each model is printed
+in the table summary.}
+
 \item{show.dev}{Logical, if \code{TRUE}, shows the deviance of the model.}
 
 \item{show.loglik}{Logical, if \code{TRUE}, shows the log-Likelihood of the model.}
-
-\item{show.bic}{Logical, if \code{TRUE}, the BIC value for each model is printed
-in the table summary.}
 
 \item{show.obs}{Logical, if \code{TRUE}, the number of observations per model is
 printed in the table summary.}

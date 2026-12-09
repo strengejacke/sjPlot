@@ -361,7 +361,7 @@ model_fstat <- function(x) {
 model_bic <- function(x) {
   tryCatch(
     {
-      stats::BIC(x)
+      performance::model_performance(x, metrics = "BIC", verbose = FALSE)$BIC
     },
     error = function(e) NULL
   )
