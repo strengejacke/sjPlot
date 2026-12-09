@@ -38,3 +38,12 @@ test_that("plot_models() labels the axis according to the transformation", {
   expect_identical(axis_title(transform = "exp"), "Odds Ratios")
   expect_identical(axis_title(transform = NULL), "Log-Odds")
 })
+
+test_that("plot_models() works for clmm models", {
+  skip_if_not_installed("ordinal")
+  m1 <- suppressWarnings(ordinal::clmm(rating ~ temp + (1 | judge), data = ordinal::wine))
+  m2 <- suppressWarnings(ordinal::clmm(rating ~ contact + (1 | judge), data = ordinal::wine))
+  p <- suppressWarnings(plot_models(m1, m2), classes = "lifecycle_warning_deprecated")
+  expect_s3_class(p, "ggplot")
+  expect_true(all(c("tempwarm", "contactyes") %in% as.character(p$data$term)))
+})
