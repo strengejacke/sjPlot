@@ -88,13 +88,37 @@ CRAN release: 2025-07-10
 
 - Fix namespace clash with new ggplot2 version.
 
+- HTML tables declare “UTF-8” instead of “Windows-1252” on Windows when
+  R runs in a UTF-8 session, so non-ASCII labels display correctly in
+  the viewer
+  ([\#611](https://github.com/strengejacke/sjPlot/issues/611)).
+
 - Fix confusing warning message.
+
+- [`tab_stackfrq()`](https://strengejacke.github.io/sjPlot/reference/tab_stackfrq.md),
+  [`tab_fa()`](https://strengejacke.github.io/sjPlot/reference/tab_fa.md),
+  [`tab_pca()`](https://strengejacke.github.io/sjPlot/reference/tab_pca.md),
+  [`tab_corr()`](https://strengejacke.github.io/sjPlot/reference/tab_corr.md)
+  and
+  [`tab_xtab()`](https://strengejacke.github.io/sjPlot/reference/tab_xtab.md)
+  no longer corrupt labels and titles that contain CSS class names, such
+  as “arc” in “research”, in knitr and file output
+  ([\#509](https://github.com/strengejacke/sjPlot/issues/509),
+  [\#852](https://github.com/strengejacke/sjPlot/issues/852)).
 
 - Preserve marginal-effect confidence bands when setting plot axis
   limits ([\#933](https://github.com/strengejacke/sjPlot/issues/933)).
 
+- `tab_fa(sort = TRUE, show.comm = TRUE)` shows the communality of each
+  item next to its own loadings
+  ([\#822](https://github.com/strengejacke/sjPlot/issues/822)).
+
 - Fix incorrect labeling of coefficients when `transform = NULL` with a
   probit model.
+
+- `tab_fa(sort = TRUE)` computes Cronbach’s alpha from the items of each
+  factor, so the values match `sort = FALSE`
+  ([\#896](https://github.com/strengejacke/sjPlot/issues/896)).
 
 - Corrected documentation for
   [`tab_model()`](https://strengejacke.github.io/sjPlot/reference/tab_model.md)
@@ -102,9 +126,22 @@ CRAN release: 2025-07-10
   [`plot_model()`](https://strengejacke.github.io/sjPlot/reference/plot_model.md)
   regarding the `p.adjust` argument.
 
+- [`plot_model()`](https://strengejacke.github.io/sjPlot/reference/plot_model.md)
+  and
+  [`plot_models()`](https://strengejacke.github.io/sjPlot/reference/plot_models.md)
+  no longer widen `axis.lim` to the range of the axis ticks in
+  coefficient and random-effects plots
+  ([\#440](https://github.com/strengejacke/sjPlot/issues/440),
+  [\#600](https://github.com/strengejacke/sjPlot/issues/600),
+  [\#720](https://github.com/strengejacke/sjPlot/issues/720)).
+
 - Fixed mislabeled model groups in
   [`plot_models()`](https://strengejacke.github.io/sjPlot/reference/plot_models.md)
   ([\#903](https://github.com/strengejacke/sjPlot/issues/903)).
+
+- `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels
+  as reference rows when `show.reflvl = TRUE`
+  ([\#654](https://github.com/strengejacke/sjPlot/issues/654)).
 
 ## sjPlot 2.8.17
 
