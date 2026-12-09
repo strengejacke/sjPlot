@@ -147,8 +147,9 @@ for mixed models. See \code{\link[insight]{get_variance}} for details.}
 \item{show.ngroups}{Logical, if \code{TRUE}, shows number of random effects groups
 for mixed models.}
 
-\item{show.fstat}{Logical, if \code{TRUE}, the F-statistics for each model is
-printed in the table summary. This option is not supported by all model types.}
+\item{show.fstat}{Logical, if \code{TRUE}, the F-statistic and its degrees of
+freedom for each model are printed in the table summary. This option is
+only supported for linear models (\code{lm}).}
 
 \item{show.aic}{Logical, if \code{TRUE}, the AIC value for each model is printed
 in the table summary.}

@@ -286,6 +286,7 @@ tab_model_df <- function(x,
                          ngrps.list,
                          loglik.list,
                          n.models,
+                         fstat.list = NULL,
                          title = NULL,
                          footnote = NULL,
                          col.header = NULL,
@@ -756,6 +757,21 @@ tab_model_df <- function(x,
   }
 
 
+  # add F-statistic ----
+
+  if (!is_empty_list(fstat.list)) {
+    page.content <- paste0(page.content, create_stats(
+      data.list = fstat.list,
+      data.string = "F-statistic",
+      firstsumrow = firstsumrow,
+      summary.css = summary.css,
+      var.names = colnames(x),
+      n.cols = ncol(x)
+    ))
+    firstsumrow <- FALSE
+  }
+
+
   # add deviance ----
 
   if (!is_empty_list(dev.list)) {
@@ -981,10 +997,10 @@ create_stats <- function(data.list, data.string, firstsumrow, summary.css, var.n
       page.content <- paste0(
         page.content,
         sprintf(
-          "    <td class=\"%s\" colspan=\"%i\">%.3f</td>\n",
+          "    <td class=\"%s\" colspan=\"%i\">%s</td>\n",
           s_css,
           as.integer(colspan),
-          data.list[[i]]
+          if (is.character(data.list[[i]])) data.list[[i]] else sprintf("%.3f", data.list[[i]])
         )
       )
 

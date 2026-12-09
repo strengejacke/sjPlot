@@ -129,8 +129,9 @@
 #' @param bootstrap Logical, if \code{TRUE}, returns bootstrapped estimates..
 #' @param iterations Numeric, number of bootstrap iterations (default is 1000).
 #' @param seed Numeric, the number of the seed to replicate bootstrapped estimates. If \code{NULL}, uses random seed.
-#' @param show.fstat Logical, if \code{TRUE}, the F-statistics for each model is
-#'    printed in the table summary. This option is not supported by all model types.
+#' @param show.fstat Logical, if \code{TRUE}, the F-statistic and its degrees of
+#'    freedom for each model are printed in the table summary. This option is
+#'    only supported for linear models (\code{lm}).
 #' @param show.aic Logical, if \code{TRUE}, the AIC value for each model is printed
 #'    in the table summary.
 #' @param show.aicc Logical, if \code{TRUE}, the second-order AIC value for each model
@@ -795,7 +796,8 @@ tab_model <- function(
       if (show.loglik) loglik <- model_loglik(model)
 
 
-      ## TODO add F-Statistic
+      fstat <- NULL
+      if (show.fstat) fstat <- model_fstat(model)
 
 
       # fix brms coefficient names
@@ -834,7 +836,8 @@ tab_model <- function(
         variances = vars,
         n_re_grps = n_re_grps,
         loglik = loglik,
-        aicc = aicc
+        aicc = aicc,
+        fstat = fstat
       )
     }
   )
@@ -865,6 +868,7 @@ tab_model <- function(
   ngrps.data <- purrr::map(model.list, ~.x[[10]])
   loglik.data <- purrr::map(model.list, ~.x[[11]])
   aicc.data <- purrr::map(model.list, ~.x[[12]])
+  fstat.data <- purrr::map(model.list, ~.x[[13]])
   is.zeroinf <- purrr::map_lgl(model.list, ~ !is.null(.x[[3]]))
 
   zeroinf.data <- purrr::compact(zeroinf.data)
@@ -1232,6 +1236,7 @@ tab_model <- function(
     variance.list = variance.data,
     ngrps.list = ngrps.data,
     loglik.list = loglik.data,
+    fstat.list = fstat.data,
     n.models = length(model.list),
     show.re.var = show.re.var,
     show.icc = show.icc,

@@ -335,6 +335,23 @@ model_aicc <- function(x) {
 }
 
 
+model_fstat <- function(x) {
+  tryCatch(
+    {
+      if (!inherits(x, "lm") || inherits(x, c("glm", "mlm"))) {
+        return(NULL)
+      }
+      f <- summary(x)$fstatistic
+      if (is.null(f)) {
+        return(NULL)
+      }
+      sprintf("%.3f (df = %i, %i)", f[["value"]], as.integer(f[["numdf"]]), as.integer(f[["dendf"]]))
+    },
+    error = function(x) { NULL }
+  )
+}
+
+
 model_loglik <- function(x) {
   tryCatch(
     {
