@@ -4,6 +4,21 @@
 
 CRAN release: 2025-07-10
 
+- [`plot_likert()`](https://strengejacke.github.io/sjPlot/reference/plot_likert.md)
+  applies the label color and alpha from
+  [`set_theme()`](https://strengejacke.github.io/sjPlot/reference/set_theme.md)
+  to value labels
+  ([\#775](https://github.com/strengejacke/sjPlot/issues/775)).
+
+- [`tab_df()`](https://strengejacke.github.io/sjPlot/reference/tab_df.md)
+  keeps non-syntactic column names such as `x+y`
+  ([\#759](https://github.com/strengejacke/sjPlot/issues/759)).
+
+- Fixed the axis title of
+  [`plot_models()`](https://strengejacke.github.io/sjPlot/reference/plot_models.md)
+  when `transform = NULL`
+  ([\#790](https://github.com/strengejacke/sjPlot/issues/790)).
+
 - Fixed `sort.frq` in
   [`plot_stackfrq()`](https://strengejacke.github.io/sjPlot/reference/plot_stackfrq.md)
   for factor items and items with missing categories
