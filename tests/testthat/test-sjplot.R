@@ -47,5 +47,5 @@ test_that("grouped plot titles match factor levels when data are not ordered by 
   titles <- vapply(plots, function(p) p$labels$title, character(1))
   n_obs <- vapply(plots, function(p) sum(ggplot2::ggplot_build(p)$data[[1]]$y), numeric(1))
   expect_identical(unname(titles), c("g: a", "g: b"))
-  expect_equal(unname(n_obs), c(5, 20))
+  expect_identical(unname(n_obs), c(5, 20))
 })
