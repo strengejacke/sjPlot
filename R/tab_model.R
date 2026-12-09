@@ -775,9 +775,7 @@ tab_model <- function(
       n_re_grps <- NULL
 
       if (show.ngroups && is_mixed_model(model)) {
-        rand_eff <- insight::get_data(model, verbose = FALSE)[, insight::find_random(model, split_nested = TRUE, flatten = TRUE), drop = FALSE]
-        n_re_grps <- sapply(rand_eff, function(.i) length(unique(.i, na.rm = TRUE)))
-        names(n_re_grps) <- sprintf("ngrps.%s", names(n_re_grps))
+        n_re_grps <- count_re_groups(model)
       }
 
 
@@ -1420,6 +1418,20 @@ prepare.labels <- function(x, grp, categorical, models) {
 
   x
 }
+
+# number of groups per random effect. Nested terms, e.g. "B:A", count the
+# unique combinations of their grouping variables.
+count_re_groups <- function(model) {
+  re_data <- insight::get_data(model, verbose = FALSE)
+  re_terms <- insight::find_random(model, split_nested = FALSE, flatten = TRUE)
+  n_grps <- vapply(re_terms, function(.i) {
+    cols <- strsplit(.i, ":", fixed = TRUE)[[1]]
+    nrow(unique(re_data[, cols, drop = FALSE]))
+  }, numeric(1))
+  names(n_grps) <- sprintf("ngrps.%s", re_terms)
+  n_grps
+}
+
 
 format_p_values <- function(dat, p.style, digits.p, emph.p, p.threshold) {
   # get stars and significance at alpha = 0.05 ----

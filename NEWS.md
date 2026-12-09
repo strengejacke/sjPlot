@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Fixed the number of groups for nested random effects in `tab_model()`, which counted the levels of the inner factor instead of the nested combinations (#818).
+
 * `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
 
 * `plot_likert()` applies the label color and alpha from `set_theme()` to value labels (#775).
