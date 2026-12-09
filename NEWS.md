@@ -1,7 +1,5 @@
 # sjPlot 2.9.0
 
-* Fixed the number of colors in `plot_model(type = "int")` when the interaction terms have different numbers of groups. Later plots reused the palette of the first plot (#739).
-
 * `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
 
 * `plot_likert()` applies the label color and alpha from `set_theme()` to value labels (#775).
@@ -33,6 +31,8 @@
 * `tab_model()` applies `minus.sign` to both negative bounds of confidence intervals (#762).
 
 * Preserve grouping when selecting variables in `sjplot()` and `sjtab()` (#980).
+
+* `plot_model(type = "int")` sizes the palette for each interaction plot, so plots with more groups than the first plot no longer repeat colors (#739).
 
 * Fix namespace clash with new ggplot2 version.
 
