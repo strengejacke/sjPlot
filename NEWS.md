@@ -1,7 +1,5 @@
 # sjPlot 2.9.0
 
-* `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels as reference rows when `show.reflvl = TRUE` (#654).
-
 * `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
 
 * `plot_likert()` applies the label color and alpha from `set_theme()` to value labels (#775).
@@ -47,6 +45,8 @@
   `p.adjust` argument.
 
 * Fixed mislabeled model groups in `plot_models()` (#903).
+
+* `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels as reference rows when `show.reflvl = TRUE` (#654).
 
 # sjPlot 2.8.17
 
