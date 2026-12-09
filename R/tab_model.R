@@ -935,8 +935,7 @@ tab_model <- function(
 
   # Join all models into one data frame, and replace NA by empty strings
 
-  dat <- model.data |>
-    purrr::reduce(~ dplyr::full_join(.x, .y, by = "term")) |>
+  dat <- join_model_data(model.data) |>
     purrr::map_df(~ dplyr::if_else(.x %in% na.vals | is.na(.x), "", .x))
 
   # remove unwanted columns and rows ----
@@ -1420,6 +1419,27 @@ prepare.labels <- function(x, grp, categorical, models) {
 
   x
 }
+
+# join the data of all models by term. For models with a response level
+# (e.g. multinomial models), rows are matched by term and response level,
+# else each term would be repeated for every response level of other models.
+join_model_data <- function(model.data) {
+  resp.cols <- lapply(model.data, function(.x) {
+    string_starts_with("response.level", x = colnames(.x))
+  })
+  by <- "term"
+  if (length(model.data) > 1 && all(lengths(resp.cols) > 0)) {
+    model.data <- purrr::map2(model.data, resp.cols, function(.x, .y) {
+      .x[[".response_key"]] <- as.character(.x[[.y[1]]])
+      .x
+    })
+    by <- c("term", ".response_key")
+  }
+  dat <- purrr::reduce(model.data, ~ dplyr::full_join(.x, .y, by = by))
+  dat[[".response_key"]] <- NULL
+  dat
+}
+
 
 format_p_values <- function(dat, p.style, digits.p, emph.p, p.threshold) {
   # get stars and significance at alpha = 0.05 ----
