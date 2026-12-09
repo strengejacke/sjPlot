@@ -23,3 +23,14 @@ test_that("glmmTMB random effects use the conditional standard deviations", {
     expect_equal(dat$conf.high - dat$estimate, margin)
   }
 })
+
+test_that("axis.lim is not widened to integer limits", {
+  skip_if_not_installed("lme4")
+
+  model <- suppressMessages(lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy))
+  plots <- plot_model(model, type = "re", axis.lim = c(-0.5, 0.5), grid = FALSE)
+  expect_identical(plots[[1]]$scales$get_scales("y")$limits, c(-0.5, 0.5))
+
+  p <- plot_model(stats::lm(mpg ~ wt, data = mtcars), axis.lim = c(-8, 0.5))
+  expect_identical(p$scales$get_scales("y")$limits, c(-8, 0.5))
+})

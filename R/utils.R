@@ -91,8 +91,11 @@ axis_limits_and_ticks <- function(axis.lim, min.val, max.val, grid.breaks, expon
       ticks <- grid.breaks
   }
 
-  # save proper axis limits
-  list(axis.lim = c(min(ticks), max(ticks)), ticks = ticks)
+  # save proper axis limits. limits set by the user are not widened to ticks
+  if (is.null(axis.lim)) {
+    axis.lim <- c(min(ticks), max(ticks))
+  }
+  list(axis.lim = axis.lim, ticks = ticks)
 }
 
 
