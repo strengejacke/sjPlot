@@ -60,6 +60,8 @@
 
 * `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels as reference rows when `show.reflvl = TRUE` (#654).
 
+* `tab_fa(sort = TRUE)` shows each item name of a `psych::fa` object next to its own loadings when `var.labels` is not set.
+
 # sjPlot 2.8.17
 
 ## Bug fixes
