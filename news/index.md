@@ -4,6 +4,11 @@
 
 CRAN release: 2025-07-10
 
+- Fixed unclosed table rows in the random-effects section of
+  [`tab_model()`](https://strengejacke.github.io/sjPlot/reference/tab_model.md)
+  HTML, which made Quarto warn about unparsable tables
+  ([\#958](https://github.com/strengejacke/sjPlot/issues/958)).
+
 - Respect the bar outline size in
   [`set_theme()`](https://strengejacke.github.io/sjPlot/reference/set_theme.md),
   including zero-width Likert bar outlines
