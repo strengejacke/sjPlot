@@ -44,6 +44,7 @@ plot_model(
   dot.size = NULL,
   line.size = NULL,
   vline.color = NULL,
+  vline.type = "solid",
   p.threshold = c(0.05, 0.01, 0.001),
   p.val = NULL,
   p.adjust = NULL,
@@ -357,6 +358,9 @@ estimates or values.}
 
 \item{vline.color}{Color of the vertical "zero effect" line. Default color is
 inherited from the current theme.}
+
+\item{vline.type}{Line type of the vertical "zero effect" line, for example
+\code{"dashed"} or \code{"dotted"}. Default is \code{"solid"}.}
 
 \item{p.threshold}{Numeric vector of length 3, indicating the treshold for
 annotating p-values with asterisks. Only applies if

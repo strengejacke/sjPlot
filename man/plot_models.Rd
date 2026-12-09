@@ -37,6 +37,7 @@ plot_models(
   vcov.fun = NULL,
   vcov.args = NULL,
   vline.color = NULL,
+  vline.type = "solid",
   digits = 2,
   grid = FALSE,
   auto.label = TRUE,
@@ -201,6 +202,9 @@ available arguments.}
 
 \item{vline.color}{Color of the vertical "zero effect" line. Default color is
 inherited from the current theme.}
+
+\item{vline.type}{Line type of the vertical "zero effect" line, for example
+\code{"dashed"} or \code{"dotted"}. Default is \code{"solid"}.}
 
 \item{digits}{Numeric, amount of digits after decimal point when rounding
 estimates or values.}
