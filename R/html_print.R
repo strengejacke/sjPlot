@@ -287,6 +287,7 @@ tab_model_df <- function(x,
                          loglik.list,
                          n.models,
                          fstat.list = NULL,
+                         bic.list = NULL,
                          title = NULL,
                          footnote = NULL,
                          col.header = NULL,
@@ -808,6 +809,21 @@ tab_model_df <- function(x,
     page.content <- paste0(page.content, create_stats(
       data.list = aicc.list,
       data.string = "AICc",
+      firstsumrow = firstsumrow,
+      summary.css = summary.css,
+      var.names = colnames(x),
+      n.cols = ncol(x)
+    ))
+    firstsumrow <- FALSE
+  }
+
+
+  # add bic ----
+
+  if (!is_empty_list(bic.list)) {
+    page.content <- paste0(page.content, create_stats(
+      data.list = bic.list,
+      data.string = "BIC",
       firstsumrow = firstsumrow,
       summary.css = summary.css,
       var.names = colnames(x),

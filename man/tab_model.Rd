@@ -25,6 +25,7 @@ tab_model(
   show.fstat = FALSE,
   show.aic = FALSE,
   show.aicc = FALSE,
+  show.bic = FALSE,
   show.dev = FALSE,
   show.loglik = FALSE,
   show.obs = TRUE,
@@ -160,6 +161,9 @@ is printed in the table summary.}
 \item{show.dev}{Logical, if \code{TRUE}, shows the deviance of the model.}
 
 \item{show.loglik}{Logical, if \code{TRUE}, shows the log-Likelihood of the model.}
+
+\item{show.bic}{Logical, if \code{TRUE}, the BIC value for each model is printed
+in the table summary.}
 
 \item{show.obs}{Logical, if \code{TRUE}, the number of observations per model is
 printed in the table summary.}
