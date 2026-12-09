@@ -1,7 +1,5 @@
 # sjPlot 2.9.0
 
-* `plot_model()` and `plot_models()` use `axis.lim` as given for coefficient and random-effects plots instead of widening it to integers (#440).
-
 * `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
 
 * `plot_likert()` applies the label color and alpha from `set_theme()` to value labels (#775).
@@ -45,6 +43,8 @@
 
 * Corrected documentation for `tab_model()` and `plot_model()` regarding the
   `p.adjust` argument.
+
+* `plot_model()` and `plot_models()` no longer widen `axis.lim` to the range of the axis ticks in coefficient and random-effects plots (#440, #600, #720).
 
 * Fixed mislabeled model groups in `plot_models()` (#903).
 

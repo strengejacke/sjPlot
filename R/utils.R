@@ -81,8 +81,11 @@ axis_limits_and_ticks <- function(axis.lim, min.val, max.val, grid.breaks, expon
       ul <- which(ticks > upper_lim)
       if (!sjmisc::is_empty(ul) && length(ul) > 1) ticks <- ticks[1:ul[1]]
 
-    } else {
+    } else if (is.null(axis.lim)) {
       ticks <- pretty(c(floor(lower_lim), ceiling(upper_lim)))
+    } else {
+      # no rounding, user-defined limits may span less than one unit
+      ticks <- pretty(axis.lim)
     }
   } else {
     if (length(grid.breaks) == 1)
