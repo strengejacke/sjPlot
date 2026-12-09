@@ -82,6 +82,10 @@ CRAN release: 2025-07-10
   [`sjtab()`](https://strengejacke.github.io/sjPlot/reference/sjplot.md)
   ([\#980](https://github.com/strengejacke/sjPlot/issues/980)).
 
+- `plot_model(type = "int")` sizes the palette for each interaction
+  plot, so plots with more groups than the first plot no longer repeat
+  colors ([\#739](https://github.com/strengejacke/sjPlot/issues/739)).
+
 - Fix namespace clash with new ggplot2 version.
 
 - Fix confusing warning message.
