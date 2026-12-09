@@ -231,8 +231,11 @@ get_title_part <- function(x, grps, level, i) {
 
   # get values from value labels
   vals <- sjlabelled::get_values(x[[var.name]])
-  # if we have no value labels, get values directly
-  if (is.null(vals)) vals <- unique(x[[var.name]])
+  # if we have no value labels, get values directly. Factors use their levels,
+  # which is the order of their labels.
+  if (is.null(vals)) {
+    vals <- if (is.factor(x[[var.name]])) levels(x[[var.name]]) else unique(x[[var.name]])
+  }
   # find position of value labels for current group
   lab.pos <- which(vals == grps[[var.name]][i])
 

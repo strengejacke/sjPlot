@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Fixed swapped group titles in grouped plots and tables when the grouping factor has no value labels and its first occurrence is not its first level (#926).
+
 * `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
 
 * `plot_likert()` applies the label color and alpha from `set_theme()` to value labels (#775).
