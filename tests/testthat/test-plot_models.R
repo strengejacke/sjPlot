@@ -46,4 +46,9 @@ test_that("plot_models() works for clmm models", {
   p <- suppressWarnings(plot_models(m1, m2), classes = "lifecycle_warning_deprecated")
   expect_s3_class(p, "ggplot")
   expect_true(all(c("tempwarm", "contactyes") %in% as.character(p$data$term)))
+  expect_equal(
+    p$data$estimate[match(c("tempwarm", "contactyes"), p$data$term)],
+    unname(exp(c(coef(m1)["tempwarm"], coef(m2)["contactyes"]))),
+    tolerance = 1e-6
+  )
 })
