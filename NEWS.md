@@ -42,6 +42,8 @@
 
 * Preserve marginal-effect confidence bands when setting plot axis limits (#933).
 
+* `tab_fa(sort = TRUE, show.comm = TRUE)` shows the communality of each item next to its own loadings (#822).
+
 * Fix incorrect labeling of coefficients when `transform = NULL` with a probit
   model.
 
