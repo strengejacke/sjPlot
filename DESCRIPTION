@@ -59,6 +59,7 @@ Suggests:
     httr,
     lme4,
     MASS,
+    mice,
     nFactors,
     ordinal,
     pscl,
