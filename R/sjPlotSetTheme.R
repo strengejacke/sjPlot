@@ -674,7 +674,8 @@ sj.setGeomColors <- function(
     return(plot)
   }
 
-  labels <- factor(unname(labels), levels = labels)
+  # value labels can be duplicated, factor levels cannot
+  labels <- factor(unname(labels), levels = unique(labels))
 
   # ---------------------------------------------------------
   # dummy function for setting legend labels and geom-colors
