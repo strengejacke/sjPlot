@@ -1,5 +1,6 @@
 test_that("plot_likert works with duplicated value labels", {
   skip_if_not_installed("sjlabelled")
+  skip_if_not_installed("ggrepel")
 
   set.seed(1)
   items <- data.frame(
