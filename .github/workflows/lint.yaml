@@ -27,6 +27,7 @@ jobs:
           pak-version: devel
           extra-packages: |
             r-lib/lintr
+            any::cyclocomp
             EGAnet=?ignore-before-r=5.0.0
             local::.
           needs: lint
@@ -47,8 +48,7 @@ jobs:
             object_length_linter(50),
             object_usage_linter = NULL,
             todo_comment_linter = NULL,
-            extraction_operator_linter = NULL,
-            unneeded_concatenation_linter(allow_single_expression = FALSE),
+            unnecessary_concatenation_linter(allow_single_expression = FALSE),
             defaults = linters_with_tags(tags = NULL)
           ))
         shell: Rscript {0}
