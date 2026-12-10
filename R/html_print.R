@@ -293,6 +293,7 @@ tab_model_df <- function(x,
                          col.header = NULL,
                          show.re.var = FALSE,
                          show.icc = FALSE,
+                         string.re = "Random Effects",
                          digits.rsq = 3,
                          digits.re = 2,
                          encoding = "UTF-8",
@@ -479,7 +480,7 @@ tab_model_df <- function(x,
   if (!is_empty_list(variance.list) && show.re.var) {
 
     page.content <- paste0(page.content, "  <tr>\n")
-    page.content <- paste0(page.content, sprintf("    <td colspan=\"%i\" class=\"randomparts\">Random Effects</td>\n", ncol(x)))
+    page.content <- paste0(page.content, sprintf("    <td colspan=\"%i\" class=\"randomparts\">%s</td>\n", ncol(x), string.re))
     page.content <- paste0(page.content, "  </tr>\n")
 
 

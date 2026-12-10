@@ -58,6 +58,7 @@ tab_model(
   string.std.stat = "std. Statistic",
   string.resp = "Response",
   string.intercept = "(Intercept)",
+  string.re = "Random Effects",
   strings = NULL,
   ci.hyphen = "&nbsp;&ndash;&nbsp;",
   minus.sign = "&#45;",
@@ -225,7 +226,9 @@ are sorted. See 'Examples'.}
 
 \item{dv.labels}{Character vector with labels of dependent variables of all
 fitted models. If \code{dv.labels = ""}, the row with names of dependent
-variables is omitted from the table.}
+variables is omitted from the table. For a single multivariate or
+categorical model, use one label per response (or response level), in
+the order of the columns of the table.}
 
 \item{wrap.labels}{Numeric, determines how many chars of the value, variable
 or axis labels are displayed in one line and when a line break is inserted.}
@@ -279,6 +282,8 @@ Default is based on the response scale, e.g. for logistic regression models,
 \item{string.resp}{Character vector, used for the column heading of of the response level for multinominal or categorical models. Default is \code{"Response"}.}
 
 \item{string.intercept}{Character vector, used as name for the intercept parameter. Default is \code{"(Intercept)"}.}
+
+\item{string.re}{Character vector, used as heading of the random effects section. Default is \code{"Random Effects"}.}
 
 \item{strings}{Named character vector, as alternative to arguments like \code{string.ci}
 or \code{string.p} etc. The name (lhs) must be one of the string-indicator from

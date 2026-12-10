@@ -2,6 +2,16 @@
 
 * Added `show.bic` to `tab_model()` to print the BIC of each model (#918).
 
+* `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
+
+* Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
+
+* Added `digits` to `plot_xtab()` and `plot_grpfrq()` for the decimals of percentage labels (#809).
+
+* Value labels in `plot_frq()` and `plot_likert()` use the decimal mark from `options(OutDec)` (#436).
+
+* `plot_model()` and `plot_models()` hide the threshold coefficients of `MASS::polr()` and `ordinal::clm()` models when `show.intercept = FALSE` (#900).
+
 * `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
 
 * `plot_likert()` applies the label color and alpha from `set_theme()` to value labels (#775).
