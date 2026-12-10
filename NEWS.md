@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Fixed `tab_model()` repeating terms when several multinomial models are shown side by side (#558, #913).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
