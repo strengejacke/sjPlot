@@ -212,18 +212,18 @@ tab_fa <- function(data,
   # check if user defined labels have been supplied
   # if not, use variable names from data frame
   # ----------------------------
-  if (is.null(var.labels)) var.labels <- row.names(df)
+  if (is.null(var.labels)) {
+    # these names belong to the loadings, which are already sorted
+    var.labels <- row.names(df)
+  } else if (sort) {
+    # supplied labels follow the original order of the items, so resort them
+    var.labels <- var.labels[fadata$order]
+  }
   # ----------------------------
   # Prepare length of labels
   # ----------------------------
-  if (!is.null(var.labels)) {
-    # wrap long variable labels
-    var.labels <- sjmisc::word_wrap(var.labels, wrap.labels, "<br>")
-    # resort labels when sort == TRUE
-    if (sort == TRUE) {
-      var.labels <- var.labels[fadata$order]
-    }
-  }
+  # wrap long variable labels
+  var.labels <- sjmisc::word_wrap(var.labels, wrap.labels, "<br>")
   # --------------------------------------------------------
   # this function checks which items have unclear factor loadings,
   # i.e. which items do not strongly load on a single factor but
