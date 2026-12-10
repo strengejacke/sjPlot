@@ -13,7 +13,7 @@ tidy_model <- function(
       if (isTRUE(standardize)) standardize <- "std"
       model <- datawizard::standardize(
         model,
-        two_sd = isTRUE(standardize == "std2"),
+        two_sd = isTRUE(standardize %in% c("std2", "2sd")),
         include_response = isTRUE(std.response)
       )
     }
