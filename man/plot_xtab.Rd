@@ -42,7 +42,8 @@ plot_xtab(
   vjust = "bottom",
   hjust = "center",
   y.offset = NULL,
-  coord.flip = FALSE
+  coord.flip = FALSE,
+  digits = 1
 )
 }
 \arguments{
@@ -170,6 +171,9 @@ away from the center of the plot respectively.}
 to the top/bottom of the geom (see \code{hjust} and \code{vjust}).}
 
 \item{coord.flip}{logical, if \code{TRUE}, the x and y axis are swapped.}
+
+\item{digits}{Numeric, amount of digits after decimal point when rounding
+estimates or values.}
 }
 \value{
 A ggplot-object.
