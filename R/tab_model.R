@@ -99,7 +99,7 @@
 #' @param string.std.stat Character vector, used for the test statistic. Default is \code{"std. Statistic"}.
 #' @param string.resp Character vector, used for the column heading of of the response level for multinominal or categorical models. Default is \code{"Response"}.
 #' @param string.intercept Character vector, used as name for the intercept parameter. Default is \code{"(Intercept)"}.
-#' @param string.re Character vector, used as heading of the random effects section of the table, which is shown when \code{show.re.var = TRUE}. Default is \code{"Random Effects"}.
+#' @param string.re Character vector, used as heading of the random effects section. Default is \code{"Random Effects"}.
 #' @param strings Named character vector, as alternative to arguments like \code{string.ci}
 #'    or \code{string.p} etc. The name (lhs) must be one of the string-indicator from
 #'    the aforementioned arguments, while the value (rhs) is the string that is used

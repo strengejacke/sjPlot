@@ -277,7 +277,7 @@ Default is based on the response scale, e.g. for logistic regression models,
 
 \item{string.intercept}{Character vector, used as name for the intercept parameter. Default is \code{"(Intercept)"}.}
 
-\item{string.re}{Character vector, used as heading of the random effects section of the table, which is shown when \code{show.re.var = TRUE}. Default is \code{"Random Effects"}.}
+\item{string.re}{Character vector, used as heading of the random effects section. Default is \code{"Random Effects"}.}
 
 \item{strings}{Named character vector, as alternative to arguments like \code{string.ci}
 or \code{string.p} etc. The name (lhs) must be one of the string-indicator from
