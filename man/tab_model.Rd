@@ -25,6 +25,7 @@ tab_model(
   show.fstat = FALSE,
   show.aic = FALSE,
   show.aicc = FALSE,
+  show.bic = FALSE,
   show.dev = FALSE,
   show.loglik = FALSE,
   show.obs = TRUE,
@@ -157,6 +158,9 @@ in the table summary.}
 
 \item{show.aicc}{Logical, if \code{TRUE}, the second-order AIC value for each model
 is printed in the table summary.}
+
+\item{show.bic}{Logical, if \code{TRUE}, the BIC value for each model is printed
+in the table summary.}
 
 \item{show.dev}{Logical, if \code{TRUE}, shows the deviance of the model.}
 

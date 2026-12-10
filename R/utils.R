@@ -358,6 +358,16 @@ model_fstat <- function(x) {
 }
 
 
+model_bic <- function(x) {
+  tryCatch(
+    {
+      performance::model_performance(x, metrics = "BIC", verbose = FALSE)$BIC
+    },
+    error = function(e) NULL
+  )
+}
+
+
 model_loglik <- function(x) {
   tryCatch(
     {

@@ -139,6 +139,8 @@
 #'    in the table summary.
 #' @param show.aicc Logical, if \code{TRUE}, the second-order AIC value for each model
 #'    is printed in the table summary.
+#' @param show.bic Logical, if \code{TRUE}, the BIC value for each model is printed
+#'    in the table summary.
 #' @param show.obs Logical, if \code{TRUE}, the number of observations per model is
 #'    printed in the table summary.
 #' @param col.order Character vector, indicating which columns should be printed
@@ -256,6 +258,7 @@ tab_model <- function(
   show.fstat = FALSE,
   show.aic = FALSE,
   show.aicc = FALSE,
+  show.bic = FALSE,
   show.dev = FALSE,
   show.loglik = FALSE,
   show.obs = TRUE,
@@ -797,6 +800,9 @@ tab_model <- function(
       aicc <- NULL
       if (show.aicc) aicc <- model_aicc(model)
 
+      bic <- NULL
+      if (show.bic) bic <- model_bic(model)
+
       loglik <- NULL
       if (show.loglik) loglik <- model_loglik(model)
 
@@ -842,7 +848,8 @@ tab_model <- function(
         n_re_grps = n_re_grps,
         loglik = loglik,
         aicc = aicc,
-        fstat = fstat
+        fstat = fstat,
+        bic = bic
       )
     }
   )
@@ -874,6 +881,7 @@ tab_model <- function(
   loglik.data <- purrr::map(model.list, ~.x[[11]])
   aicc.data <- purrr::map(model.list, ~.x[[12]])
   fstat.data <- purrr::map(model.list, ~.x[[13]])
+  bic.data <- purrr::map(model.list, ~.x[[14]])
   is.zeroinf <- purrr::map_lgl(model.list, ~ !is.null(.x[[3]]))
 
   zeroinf.data <- purrr::compact(zeroinf.data)
@@ -1250,6 +1258,7 @@ tab_model <- function(
     ngrps.list = ngrps.data,
     loglik.list = loglik.data,
     fstat.list = fstat.data,
+    bic.list = bic.data,
     n.models = length(model.list),
     show.re.var = show.re.var,
     show.icc = show.icc,
