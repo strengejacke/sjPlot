@@ -20,6 +20,7 @@
 #'   group or category to the labels.
 #' @param show.prc Logical, whether percentage values should be plotted or not.
 #' @param show.n Logical, whether count values hould be plotted or not.
+#' @param show.prc.sign Logical, if \code{TRUE} (default), \%-signs are added to the percentage value labels.
 #'
 #' @return A ggplot-object.
 #'
@@ -62,6 +63,7 @@ plot_stackfrq <- function(items,
                          geom.colors = "Blues",
                          show.prc = TRUE,
                          show.n = FALSE,
+                         show.prc.sign = TRUE,
                          show.total = TRUE,
                          show.axis.prc = TRUE,
                          show.legend = TRUE,
@@ -108,6 +110,7 @@ plot_stackfrq <- function(items,
         geom.colors = geom.colors,
         show.prc = show.prc,
         show.n = show.n,
+        show.prc.sign = show.prc.sign,
         show.total = show.total,
         show.axis.prc = show.axis.prc,
         show.legend = show.legend,
@@ -139,6 +142,7 @@ plot_stackfrq <- function(items,
       geom.colors = geom.colors,
       show.prc = show.prc,
       show.n = show.n,
+      show.prc.sign = show.prc.sign,
       show.total = show.total,
       show.axis.prc = show.axis.prc,
       show.legend = show.legend,
@@ -170,6 +174,7 @@ plot_stackfrq <- function(items,
   geom.colors,
   show.prc,
   show.n,
+  show.prc.sign,
   show.total,
   show.axis.prc,
   show.legend,
@@ -383,11 +388,12 @@ plot_stackfrq <- function(items,
   # Set value labels and label digits
 
   mydat$digits <- digits
+  percsign <- if (isTRUE(show.prc.sign)) "%%" else ""
   if (show.prc && !show.n) {
     ggvaluelabels <- ggplot2::geom_text(
       ggplot2::aes(
         y = .data$ypos,
-        label = sprintf("%.*f%%", .data$digits, 100 * .data$prc)
+        label = sprintf(paste0("%.*f", percsign), .data$digits, 100 * .data$prc)
       ),
       vjust = vjust
     )
@@ -404,7 +410,7 @@ plot_stackfrq <- function(items,
       ggplot2::aes(
         y = .data$ypos,
         label = sprintf(
-          "%.*f%% (n=%i)",
+          paste0("%.*f", percsign, " (n=%i)"),
           .data$digits,
           100 * .data$prc,
           as.integer(.data$frq)

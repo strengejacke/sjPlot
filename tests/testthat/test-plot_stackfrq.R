@@ -27,3 +27,20 @@ test_that("plot_stackfrq sorts by the lowest value when the first item lacks it"
     c("a (n=5)", "b (n=5)", "c (n=5)")
   )
 })
+
+test_that("plot_stackfrq hides percent signs with show.prc.sign = FALSE", {
+  items <- data.frame(
+    a = c(2, 3, 4, 4, 2),
+    b = c(1, 2, 3, 4, 1)
+  )
+  value_labels <- function(...) {
+    p <- suppressMessages(plot_stackfrq(items, ...))
+    ggplot2::ggplot_build(p)$data[[2]]$label
+  }
+  expect_true(all(grepl("%", value_labels(), fixed = TRUE)))
+  expect_false(any(grepl("%", value_labels(show.prc.sign = FALSE), fixed = TRUE)))
+  expect_true(all(grepl(
+    "^[0-9.]+ [(]n=[0-9]+[)]$",
+    value_labels(show.n = TRUE, show.prc.sign = FALSE)
+  )))
+})
