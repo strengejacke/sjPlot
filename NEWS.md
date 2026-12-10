@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Added `digits` to `plot_xtab()` and `plot_grpfrq()` for the decimals of percentage labels (#809).
+
 * Value labels in `plot_frq()` and `plot_likert()` use the decimal mark from `options(OutDec)` (#436).
 
 * `plot_model()` and `plot_models()` hide the threshold coefficients of `MASS::polr()` and `ordinal::clm()` models when `show.intercept = FALSE` (#900).

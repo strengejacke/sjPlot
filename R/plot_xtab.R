@@ -113,7 +113,8 @@ plot_xtab <- function(
   vjust = "bottom",
   hjust = "center",
   y.offset = NULL,
-  coord.flip = FALSE
+  coord.flip = FALSE,
+  digits = 1
 ) {
   insight::check_if_installed("MASS")
   # --------------------------------------------------------
@@ -438,7 +439,8 @@ plot_xtab <- function(
           ggplot2::aes(
             y = .data$ypos + y_offset,
             label = sprintf(
-              "%.01f%%%s(n=%i)",
+              "%.*f%%%s(n=%i)",
+              digits,
               100 * .data$prc,
               .data$line.break,
               .data$n
@@ -452,7 +454,7 @@ plot_xtab <- function(
         ggvaluelabels <- ggplot2::geom_text(
           ggplot2::aes(
             y = .data$ypos + y_offset,
-            label = sprintf("%.01f%%", 100 * .data$prc)
+            label = sprintf("%.*f%%", digits, 100 * .data$prc)
           ),
           position = ggplot2::position_dodge(posdodge),
           vjust = vjust,
@@ -475,7 +477,8 @@ plot_xtab <- function(
           ggplot2::aes(
             y = .data$ypos,
             label = sprintf(
-              "%.01f%%%s(n=%i)",
+              "%.*f%%%s(n=%i)",
+              digits,
               100 * .data$prc,
               .data$line.break,
               .data$n
@@ -488,7 +491,7 @@ plot_xtab <- function(
         ggvaluelabels <- ggplot2::geom_text(
           ggplot2::aes(
             y = .data$ypos,
-            label = sprintf("%.01f%%", 100 * .data$prc)
+            label = sprintf("%.*f%%", digits, 100 * .data$prc)
           ),
           vjust = vjust,
           hjust = hjust
