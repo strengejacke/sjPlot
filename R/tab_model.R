@@ -48,7 +48,9 @@
 #'    are sorted. See 'Examples'.
 #' @param dv.labels Character vector with labels of dependent variables of all
 #'    fitted models. If \code{dv.labels = ""}, the row with names of dependent
-#'    variables is omitted from the table.
+#'    variables is omitted from the table. For a single multivariate or
+#'    categorical model, use one label per response (or response level), in
+#'    the order of the columns of the table.
 #' @param show.intercept Logical, if \code{TRUE}, the intercepts are printed.
 #' @param show.est Logical, if \code{TRUE}, the estimates are printed.
 #' @param show.zeroinf Logical, if \code{TRUE} and model has a zero-inflated
@@ -99,6 +101,7 @@
 #' @param string.std.stat Character vector, used for the test statistic. Default is \code{"std. Statistic"}.
 #' @param string.resp Character vector, used for the column heading of of the response level for multinominal or categorical models. Default is \code{"Response"}.
 #' @param string.intercept Character vector, used as name for the intercept parameter. Default is \code{"(Intercept)"}.
+#' @param string.re Character vector, used as heading of the random effects section. Default is \code{"Random Effects"}.
 #' @param strings Named character vector, as alternative to arguments like \code{string.ci}
 #'    or \code{string.p} etc. The name (lhs) must be one of the string-indicator from
 #'    the aforementioned arguments, while the value (rhs) is the string that is used
@@ -290,6 +293,7 @@ tab_model <- function(
   string.std.stat = "std. Statistic",
   string.resp = "Response",
   string.intercept = "(Intercept)",
+  string.re = "Random Effects",
   strings = NULL,
   ci.hyphen = "&nbsp;&ndash;&nbsp;",
   minus.sign = "&#45;",
@@ -432,6 +436,7 @@ tab_model <- function(
     if ("std.stat" %in% s.names) string.std.stat <- strings[["std.stat"]]
     if ("resp" %in% s.names) string.resp <- strings[["resp"]]
     if ("intercept" %in% s.names) string.intercept <- strings[["intercept"]]
+    if ("re" %in% s.names) string.re <- strings[["re"]]
   }
 
   model.list <- purrr::map2(
@@ -905,6 +910,7 @@ tab_model <- function(
     if (!is.null(fi) && (insight::is_multivariate(models[[1]]) || fi$is_categorical)) {
 
       show.response <- FALSE
+      user.dv.labels <- dv.labels
 
       if (fi$is_categorical) {
         dv.labels <- sprintf(
@@ -917,8 +923,13 @@ tab_model <- function(
       } else {
         dv.labels <- insight::find_response(models[[1]])
         model.data <- split(model.data[[1]], model.data[[1]]["response.level_1"])
-        dv.labels <- dv.labels[match(names(dv.labels), names(model.data))]
+        dv.labels <- dv.labels[match(names(model.data), names(dv.labels))]
         dv.labels <- sjmisc::word_wrap(dv.labels, wrap = wrap.labels, linesep = "<br>")
+      }
+
+      # use labels provided by the user, if they match the number of responses
+      if (!is.null(user.dv.labels) && length(user.dv.labels) == length(model.data)) {
+        dv.labels <- user.dv.labels
       }
 
       model.data <- purrr::map2(model.data, seq_along(model.data), function(x, y) {
@@ -1241,6 +1252,7 @@ tab_model <- function(
     n.models = length(model.list),
     show.re.var = show.re.var,
     show.icc = show.icc,
+    string.re = string.re,
     CSS = CSS,
     file = file,
     use.viewer = use.viewer,
