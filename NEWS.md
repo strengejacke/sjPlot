@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* The documentation of `mdrt.values` in `plot_model()` states that the argument applies to `type = "int"` only. For `type = "pred"`, `"eff"`, and `"emm"`, the moderator values follow the `terms` argument (#804).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).

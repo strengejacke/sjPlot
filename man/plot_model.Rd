@@ -204,8 +204,15 @@ only (\code{pred.type = "fe"}, the default). For details, see documentation
 of the \code{type}-argument in \code{\link[ggeffects]{ggpredict}}.}
 
 \item{mdrt.values}{Indicates which values of the moderator variable should be
-used when plotting interaction terms (i.e. \code{type = "int"}). \describe{
-\item{\code{"minmax"}}{(default) minimum and maximum values (lower and
+used when plotting interaction terms with \code{type = "int"}. The
+argument is ignored for \code{type = "pred"}, \code{type = "eff"}, and
+\code{type = "emm"}. For these types, \code{\link[ggeffects]{ggpredict}}
+and related functions choose the moderator values from the
+\code{terms}-argument. A continuous moderator without specified values is
+shown at the mean and one standard deviation below and above the mean.
+Use square brackets in \code{terms}, e.g. \code{"hp [100, 200]"}, to set
+the values. \describe{
+\item{\code{"minmax"}}{(default for \code{type = "int"}) minimum and maximum values (lower and
 upper bounds) of the moderator are used to plot the interaction between
 independent variable and moderator(s).} \item{\code{"meansd"}}{uses the
 mean value of the moderator as well as one standard deviation below and
