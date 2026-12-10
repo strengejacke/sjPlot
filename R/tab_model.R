@@ -1434,8 +1434,19 @@ prepare.labels <- function(x, grp, categorical, models) {
 # number of groups per random effect. Nested terms, e.g. "B:A", count the
 # unique combinations of their grouping variables.
 count_re_groups <- function(model) {
-  re_data <- insight::get_data(model, verbose = FALSE)
+  re_data <- tryCatch(
+    insight::get_data(model, verbose = FALSE),
+    error = function(e) NULL
+  )
   re_terms <- insight::find_random(model, split_nested = FALSE, flatten = TRUE)
+  # grouping variables can be missing in the model data, e.g. for formulas
+  # with "data$group". Group counts are then omitted for these terms.
+  re_terms <- Filter(function(.i) {
+    all(strsplit(.i, ":", fixed = TRUE)[[1]] %in% colnames(re_data))
+  }, re_terms)
+  if (!length(re_terms)) {
+    return(NULL)
+  }
   n_grps <- vapply(re_terms, function(.i) {
     cols <- strsplit(.i, ":", fixed = TRUE)[[1]]
     nrow(unique(re_data[, cols, drop = FALSE]))

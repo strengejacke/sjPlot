@@ -2,6 +2,8 @@
 
 * Fixed the number of groups for nested random effects in `tab_model()`, which counted the levels of the inner factor instead of the nested combinations (#818).
 
+* `tab_model()` no longer fails with "undefined columns selected" when the grouping variables of random effects are not in the model data, e.g. for formulas with `data$group`. The number of groups is omitted for these terms (#915).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
