@@ -58,6 +58,8 @@ tab_model(
   string.resp = "Response",
   string.intercept = "(Intercept)",
   string.re = "Random Effects",
+  string.obs = "Observations",
+  string.dv = "",
   strings = NULL,
   ci.hyphen = "&nbsp;&ndash;&nbsp;",
   minus.sign = "&#45;",
@@ -280,6 +282,13 @@ Default is based on the response scale, e.g. for logistic regression models,
 \item{string.intercept}{Character vector, used as name for the intercept parameter. Default is \code{"(Intercept)"}.}
 
 \item{string.re}{Character vector, used as heading of the random effects section. Default is \code{"Random Effects"}.}
+
+\item{string.obs}{Character vector, used as label of the row with the number of
+observations. Default is \code{"Observations"}.}
+
+\item{string.dv}{Character vector, used as label in the first column of the row
+with the names of the dependent variables. Default is \code{""}, which leaves
+the cell empty. Ignored if \code{dv.labels = ""}.}
 
 \item{strings}{Named character vector, as alternative to arguments like \code{string.ci}
 or \code{string.p} etc. The name (lhs) must be one of the string-indicator from
