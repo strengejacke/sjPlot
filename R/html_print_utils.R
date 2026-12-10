@@ -147,30 +147,23 @@ tab_df_content <- function(
 
   # subsequent rows ----
 
-  for (rcnt in 1:rowcnt) {
+  if (rowcnt > 0) {
+    # CSS classes that depend on the row
+    arcstring <- rep("", rowcnt)
+    if (altr.row.col) {
+      arcstring[sjmisc::is_even(seq_len(rowcnt))] <- " arc"
+    }
+    ltr <- rep("", rowcnt)
+    if (!isTRUE(no.last.table.row)) ltr[rowcnt] <- " lasttablerow"
 
-    # if we have alternating row colors, set css
-
-    arcstring <- ""
-
-    if (altr.row.col)
-      arcstring <- ifelse(sjmisc::is_even(rcnt), " arc", "")
-
-    ltr <- dplyr::if_else(rcnt == rowcnt & !isTRUE(no.last.table.row), " lasttablerow", "", "")
-
-    page.content <- paste0(page.content, "  <tr>\n")
-
-    # all columns of a row
-    for (ccnt in 1:colcnt) {
-
+    # build all cells of a column at once
+    cells <- lapply(seq_len(colcnt), function(ccnt) {
       # separate CSS for first column
-
-      ftc <- dplyr::if_else(ccnt == 1, " firsttablecol", " centeralign", "")
-      oc <- ifelse(is.null(own.css), "", sprintf(" %s", sjmisc::trim(own.css[rcnt, ccnt])))
+      ftc <- if (ccnt == 1) " firsttablecol" else " centeralign"
+      oc <- if (is.null(own.css)) "" else sprintf(" %s", sjmisc::trim(own.css[, ccnt]))
 
       # for regression models, column name ends with "_<number>". use this
       # as css-class, so we may modify specific model columns
-
       model.column <- gsub("(.*)(\\_.*)(?=[0-9]$)", "\\3", colnames(mydf)[ccnt], perl = TRUE)
       mcn <- suppressWarnings(as.numeric(model.column))
       if (nchar(model.column) == 1 && !is.na(mcn))
@@ -178,8 +171,7 @@ tab_df_content <- function(
       else
         mcc <- ""
 
-
-      page.content <- paste0(page.content, sprintf(
+      sprintf(
         "    <td class=\"tdata%s%s%s%s%s col%i\">%s</td>\n",
         ftc,
         oc,
@@ -187,11 +179,12 @@ tab_df_content <- function(
         arcstring,
         mcc,
         ccnt,
-        mydf[[ccnt]][rcnt])
+        mydf[[ccnt]]
       )
-    }
+    })
 
-    page.content <- paste0(page.content, "</tr>\n")
+    rows <- do.call(paste0, c(list("  <tr>\n"), cells, list("</tr>\n")))
+    page.content <- paste0(page.content, paste(rows, collapse = ""))
   }
 
 
