@@ -479,3 +479,22 @@ get_observations <- function(model) {
 
   any(lbs)
 }
+
+# replace the decimal point in formatted numbers by the decimal mark
+# from options(OutDec), because sprintf() ignores that option
+dec_mark <- function(x) {
+  mark <- getOption("OutDec")
+  if (is.null(mark) || identical(mark, ".")) {
+    return(x)
+  }
+  gsub(".", mark, x, fixed = TRUE)
+}
+
+# numbers in plotmath expressions must be quoted to keep the decimal mark
+plotmath_num <- function(x) {
+  mark <- getOption("OutDec")
+  if (is.null(mark) || identical(mark, ".")) {
+    return(x)
+  }
+  paste0("'", dec_mark(as.character(x)), "'")
+}

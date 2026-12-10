@@ -321,7 +321,9 @@ color palette. Following options are valid for the \code{colors} argument:
 \item{show.intercept}{Logical, if \code{TRUE}, the intercept of the fitted
 model is also plotted. Default is \code{FALSE}. If \code{transform =
 "exp"}, please note that due to exponential transformation of estimates,
-the intercept in some cases is non-finite and the plot can not be created.}
+the intercept in some cases is non-finite and the plot can not be created.
+For models from \code{MASS::polr()} and \code{ordinal::clm()}, this also
+controls the threshold coefficients (e.g. \code{"3|4"}).}
 
 \item{show.values}{Logical, whether values should be plotted or not.}
 
