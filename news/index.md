@@ -4,6 +4,15 @@
 
 CRAN release: 2025-07-10
 
+- [`plot_model()`](https://strengejacke.github.io/sjPlot/reference/plot_model.md)
+  and
+  [`plot_models()`](https://strengejacke.github.io/sjPlot/reference/plot_models.md)
+  hide the threshold coefficients of
+  [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html) and
+  [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) models
+  when `show.intercept = FALSE`
+  ([\#900](https://github.com/strengejacke/sjPlot/issues/900)).
+
 - `tab_model(show.fstat = TRUE)` now prints the F-statistic and its
   degrees of freedom for linear models
   ([\#642](https://github.com/strengejacke/sjPlot/issues/642),

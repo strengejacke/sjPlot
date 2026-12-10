@@ -2,7 +2,7 @@
 
     ## Loading required package: Rcpp
 
-    ## Loading 'brms' package (version 2.24.0). Useful instructions
+    ## Loading 'brms' package (version 2.24.1). Useful instructions
     ## can be found by typing help('brms'). A more detailed introduction
     ## to the package is available through vignette('brms_overview').
 

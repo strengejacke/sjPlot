@@ -457,7 +457,9 @@ color palette. Following options are valid for the <code>colors</code> argument:
 <dd><p>Logical, if <code>TRUE</code>, the intercept of the fitted
 model is also plotted. Default is <code>FALSE</code>. If <code>transform =
 "exp"</code>, please note that due to exponential transformation of estimates,
-the intercept in some cases is non-finite and the plot can not be created.</p></dd>
+the intercept in some cases is non-finite and the plot can not be created.
+For models from <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code> and <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code>, this also
+controls the threshold coefficients (e.g. <code>"3|4"</code>).</p></dd>
 
 
 <dt id="arg-show-values">show.values<a class="anchor" aria-label="anchor" href="#arg-show-values"></a></dt>

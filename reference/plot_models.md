@@ -224,7 +224,10 @@ plot_models(
   Logical, if `TRUE`, the intercept of the fitted model is also plotted.
   Default is `FALSE`. If `transform = "exp"`, please note that due to
   exponential transformation of estimates, the intercept in some cases
-  is non-finite and the plot can not be created.
+  is non-finite and the plot can not be created. For models from
+  [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html) and
+  [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html), this
+  also controls the threshold coefficients (e.g. `"3|4"`).
 
 - show.p:
 

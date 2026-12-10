@@ -1,5 +1,10 @@
 # Summary of Mixed Models as HTML Table
 
+    ## Warning in check_dep_version(dep_pkg = "TMB"): package version mismatch: 
+    ## glmmTMB was built with TMB package version 1.9.25
+    ## Current TMB package version is 1.9.27
+    ## Please re-install glmmTMB from source or restore original 'TMB' package (see '?reinstalling' for more information)
+
 This vignette shows examples for using
 [`tab_model()`](https://strengejacke.github.io/sjPlot/reference/tab_model.md)
 to create HTML tables for mixed models. Basically,
