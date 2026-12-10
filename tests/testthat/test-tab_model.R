@@ -97,3 +97,16 @@ if (suppressWarnings(
     }
   }
 }
+
+test_that("tab_model uses string.re as heading of the random effects section", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  m <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  tab <- tab_model(m, show.re.var = TRUE)
+  expect_true(grepl(">Random Effects<", tab$page.content, fixed = TRUE))
+  tab <- tab_model(m, show.re.var = TRUE, string.re = "Varying Effects")
+  expect_true(grepl(">Varying Effects<", tab$page.content, fixed = TRUE))
+  expect_false(grepl("Random Effects", tab$page.content, fixed = TRUE))
+  tab <- tab_model(m, show.re.var = TRUE, strings = c(re = "Group Effects"))
+  expect_true(grepl(">Group Effects<", tab$page.content, fixed = TRUE))
+})
