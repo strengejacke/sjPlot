@@ -48,7 +48,9 @@
 #'    are sorted. See 'Examples'.
 #' @param dv.labels Character vector with labels of dependent variables of all
 #'    fitted models. If \code{dv.labels = ""}, the row with names of dependent
-#'    variables is omitted from the table.
+#'    variables is omitted from the table. For a single multivariate or
+#'    categorical model, use one label per response (or response level), in
+#'    the order of the columns of the table.
 #' @param show.intercept Logical, if \code{TRUE}, the intercepts are printed.
 #' @param show.est Logical, if \code{TRUE}, the estimates are printed.
 #' @param show.zeroinf Logical, if \code{TRUE} and model has a zero-inflated
@@ -908,6 +910,7 @@ tab_model <- function(
     if (!is.null(fi) && (insight::is_multivariate(models[[1]]) || fi$is_categorical)) {
 
       show.response <- FALSE
+      user.dv.labels <- dv.labels
 
       if (fi$is_categorical) {
         dv.labels <- sprintf(
@@ -920,8 +923,13 @@ tab_model <- function(
       } else {
         dv.labels <- insight::find_response(models[[1]])
         model.data <- split(model.data[[1]], model.data[[1]]["response.level_1"])
-        dv.labels <- dv.labels[match(names(dv.labels), names(model.data))]
+        dv.labels <- dv.labels[match(names(model.data), names(dv.labels))]
         dv.labels <- sjmisc::word_wrap(dv.labels, wrap = wrap.labels, linesep = "<br>")
+      }
+
+      # use labels provided by the user, if they match the number of responses
+      if (!is.null(user.dv.labels) && length(user.dv.labels) == length(model.data)) {
+        dv.labels <- user.dv.labels
       }
 
       model.data <- purrr::map2(model.data, seq_along(model.data), function(x, y) {
