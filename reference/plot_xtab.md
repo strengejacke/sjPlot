@@ -44,7 +44,8 @@ plot_xtab(
   vjust = "bottom",
   hjust = "center",
   y.offset = NULL,
-  coord.flip = FALSE
+  coord.flip = FALSE,
+  digits = 1
 )
 ```
 
@@ -256,6 +257,11 @@ plot_xtab(
 - coord.flip:
 
   logical, if `TRUE`, the x and y axis are swapped.
+
+- digits:
+
+  Numeric, amount of digits after decimal point when rounding estimates
+  or values.
 
 ## Value
 

@@ -58,6 +58,7 @@ tab_model(
   string.std.stat = "std. Statistic",
   string.resp = "Response",
   string.intercept = "(Intercept)",
+  string.re = "Random Effects",
   strings = NULL,
   ci.hyphen = "&nbsp;&ndash;&nbsp;",
   minus.sign = "&#45;",
@@ -293,7 +294,9 @@ tab_model(
 
   Character vector with labels of dependent variables of all fitted
   models. If `dv.labels = ""`, the row with names of dependent variables
-  is omitted from the table.
+  is omitted from the table. For a single multivariate or categorical
+  model, use one label per response (or response level), in the order of
+  the columns of the table.
 
 - wrap.labels:
 
@@ -403,6 +406,11 @@ tab_model(
 
   Character vector, used as name for the intercept parameter. Default is
   `"(Intercept)"`.
+
+- string.re:
+
+  Character vector, used as heading of the random effects section.
+  Default is `"Random Effects"`.
 
 - strings:
 

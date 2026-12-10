@@ -115,6 +115,7 @@
 <span>  string.std.stat <span class="op">=</span> <span class="st">"std. Statistic"</span>,</span>
 <span>  string.resp <span class="op">=</span> <span class="st">"Response"</span>,</span>
 <span>  string.intercept <span class="op">=</span> <span class="st">"(Intercept)"</span>,</span>
+<span>  string.re <span class="op">=</span> <span class="st">"Random Effects"</span>,</span>
 <span>  strings <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci.hyphen <span class="op">=</span> <span class="st">"&amp;nbsp;&amp;ndash;&amp;nbsp;"</span>,</span>
 <span>  minus.sign <span class="op">=</span> <span class="st">"&amp;#45;"</span>,</span>
@@ -344,7 +345,9 @@ are sorted. See 'Examples'.</p></dd>
 <dt id="arg-dv-labels">dv.labels<a class="anchor" aria-label="anchor" href="#arg-dv-labels"></a></dt>
 <dd><p>Character vector with labels of dependent variables of all
 fitted models. If <code>dv.labels = ""</code>, the row with names of dependent
-variables is omitted from the table.</p></dd>
+variables is omitted from the table. For a single multivariate or
+categorical model, use one label per response (or response level), in
+the order of the columns of the table.</p></dd>
 
 
 <dt id="arg-wrap-labels">wrap.labels<a class="anchor" aria-label="anchor" href="#arg-wrap-labels"></a></dt>
@@ -438,6 +441,10 @@ Default is based on the response scale, e.g. for logistic regression models,
 
 <dt id="arg-string-intercept">string.intercept<a class="anchor" aria-label="anchor" href="#arg-string-intercept"></a></dt>
 <dd><p>Character vector, used as name for the intercept parameter. Default is <code>"(Intercept)"</code>.</p></dd>
+
+
+<dt id="arg-string-re">string.re<a class="anchor" aria-label="anchor" href="#arg-string-re"></a></dt>
+<dd><p>Character vector, used as heading of the random effects section. Default is <code>"Random Effects"</code>.</p></dd>
 
 
 <dt id="arg-strings">strings<a class="anchor" aria-label="anchor" href="#arg-strings"></a></dt>

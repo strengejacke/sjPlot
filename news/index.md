@@ -4,6 +4,31 @@
 
 CRAN release: 2025-07-10
 
+- [`tab_model()`](https://strengejacke.github.io/sjPlot/reference/tab_model.md)
+  uses `dv.labels` for a single multivariate model. Fixed the default
+  column labels of such models with three or more responses, which could
+  be shown above the wrong columns
+  ([\#788](https://github.com/strengejacke/sjPlot/issues/788)).
+
+- Added `string.re` to
+  [`tab_model()`](https://strengejacke.github.io/sjPlot/reference/tab_model.md)
+  to change the heading of the random effects section
+  ([\#664](https://github.com/strengejacke/sjPlot/issues/664)).
+
+- Added `digits` to
+  [`plot_xtab()`](https://strengejacke.github.io/sjPlot/reference/plot_xtab.md)
+  and
+  [`plot_grpfrq()`](https://strengejacke.github.io/sjPlot/reference/plot_grpfrq.md)
+  for the decimals of percentage labels
+  ([\#809](https://github.com/strengejacke/sjPlot/issues/809)).
+
+- Value labels in
+  [`plot_frq()`](https://strengejacke.github.io/sjPlot/reference/plot_frq.md)
+  and
+  [`plot_likert()`](https://strengejacke.github.io/sjPlot/reference/plot_likert.md)
+  use the decimal mark from `options(OutDec)`
+  ([\#436](https://github.com/strengejacke/sjPlot/issues/436)).
+
 - [`plot_model()`](https://strengejacke.github.io/sjPlot/reference/plot_model.md)
   and
   [`plot_models()`](https://strengejacke.github.io/sjPlot/reference/plot_models.md)

@@ -50,7 +50,8 @@ plot_grpfrq(
   coord.flip = FALSE,
   y.offset = NULL,
   vjust = "bottom",
-  hjust = "center"
+  hjust = "center",
+  digits = 1
 )
 ```
 
@@ -335,6 +336,11 @@ plot_grpfrq(
   "left", "center", "right", "bottom", "middle", "top" and new options
   like "inward" and "outward", which align text towards and away from
   the center of the plot respectively.
+
+- digits:
+
+  Numeric, amount of digits after decimal point when rounding estimates
+  or values.
 
 ## Value
 
