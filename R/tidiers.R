@@ -57,7 +57,15 @@ tidy_model <- function(
       ci_method <- "eti"
     }
 
-    if (has_robust) {
+    if (inherits(model, "mira")) {
+      # model_parameters.mira() sets "bootstrap" and "iterations" itself,
+      # passing them again raises a "matched by multiple actual arguments" error
+      model_params <- parameters::model_parameters(
+        model, ci = ci.lvl, component = component, ci_method = ci_method,
+        p_adjust = p_adjust, effects = "fixed", keep = keep, drop = drop,
+        verbose = FALSE
+      )
+    } else if (has_robust) {
       model_params <- parameters::model_parameters(model, ci = ci.lvl, component = component, bootstrap = bootstrap, iterations = iterations, vcov = robust$vcov.fun, vcov_args = robust$vcov.args, ci_method = ci_method, p_adjust = p_adjust, effects = "fixed", keep = keep, drop = drop, verbose = FALSE)
     } else {
       model_params <- parameters::model_parameters(model, ci = ci.lvl, component = component, bootstrap = bootstrap, iterations = iterations, ci_method = ci_method, p_adjust = p_adjust, effects = "fixed", keep = keep, drop = drop, verbose = FALSE)
