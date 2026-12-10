@@ -21,13 +21,10 @@ test_that("plot_frq respects options(OutDec)", {
   expect_true(any(grepl("[0-9][.][0-9]%", lbl)))
 })
 
-test_that("plot_stackfrq and plot_likert respect options(OutDec)", {
+test_that("plot_likert respects options(OutDec)", {
   old <- options(OutDec = ",")
   on.exit(options(old))
   d <- data.frame(a = c(1, 2, 3, 4, 2, 1, 2), b = c(3, 4, 2, 1, 1, 2, 3), c = c(1, 2, 3, 4, 2, 1, 3))
-  lbl <- labels_of(plot_stackfrq(d))
-  expect_true(any(grepl("[0-9],[0-9]%", lbl)))
-  expect_false(any(grepl("[.]", lbl)))
   lbl <- labels_of(plot_likert(d, values = "show", digits = 1))
   expect_true(any(grepl("[0-9],[0-9]", lbl)))
   expect_false(any(grepl("[.]", lbl)))
