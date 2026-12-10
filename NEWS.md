@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `tab_df()`, `tab_dfs()` and `tab_model()` build the table body vectorized, which is much faster for tables with many rows.
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
