@@ -37,3 +37,15 @@ test_that("sjplot keeps explicitly selected grouping columns in plotting order",
     c(1, 2)
   )
 })
+
+test_that("grouped plot titles match factor levels when data are not ordered by level", {
+  d <- data.frame(
+    g = factor(c(rep("b", 20), rep("a", 5)), levels = c("a", "b")),
+    x = c(rep(1:2, 10), rep(1, 5))
+  )
+  plots <- suppressMessages(plot_frq(dplyr::group_by(d, g), x))
+  titles <- vapply(plots, function(p) p$labels$title, character(1))
+  n_obs <- vapply(plots, function(p) sum(ggplot2::ggplot_build(p)$data[[1]]$y), numeric(1))
+  expect_identical(unname(titles), c("g: a", "g: b"))
+  expect_identical(unname(n_obs), c(5, 20))
+})
