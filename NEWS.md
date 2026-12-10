@@ -1,6 +1,6 @@
 # sjPlot 2.9.0
 
-* `tab_model()` uses `dv.labels` for a single multivariate model. The default column labels of such a model now match their columns when it has three or more responses (#788).
+* `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
 
