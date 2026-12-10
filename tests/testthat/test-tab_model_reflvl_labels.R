@@ -42,3 +42,37 @@ test_that("tab_model show.reflvl is ignored for unnamed pred.labels", {
   expect_match(x, ">Six cyl</td>", fixed = TRUE)
   expect_no_match(x, "Reference", fixed = TRUE)
 })
+
+test_that("tab_model show.reflvl respects terms and rm.terms", {
+  d <- mtcars
+  d$cyl <- factor(d$cyl)
+  d$gear <- factor(d$gear)
+  m <- stats::lm(mpg ~ cyl + gear + wt, data = d)
+
+  first_col <- function(...) {
+    x <- tab_model(m, ...)$page.content
+    rows <- regmatches(x, gregexpr("firsttablecol col1\">[^<]*</td>", x))[[1]]
+    sub("</td>", "", sub(".*\">", "", rows))
+  }
+
+  labs <- c(cyl6 = "Six", gear4 = "G4", wt = "Weight")
+
+  # reference rows of factors that were not selected are not added
+  rows <- first_col(show.reflvl = TRUE, pred.labels = labs, terms = c("cyl6", "cyl8"))
+  expect_identical(rows[-1], c("cyl4", "Six", "cyl8"))
+
+  # reference rows of selected factors are kept
+  rows <- first_col(show.reflvl = TRUE, pred.labels = labs, terms = c("cyl6", "cyl8", "wt"))
+  expect_identical(rows[-1], c("cyl4", "Six", "cyl8", "Weight"))
+
+  # reference rows of removed factors are not added
+  rows <- first_col(
+    show.reflvl = TRUE,
+    pred.labels = labs,
+    rm.terms = c("gear4", "gear5")
+  )
+  expect_identical(rows[-1], c("(Intercept)", "cyl4", "Six", "cyl8", "Weight"))
+
+  rows <- first_col(show.reflvl = TRUE, pred.labels = labs, rm.terms = c("cyl6", "cyl8"))
+  expect_identical(rows[-1], c("(Intercept)", "gear3", "G4", "gear5", "Weight"))
+})

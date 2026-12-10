@@ -955,6 +955,9 @@ tab_model <- function(
 
   # remove unwanted columns and rows ----
 
+  # all model terms, before `terms` and `rm.terms` remove rows
+  all.terms <- dat$term
+
   dat <-
     remove_unwanted(
       dat,
@@ -1064,7 +1067,13 @@ tab_model <- function(
   if (!is.null(user.labels)) {
     # reference rows are the default terms that are no model terms. their
     # default label is kept unless the user labels contain the term name.
-    ref.terms <- setdiff(names(pred.labels), dat$term)
+    ref.terms <- setdiff(names(pred.labels), all.terms)
+    # a reference row is only shown when a level of its factor is kept
+    ref.terms <- ref.terms[vapply(
+      ref.terms,
+      function(r) .ref_has_kept_level(r, models, dat$term),
+      logical(1)
+    )]
     pred.labels <- c(
       user.labels,
       pred.labels[ref.terms[!ref.terms %in% names(user.labels)]]
@@ -1432,6 +1441,22 @@ remove_unwanted <- function(
   }
 
   dat
+}
+
+
+# TRUE, unless `ref` is a level of a categorical predictor and none of the
+# coefficients of that predictor is in `kept`
+.ref_has_kept_level <- function(ref, models, kept) {
+  for (i in models) {
+    d <- insight::get_data(i, verbose = FALSE)
+    for (f in names(d)[vapply(d, function(v) is.factor(v) || is.character(v), logical(1))]) {
+      lvls <- paste0(f, levels(factor(d[[f]])))
+      if (ref %in% lvls) {
+        return(any(kept %in% lvls))
+      }
+    }
+  }
+  TRUE
 }
 
 
