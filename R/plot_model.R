@@ -243,8 +243,11 @@
 #' @param p.threshold Numeric vector of length 3, indicating the treshold for
 #'   annotating p-values with asterisks. Only applies if
 #'   \code{p.style = "asterisk"}.
-#' @param p.val Character specifying method to be used to calculate p-values.
-#'   Defaults to "profile" for glm/polr models, otherwise "wald".
+#' @param p.val Character specifying the method used to calculate confidence
+#'   intervals (and, for mixed models, degrees of freedom of p-values). Defaults
+#'   to "profile" (profile-likelihood CIs) for glm/polr models without robust
+#'   standard errors, otherwise "wald". The p-values of glm/polr models are
+#'   always Wald-based. See \code{\link{tab_model}} for details.
 #' @param wrap.title Numeric, determines how many chars of the plot title are
 #'   displayed in one line and when a line break is inserted.
 #' @param wrap.labels Numeric, determines how many chars of the value, variable
