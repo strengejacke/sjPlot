@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `type = "std2"` in `plot_model()`, `std.est = "std2"` in `plot_models()` and `show.std = "std2"` in `tab_model()` divide estimates by two standard deviations. Before, they returned the same values as `"std"`.
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
