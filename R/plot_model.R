@@ -281,6 +281,8 @@
 #'   e.g. \code{value.size = 4}.
 #' @param vline.color Color of the vertical "zero effect" line. Default color is
 #'   inherited from the current theme.
+#' @param vline.type Line type of the vertical "zero effect" line, for example
+#'   \code{"dashed"} or \code{"dotted"}. Default is \code{"solid"}.
 #' @param bpe For \strong{Stan}-models (fitted with the \pkg{rstanarm}- or
 #'   \pkg{brms}-package), the Bayesian point estimate is, by default, the median
 #'   of the posterior distribution. Use \code{bpe} to define other functions to
@@ -509,6 +511,7 @@ plot_model <- function(model,
                        dot.size = NULL,
                        line.size = NULL,
                        vline.color = NULL,
+                       vline.type = "solid",
                        p.threshold = c(0.05, 0.01, 0.001),
                        p.val = NULL,
                        p.adjust = NULL,
@@ -643,6 +646,7 @@ plot_model <- function(model,
       line.size = line.size,
       order.terms = order.terms,
       vline.color = vline.color,
+      vline.type = vline.type,
       value.size = value.size,
       bpe = bpe,
       bpe.style = bpe.style,
@@ -682,6 +686,7 @@ plot_model <- function(model,
       geom.size = dot.size,
       line.size = line.size,
       vline.color = vline.color,
+      vline.type = vline.type,
       value.size = value.size,
       bpe.color = bpe.color,
       ci.style = ci.style,

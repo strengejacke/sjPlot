@@ -15,6 +15,7 @@ plot_point_estimates <- function(
   bpe.style,
   bpe.color,
   vline.color,
+  vline.type,
   value.size,
   facets,
   ci.style,
@@ -83,7 +84,8 @@ plot_point_estimates <- function(
   layer_vertical_line <- geom_intercept_line(
     yintercept,
     axis.scaling,
-    vline.color
+    vline.color,
+    vline.type
   )
 
   # check whether we have a multinomial log. reg. model

@@ -38,3 +38,16 @@ test_that("plot_models() labels the axis according to the transformation", {
   expect_identical(axis_title(transform = "exp"), "Odds Ratios")
   expect_identical(axis_title(transform = NULL), "Log-Odds")
 })
+
+test_that("plot_models() and plot_model() set the line type of the zero line", {
+  m1 <- lm(mpg ~ wt + qsec, data = mtcars)
+  m2 <- lm(mpg ~ hp + drat, data = mtcars)
+  hline_type <- function(p) {
+    lyr <- Filter(function(l) inherits(l$geom, "GeomHline"), p$layers)
+    unique(vapply(lyr, function(l) l$aes_params$linetype, character(1)))
+  }
+  suppress <- function(x) suppressWarnings(x, classes = "lifecycle_warning_deprecated")
+  expect_identical(hline_type(suppress(plot_models(m1, m2))), "solid")
+  expect_identical(hline_type(suppress(plot_models(m1, m2, vline.type = "dashed"))), "dashed")
+  expect_identical(hline_type(suppress(plot_model(m1, vline.type = "dotted"))), "dotted")
+})
