@@ -192,8 +192,12 @@ plot_models <- function(
 
   # remove intercept from output
   if (!show.intercept) {
-    fl <- purrr::map(fl, function(x) {
+    fl <- purrr::map2(fl, input_list, function(x, model) {
       rm.i <- string_ends_with("(Intercept)", x = x$term)
+      # thresholds of ordinal models (e.g. MASS::polr, ordinal::clm)
+      if (obj_has_name(x, "wrap.facet") && isTRUE(insight::model_info(model)$is_ordinal)) {
+        rm.i <- c(rm.i, which(x$wrap.facet %in% c("alpha", "intercept")))
+      }
       if (length(rm.i)) {
         dplyr::slice(x, !!-rm.i)
       } else {
