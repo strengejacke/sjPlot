@@ -221,7 +221,9 @@ are sorted. See 'Examples'.}
 
 \item{dv.labels}{Character vector with labels of dependent variables of all
 fitted models. If \code{dv.labels = ""}, the row with names of dependent
-variables is omitted from the table.}
+variables is omitted from the table. For a single multivariate or
+categorical model, use one label per response (or response level), in
+the order of the columns of the table.}
 
 \item{wrap.labels}{Numeric, determines how many chars of the value, variable
 or axis labels are displayed in one line and when a line break is inserted.}
