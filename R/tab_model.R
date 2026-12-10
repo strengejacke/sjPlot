@@ -101,6 +101,7 @@
 #' @param string.std.stat Character vector, used for the test statistic. Default is \code{"std. Statistic"}.
 #' @param string.resp Character vector, used for the column heading of of the response level for multinominal or categorical models. Default is \code{"Response"}.
 #' @param string.intercept Character vector, used as name for the intercept parameter. Default is \code{"(Intercept)"}.
+#' @param string.re Character vector, used as heading of the random effects section. Default is \code{"Random Effects"}.
 #' @param strings Named character vector, as alternative to arguments like \code{string.ci}
 #'    or \code{string.p} etc. The name (lhs) must be one of the string-indicator from
 #'    the aforementioned arguments, while the value (rhs) is the string that is used
@@ -292,6 +293,7 @@ tab_model <- function(
   string.std.stat = "std. Statistic",
   string.resp = "Response",
   string.intercept = "(Intercept)",
+  string.re = "Random Effects",
   strings = NULL,
   ci.hyphen = "&nbsp;&ndash;&nbsp;",
   minus.sign = "&#45;",
@@ -434,6 +436,7 @@ tab_model <- function(
     if ("std.stat" %in% s.names) string.std.stat <- strings[["std.stat"]]
     if ("resp" %in% s.names) string.resp <- strings[["resp"]]
     if ("intercept" %in% s.names) string.intercept <- strings[["intercept"]]
+    if ("re" %in% s.names) string.re <- strings[["re"]]
   }
 
   model.list <- purrr::map2(
@@ -1250,6 +1253,7 @@ tab_model <- function(
     n.models = length(model.list),
     show.re.var = show.re.var,
     show.icc = show.icc,
+    string.re = string.re,
     CSS = CSS,
     file = file,
     use.viewer = use.viewer,

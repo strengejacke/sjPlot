@@ -803,17 +803,17 @@ plot_likert <- function(
 
   ypos.sum.pos.lab <- ifelse(
     ypos.sum.pos > 0,
-    sprintf("%.*f%s", digits, 100 * ypos.sum.pos, percsign),
+    dec_mark(sprintf("%.*f%s", digits, 100 * ypos.sum.pos, percsign)),
     ""
   )
   ypos.sum.neg.lab <- ifelse(
     ypos.sum.neg < 0,
-    sprintf("%.*f%s", digits, 100 * abs(ypos.sum.neg), percsign),
+    dec_mark(sprintf("%.*f%s", digits, 100 * abs(ypos.sum.neg), percsign)),
     ""
   )
   ypos.sum.dk.lab <- ifelse(
     ypos.sum.dk > -1,
-    sprintf("%.*f%s", digits, 100 * (1 + ypos.sum.dk), percsign),
+    dec_mark(sprintf("%.*f%s", digits, 100 * (1 + ypos.sum.dk), percsign)),
     ""
   )
 
@@ -842,7 +842,7 @@ plot_likert <- function(
         ggplot2::aes(
           x = .data$x,
           y = .data$frq,
-          label = sprintf("%.*f%s", digits, 100 * .data$frq, percsign)
+          label = dec_mark(sprintf("%.*f%s", digits, 100 * .data$frq, percsign))
         ),
         direction = "y",
         position = ggplot2::position_stack(vjust = 0.5, reverse = TRUE),
@@ -854,7 +854,7 @@ plot_likert <- function(
         ggplot2::aes(
           x = .data$x,
           y = .data$frq,
-          label = sprintf("%.*f%s", digits, 100 * abs(.data$frq), percsign)
+          label = dec_mark(sprintf("%.*f%s", digits, 100 * abs(.data$frq), percsign))
         ),
         direction = "y",
         position = ggplot2::position_stack(vjust = 0.5, reverse = TRUE),
@@ -869,7 +869,7 @@ plot_likert <- function(
           ggplot2::aes(
             x = .data$x,
             y = .data$ypos + .data$offset + 1,
-            label = sprintf("%.*f%s", digits, 100 * (1 + .data$frq), percsign)
+            label = dec_mark(sprintf("%.*f%s", digits, 100 * (1 + .data$frq), percsign))
           )
         )
     }

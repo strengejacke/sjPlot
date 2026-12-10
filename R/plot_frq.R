@@ -594,7 +594,7 @@ plot_frq_helper <- function(
       if (coord.flip) {
         ggvaluelabels <-
           ggplot2::geom_text(
-            label = sprintf("%i (%.01f%%)", mydat$frq, mydat$valid.prc),
+            label = dec_mark(sprintf("%i (%.01f%%)", mydat$frq, mydat$valid.prc)),
             hjust = hjust,
             vjust = vjust,
             ggplot2::aes(y = .data$label.pos + y_offset)
@@ -602,7 +602,7 @@ plot_frq_helper <- function(
       } else {
         ggvaluelabels <-
           ggplot2::geom_text(
-            label = sprintf("%i\n(%.01f%%)", mydat$frq, mydat$valid.prc),
+            label = dec_mark(sprintf("%i\n(%.01f%%)", mydat$frq, mydat$valid.prc)),
             hjust = hjust,
             vjust = vjust,
             ggplot2::aes(y = .data$label.pos + y_offset)
@@ -620,7 +620,7 @@ plot_frq_helper <- function(
       # here we have counts, without percentages
       ggvaluelabels <-
         ggplot2::geom_text(
-          label = sprintf("%.01f%%", mydat$valid.prc),
+          label = dec_mark(sprintf("%.01f%%", mydat$valid.prc)),
           hjust = hjust,
           vjust = vjust,
           ggplot2::aes(y = .data$label.pos + y_offset)
@@ -862,9 +862,9 @@ plot_frq_helper <- function(
             parse = TRUE,
             label = paste(
               "italic(bar(x)) == ",
-              round(mittelwert, 1),
+              plotmath_num(round(mittelwert, 1)),
               "~~italic(s) == ",
-              round(stddev, 1)
+              plotmath_num(round(stddev, 1))
             ),
             vjust = "top",
             hjust = "top"
