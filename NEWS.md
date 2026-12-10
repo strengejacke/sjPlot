@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Value labels in `plot_frq()` and `plot_likert()` use the decimal mark from `options(OutDec)` (#436).
+
 * `plot_model()` and `plot_models()` hide the threshold coefficients of `MASS::polr()` and `ordinal::clm()` models when `show.intercept = FALSE` (#900).
 
 * `tab_model(show.fstat = TRUE)` now prints the F-statistic and its degrees of freedom for linear models (#642, #753, #785).
