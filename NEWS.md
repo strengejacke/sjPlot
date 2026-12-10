@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `tab_model(show.reflvl = TRUE)` shows reference level rows when `pred.labels` is a named vector. Reference rows keep their default label unless `pred.labels` has a name for the reference term. Unnamed `pred.labels` still disable `show.reflvl` (#885).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).

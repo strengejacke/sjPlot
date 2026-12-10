@@ -126,7 +126,10 @@
 #'    as estimate values.
 #' @param show.reflvl Logical, if \code{TRUE}, an additional row is inserted to
 #'    the table before each predictor of type \code{\link{factor}}, which will
-#'    indicate the reference level of the related factor.
+#'    indicate the reference level of the related factor. If \code{pred.labels}
+#'    is a named vector, reference rows keep their default label unless the
+#'    names of \code{pred.labels} contain the term of the reference level. If
+#'    \code{pred.labels} is unnamed, \code{show.reflvl} is ignored.
 #' @param show.ci50 Logical, if \code{TRUE}, for Bayesian models, a second
 #'    credible interval is added to the table output.
 #' @param bootstrap Logical, if \code{TRUE}, returns bootstrapped estimates..
@@ -952,6 +955,9 @@ tab_model <- function(
 
   # remove unwanted columns and rows ----
 
+  # all model terms, before `terms` and `rm.terms` remove rows
+  all.terms <- dat$term
+
   dat <-
     remove_unwanted(
       dat,
@@ -996,6 +1002,20 @@ tab_model <- function(
 
 
   # get default labels for dv and terms ----
+
+  # named user labels and `show.reflvl = TRUE`: build the default labels
+  # to find the reference rows, then apply the user labels by name.
+  user.labels <- NULL
+  ref.terms <- NULL
+  if (
+    isTRUE(show.reflvl) &&
+      isTRUE(auto.label) &&
+      !sjmisc::is_empty(pred.labels) &&
+      !is.null(names(pred.labels))
+  ) {
+    user.labels <- pred.labels
+    pred.labels <- NULL
+  }
 
   if (isTRUE(auto.label) && sjmisc::is_empty(pred.labels)) {
     if (.labelled_model_data(models) || any(sapply(models, is.stan)) || isTRUE(show.reflvl)) {
@@ -1044,6 +1064,22 @@ tab_model <- function(
     show.reflvl <- FALSE
   }
 
+  if (!is.null(user.labels)) {
+    # reference rows are the default terms that are no model terms. their
+    # default label is kept unless the user labels contain the term name.
+    ref.terms <- setdiff(names(pred.labels), all.terms)
+    # a reference row is only shown when a level of its factor is kept
+    ref.terms <- ref.terms[vapply(
+      ref.terms,
+      function(r) .ref_has_kept_level(r, models, dat$term),
+      logical(1)
+    )]
+    pred.labels <- c(
+      user.labels,
+      pred.labels[ref.terms[!ref.terms %in% names(user.labels)]]
+    )
+  }
+
 
   # to insert "header" rows for categorical variables, we need to
   # save the original term names first.
@@ -1060,8 +1096,12 @@ tab_model <- function(
       labs <- sjmisc::word_wrap(pred.labels, wrap = wrap.labels, linesep = "<br>")
       if (show.reflvl) {
         pl <- pred.labels
-        dupes <- which(pred.labels == names(pred.labels))
-        if (!sjmisc::is_empty(dupes)) pl <- pl[-dupes]
+        if (is.null(ref.terms)) {
+          dupes <- which(pred.labels == names(pred.labels))
+          if (!sjmisc::is_empty(dupes)) pl <- pl[-dupes]
+        } else {
+          pl <- pl[names(pl) %in% ref.terms]
+        }
         # terms removed via `rm.terms` must not re-appear as reference rows
         if (!is.null(rm.terms)) pl <- pl[!(names(pl) %in% parse_terms(rm.terms))]
         dat <- merge(dat, data.frame(term = names(pl)), by = "term", all = TRUE)
@@ -1401,6 +1441,22 @@ remove_unwanted <- function(
   }
 
   dat
+}
+
+
+# TRUE, unless `ref` is a level of a categorical predictor and none of the
+# coefficients of that predictor is in `kept`
+.ref_has_kept_level <- function(ref, models, kept) {
+  for (i in models) {
+    d <- insight::get_data(i, verbose = FALSE)
+    for (f in names(d)[vapply(d, function(v) is.factor(v) || is.character(v), logical(1))]) {
+      lvls <- paste0(f, levels(factor(d[[f]])))
+      if (ref %in% lvls) {
+        return(any(kept %in% lvls))
+      }
+    }
+  }
+  TRUE
 }
 
 
