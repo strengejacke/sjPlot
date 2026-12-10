@@ -167,7 +167,10 @@ printed in the table summary.}
 
 \item{show.reflvl}{Logical, if \code{TRUE}, an additional row is inserted to
 the table before each predictor of type \code{\link{factor}}, which will
-indicate the reference level of the related factor.}
+indicate the reference level of the related factor. If \code{pred.labels}
+is a named vector, reference rows keep their default label unless the
+names of \code{pred.labels} contain the term of the reference level. If
+\code{pred.labels} is unnamed, \code{show.reflvl} is ignored.}
 
 \item{terms}{Character vector with names of those terms (variables) that should
 be printed in the table. All other terms are removed from the output. If
