@@ -110,3 +110,22 @@ test_that("tab_model uses string.re as heading of the random effects section", {
   tab <- tab_model(m, show.re.var = TRUE, strings = c(re = "Group Effects"))
   expect_true(grepl(">Group Effects<", tab$page.content, fixed = TRUE))
 })
+
+test_that("tab_model uses string.obs and string.dv", {
+  skip_on_cran()
+  m <- lm(mpg ~ wt, data = mtcars)
+  tab <- tab_model(m, dv.labels = "Fuel")
+  expect_true(grepl(">Observations<", tab$page.content, fixed = TRUE))
+  expect_false(grepl(">Cases<", tab$page.content, fixed = TRUE))
+  expect_true(grepl("col1\">&nbsp;</th>", tab$page.content, fixed = TRUE))
+  tab <- tab_model(m, dv.labels = "Fuel", string.obs = "Cases", string.dv = "Outcome")
+  expect_true(grepl(">Cases<", tab$page.content, fixed = TRUE))
+  expect_false(grepl(">Observations<", tab$page.content, fixed = TRUE))
+  expect_true(grepl("col1\">Outcome</th>", tab$page.content, fixed = TRUE))
+  tab <- tab_model(m, dv.labels = "Fuel", strings = c(obs = "N", dv = "DV"))
+  expect_true(grepl(">N<", tab$page.content, fixed = TRUE))
+  expect_true(grepl("col1\">DV</th>", tab$page.content, fixed = TRUE))
+  # no dependent variable row if dv.labels = ""
+  tab <- tab_model(m, dv.labels = "", string.dv = "Outcome")
+  expect_false(grepl("Outcome", tab$page.content, fixed = TRUE))
+})

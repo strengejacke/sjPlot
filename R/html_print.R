@@ -293,6 +293,8 @@ tab_model_df <- function(x,
                          show.re.var = FALSE,
                          show.icc = FALSE,
                          string.re = "Random Effects",
+                         string.obs = "Observations",
+                         string.dv = "",
                          digits.rsq = 3,
                          digits.re = 2,
                          encoding = "UTF-8",
@@ -381,8 +383,12 @@ tab_model_df <- function(x,
   # table column header, with label of dependent variables ----
 
   if (!empty_dv) {
+    dv.first <- if (sjmisc::is_empty(string.dv)) "&nbsp;" else string.dv
     dv.content <- "  <tr>\n"
-    dv.content <- paste0(dv.content, "    <th class=\"thead firsttablerow firsttablecol col1\">&nbsp;</th>\n")
+    dv.content <- paste0(
+      dv.content,
+      sprintf("    <th class=\"thead firsttablerow firsttablecol col1\">%s</th>\n", dv.first)
+    )
 
     for (i in 1:length(dv.labels)) {
       colspan <- length(string_ends_with(sprintf("_%i", i), x = colnames(x)))
@@ -636,7 +642,7 @@ tab_model_df <- function(x,
     if (firstsumrow) s_css <- paste0(s_css, " firstsumrow")
 
     page.content <- paste0(page.content, "  <tr>\n")
-    page.content <- paste0(page.content, sprintf("    <td class=\"%s\">Observations</td>\n", s_css))
+    page.content <- paste0(page.content, sprintf("    <td class=\"%s\">%s</td>\n", s_css, string.obs))
 
     # print all r-squared to table
 

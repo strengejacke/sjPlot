@@ -102,6 +102,11 @@
 #' @param string.resp Character vector, used for the column heading of of the response level for multinominal or categorical models. Default is \code{"Response"}.
 #' @param string.intercept Character vector, used as name for the intercept parameter. Default is \code{"(Intercept)"}.
 #' @param string.re Character vector, used as heading of the random effects section. Default is \code{"Random Effects"}.
+#' @param string.obs Character vector, used as label of the row with the number of
+#'    observations. Default is \code{"Observations"}.
+#' @param string.dv Character vector, used as label in the first column of the row
+#'    with the names of the dependent variables. Default is \code{""}, which leaves
+#'    the cell empty. Ignored if \code{dv.labels = ""}.
 #' @param strings Named character vector, as alternative to arguments like \code{string.ci}
 #'    or \code{string.p} etc. The name (lhs) must be one of the string-indicator from
 #'    the aforementioned arguments, while the value (rhs) is the string that is used
@@ -294,6 +299,8 @@ tab_model <- function(
   string.resp = "Response",
   string.intercept = "(Intercept)",
   string.re = "Random Effects",
+  string.obs = "Observations",
+  string.dv = "",
   strings = NULL,
   ci.hyphen = "&nbsp;&ndash;&nbsp;",
   minus.sign = "&#45;",
@@ -437,6 +444,8 @@ tab_model <- function(
     if ("resp" %in% s.names) string.resp <- strings[["resp"]]
     if ("intercept" %in% s.names) string.intercept <- strings[["intercept"]]
     if ("re" %in% s.names) string.re <- strings[["re"]]
+    if ("obs" %in% s.names) string.obs <- strings[["obs"]]
+    if ("dv" %in% s.names) string.dv <- strings[["dv"]]
   }
 
   model.list <- purrr::map2(
@@ -1254,6 +1263,8 @@ tab_model <- function(
     show.re.var = show.re.var,
     show.icc = show.icc,
     string.re = string.re,
+    string.obs = string.obs,
+    string.dv = string.dv,
     CSS = CSS,
     file = file,
     use.viewer = use.viewer,
