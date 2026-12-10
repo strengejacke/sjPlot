@@ -37,7 +37,13 @@ plot_model_estimates <- function(model,
     ints3 <- string_contains("b_zi_Intercept", x = dat$term)
     ints4 <- which(dat$term %in% "Intercept")
 
-    ints <- c(ints1, ints2, ints3, ints4)
+    # thresholds of ordinal models (e.g. MASS::polr, ordinal::clm)
+    ints5 <- NULL
+    if (obj_has_name(dat, "wrap.facet") && isTRUE(insight::model_info(model)$is_ordinal)) {
+      ints5 <- which(dat$wrap.facet %in% c("alpha", "intercept"))
+    }
+
+    ints <- c(ints1, ints2, ints3, ints4, ints5)
 
     if (!sjmisc::is_empty(ints))
       dat <- dplyr::slice(dat, !! -ints)
