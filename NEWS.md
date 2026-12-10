@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `plot_likert()` no longer fails with "factor level is duplicated" when several values share a value label. The legend shows the duplicated labels as they are (#743).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
