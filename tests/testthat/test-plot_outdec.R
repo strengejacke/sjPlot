@@ -27,5 +27,5 @@ test_that("plot_likert respects options(OutDec)", {
   d <- data.frame(a = c(1, 2, 3, 4, 2, 1, 2), b = c(3, 4, 2, 1, 1, 2, 3), c = c(1, 2, 3, 4, 2, 1, 3))
   lbl <- labels_of(plot_likert(d, values = "show", digits = 1))
   expect_true(any(grepl("[0-9],[0-9]", lbl)))
-  expect_false(any(grepl("[.]", lbl)))
+  expect_false(any(grepl(".", lbl, fixed = TRUE)))
 })
