@@ -148,7 +148,7 @@
 #'    for \code{"estimate"}) is set to \code{TRUE} or another valid value.
 #'    Table columns are printed in the order as they appear in \code{col.order}.
 #' @param df.method,p.val Method for computing degrees of freedom for p-values,
-#'   standard errors and confidence intervals (CI). Only applies to mixed models.
+#'   standard errors and confidence intervals (CI) of mixed models.
 #'   Use \code{df.method = "wald"} for a faster, but less precise computation.
 #'   This will use the residual degrees of freedom (as returned by \code{df.residual()})
 #'   for linear mixed models, and \code{Inf} degrees if freedom for all other
@@ -158,6 +158,13 @@
 #'   \code{"ml1"} uses a "m-l-1" heuristic see \code{\link[parameters]{degrees_of_freedom}}
 #'   for details). Use \code{show.df = TRUE} to show the approximated degrees of freedom
 #'   for each coefficient.
+#'
+#'   For models of class \code{glm} and \code{polr} without robust standard errors,
+#'   \code{p.val} selects the CI method. The default is \code{"profile"}, which
+#'   computes profile-likelihood CIs. The p-values of these models are always
+#'   Wald-based. Use \code{p.val = "wald"} to compute Wald CIs, which match the
+#'   p-values. All other models, and models with robust standard errors
+#'   (\code{vcov.fun}), use \code{"wald"} by default.
 #' @param p.style Character, indicating if p-values should be printed as
 #'   numeric value (\code{"numeric"}), as 'stars' (asterisks) only (\code{"stars"}),
 #'   or scientific (\code{"scientific"}). Scientific and numeric style can be

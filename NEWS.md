@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Corrected the documentation of `p.val` and `df.method` in `tab_model()` and `p.val` in `plot_model()`. For `glm` and `polr` models, the argument selects the CI method, and the p-values are always Wald-based (#878).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
