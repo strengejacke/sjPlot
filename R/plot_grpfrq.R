@@ -119,6 +119,8 @@
 #'          away from the center of the plot respectively.
 #' @param y.offset numeric, offset for text labels when their alignment is adjusted
 #'          to the top/bottom of the geom (see \code{hjust} and \code{vjust}).
+#' @param digits Numeric, amount of digits after decimal point when rounding
+#'   estimates or values.
 #' @param show.na logical, if \code{TRUE}, \code{\link{NA}}'s (missing values)
 #'          are added to the output.
 #'
@@ -209,7 +211,8 @@ plot_grpfrq <- function(
   coord.flip = FALSE,
   y.offset = NULL,
   vjust = "bottom",
-  hjust = "center"
+  hjust = "center",
+  digits = 1
 ) {
   # get variable names
   var.name.cnt <- get_var_name(deparse(substitute(var.cnt)))
@@ -763,7 +766,7 @@ plot_grpfrq <- function(
           ggplot2::geom_text(
             ggplot2::aes(
               y = .data$ypos,
-              label = sprintf("%i\n(%.01f%%)", .data$frq, .data$prz)
+              label = sprintf("%i\n(%.*f%%)", .data$frq, digits, .data$prz)
             ),
             show.legend = FALSE
           )
@@ -776,7 +779,7 @@ plot_grpfrq <- function(
       } else if (show.prc) {
         ggvaluelabels <-
           ggplot2::geom_text(
-            ggplot2::aes(y = .data$ypos, label = sprintf("%.01f%%", .data$prz)),
+            ggplot2::aes(y = .data$ypos, label = sprintf("%.*f%%", digits, .data$prz)),
             show.legend = FALSE
           )
       } else {
@@ -796,7 +799,7 @@ plot_grpfrq <- function(
             ggplot2::geom_text(
               ggplot2::aes(
                 y = .data$frq + y_offset,
-                label = sprintf("%i (%.01f%%)", .data$frq, .data$prz)
+                label = sprintf("%i (%.*f%%)", .data$frq, digits, .data$prz)
               ),
               position = text.pos,
               vjust = vjust,
@@ -808,7 +811,7 @@ plot_grpfrq <- function(
             ggplot2::geom_text(
               ggplot2::aes(
                 y = .data$frq + y_offset,
-                label = sprintf("%i\n(%.01f%%)", .data$frq, .data$prz)
+                label = sprintf("%i\n(%.*f%%)", .data$frq, digits, .data$prz)
               ),
               position = text.pos,
               vjust = vjust,
@@ -833,7 +836,7 @@ plot_grpfrq <- function(
           ggplot2::geom_text(
             ggplot2::aes(
               y = .data$frq + y_offset,
-              label = sprintf("%.01f%%", .data$prz)
+              label = sprintf("%.*f%%", digits, .data$prz)
             ),
             position = text.pos,
             hjust = hjust,
