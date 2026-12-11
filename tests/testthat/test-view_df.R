@@ -27,3 +27,30 @@ test_that("view_df honors custom inline styles for striped and omitted cells", {
   expect_match(result$knitr, '<td style="padding:1px; background-color:blue;">', fixed = TRUE)
   expect_match(result$knitr, '<span style="color:red;"', fixed = TRUE)
 })
+
+test_that("view_df aligns counts and percentages with labelled values", {
+  data <- data.frame(score = c(0, 0, 1, 3, 3, 3), weight = c(1, 2, 4, 1, 2, 3))
+  attr(data$score, "labels") <- c(two = 2L, one = 1L, five = 5L)
+
+  result <- view_df(
+    data,
+    weight.by = weight,
+    show.frq = TRUE,
+    show.prc = TRUE,
+    show.wtd.frq = TRUE,
+    show.wtd.prc = TRUE,
+    use.viewer = FALSE
+  )
+
+  expected <- paste0(
+    '<td class="tdata">',
+    c("1<br>2<br>5", "one<br>two<br>five", "1<br>0<br>0", "16.67<br>0.00<br>0.00",
+      "4<br>0<br>0", "30.77<br>0.00<br>0.00"),
+    "</td>",
+    collapse = "\n"
+  )
+  expect_match(result$page.content, expected, fixed = TRUE)
+
+  truncated <- view_df(data, show.frq = TRUE, max.len = 2, use.viewer = FALSE)
+  expect_match(truncated$page.content, '<td class="tdata">1<br>0</td>', fixed = TRUE)
+})

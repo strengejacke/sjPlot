@@ -506,10 +506,16 @@ frq.value <- function(index, x, df.val, weights, as.prc = FALSE, max.len) {
       frqs <- sjmisc::frq(x, index, show.na = FALSE)[[1]]
     }
 
-    # remove last value, which is N for NA
     if (sjmisc::is_empty(frqs)) {
       valstring <- "<NA>"
     } else {
+      if (is.numeric(x[[index]])) {
+        # Frequencies can include observed values without a label.
+        values <- sjlabelled::get_values(x[[index]], drop.na = TRUE)
+        if (length(values)) {
+          frqs <- frqs[match(values, frqs$val), , drop = FALSE]
+        }
+      }
       if (as.prc)
         frqs <- sprintf("%.2f", frqs$valid.prc)
       else
