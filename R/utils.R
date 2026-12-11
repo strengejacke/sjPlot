@@ -202,12 +202,14 @@ geom_intercept_line <- function(yintercept, axis.scaling, vline.color) {
       yintercept < axis.scaling$axis.lim[2]
   ) {
     t <- ggplot2::theme_get()
+    minor_grid <- ggplot2::calc_element("panel.grid.minor", t)
+    major_grid <- ggplot2::calc_element("panel.grid.major", t)
     if (is.null(t$panel.grid.major)) {
       t$panel.grid.major <- t$panel.grid
     }
     color <- nulldef(vline.color, t$panel.grid.major$colour, "grey90")
-    minor_size <- nulldef(t$panel.grid.minor$size, .125)
-    major_size <- nulldef(t$panel.grid.major$size, minor_size * 1.5)
+    minor_size <- nulldef(minor_grid$linewidth, minor_grid$size, .125)
+    major_size <- nulldef(major_grid$linewidth, major_grid$size, minor_size * 1.5)
     size <- major_size * 1.5
     ggplot2::geom_hline(yintercept = yintercept, color = color, size = size)
   } else {
