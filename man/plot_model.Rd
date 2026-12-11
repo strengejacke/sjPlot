@@ -472,6 +472,11 @@ Depending on the plot-type, \code{plot_model()} returns a
   estimates (as so-called forest or dot whisker plots) or marginal effects.
 }
 \details{
+In coefficient and random effects plots, the zero-effect reference line is
+drawn at 1.5 times the major panel grid line width. To adjust it, set
+\code{panel.grid.major = ggplot2::element_line(linewidth = ...)} in the
+active \code{\link[ggplot2]{theme}} before creating the plot.
+
 \subsection{Different Plot Types}{
   \describe{
   \item{\code{type = "std"}}{Plots standardized estimates. See details below.}
