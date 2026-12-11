@@ -23,6 +23,7 @@ tab_model(
   show.re.var = TRUE,
   show.ngroups = TRUE,
   show.fstat = FALSE,
+  show.rse = FALSE,
   show.aic = FALSE,
   show.aicc = FALSE,
   show.dev = FALSE,
@@ -151,6 +152,9 @@ for mixed models.}
 \item{show.fstat}{Logical, if \code{TRUE}, the F-statistic and its degrees of
 freedom for each model are printed in the table summary. This option is
 only supported for linear models (\code{lm}).}
+
+\item{show.rse}{Logical, if \code{TRUE}, show the residual standard error
+of each \code{lm} model in the table summary.}
 
 \item{show.aic}{Logical, if \code{TRUE}, the AIC value for each model is printed
 in the table summary.}
