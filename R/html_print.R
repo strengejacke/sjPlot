@@ -299,6 +299,7 @@ tab_model_df <- function(x,
                          CSS = NULL,
                          file = NULL,
                          use.viewer = TRUE,
+                         rse.list = NULL,
                          ...) {
 
   # make sure list elements in CSS argument have proper name attribute
@@ -755,6 +756,21 @@ tab_model_df <- function(x,
 
     firstsumrow <- FALSE
     page.content <- paste0(page.content, "  </tr>\n")
+  }
+
+
+  # add residual standard error ----
+
+  if (!is_empty_list(rse.list)) {
+    page.content <- paste0(page.content, create_stats(
+      data.list = rse.list,
+      data.string = "Residual standard error",
+      firstsumrow = firstsumrow,
+      summary.css = summary.css,
+      var.names = colnames(x),
+      n.cols = ncol(x)
+    ))
+    firstsumrow <- FALSE
   }
 
 

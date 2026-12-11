@@ -135,6 +135,8 @@
 #' @param show.fstat Logical, if \code{TRUE}, the F-statistic and its degrees of
 #'    freedom for each model are printed in the table summary. This option is
 #'    only supported for linear models (\code{lm}).
+#' @param show.rse Logical, if \code{TRUE}, show the residual standard error
+#'    of each \code{lm} model in the table summary.
 #' @param show.aic Logical, if \code{TRUE}, the AIC value for each model is printed
 #'    in the table summary.
 #' @param show.aicc Logical, if \code{TRUE}, the second-order AIC value for each model
@@ -254,6 +256,7 @@ tab_model <- function(
   show.re.var = TRUE,
   show.ngroups = TRUE,
   show.fstat = FALSE,
+  show.rse = FALSE,
   show.aic = FALSE,
   show.aicc = FALSE,
   show.dev = FALSE,
@@ -1260,6 +1263,7 @@ tab_model <- function(
     footnote = footnote,
     digits.rsq = digits.rsq,
     digits.re = digits.re,
+    rse.list = if (show.rse) purrr::map(models, model_rse),
     encoding = encoding
   )
 }

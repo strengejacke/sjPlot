@@ -341,6 +341,16 @@ model_aicc <- function(x) {
 }
 
 
+model_rse <- function(x) {
+  if (!inherits(x, "lm") || inherits(x, c("glm", "mlm"))) {
+    return(NULL)
+  }
+
+  rse <- stats::sigma(x)
+  if (length(rse) == 1L && is.finite(rse)) rse
+}
+
+
 model_fstat <- function(x) {
   tryCatch(
     {
