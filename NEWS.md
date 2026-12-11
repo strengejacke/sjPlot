@@ -40,6 +40,8 @@
 
 * `tab_model()` applies `minus.sign` to both negative bounds of confidence intervals (#762).
 
+* Added `scientific.notation` to `tab_model()` for numeric coefficient columns (#895).
+
 * Preserve grouping when selecting variables in `sjplot()` and `sjtab()` (#980).
 
 * `plot_model(type = "int")` sizes the palette for each interaction plot, so plots with more groups than the first plot no longer repeat colors (#739).

@@ -83,7 +83,8 @@ tab_model(
   CSS = css_theme("regression"),
   file = NULL,
   use.viewer = TRUE,
-  encoding = "UTF-8"
+  encoding = "UTF-8",
+  scientific.notation = FALSE
 )
 }
 \arguments{
@@ -391,6 +392,11 @@ opened in a web browser.}
 for variable and value labels. Default is \code{"UTF-8"}. For Windows
 Systems, \code{encoding = "Windows-1252"} might be necessary for proper
 display of special characters.}
+
+\item{scientific.notation}{Logical, if \code{TRUE}, numeric coefficient
+columns such as estimates, confidence limits and standard errors use
+scientific notation. \code{digits} controls the number of decimal places
+in the mantissa. Use \code{p.style} to format p-values.}
 }
 \value{
 Invisibly returns

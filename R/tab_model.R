@@ -113,6 +113,10 @@
 #'    May be an HTML entity. See 'Examples'.
 #' @param emph.p Logical, if \code{TRUE}, significant p-values are shown bold faced.
 #' @param digits Amount of decimals for estimates
+#' @param scientific.notation Logical, if \code{TRUE}, numeric coefficient
+#'   columns such as estimates, confidence limits and standard errors use
+#'   scientific notation. \code{digits} controls the number of decimal places
+#'   in the mantissa. Use \code{p.style} to format p-values.
 #' @param digits.p Amount of decimals for p-values
 #' @param digits.rsq Amount of decimals for r-squared values
 #' @param digits.re Amount of decimals for random effects part of the summary table.
@@ -338,7 +342,8 @@ tab_model <- function(
   CSS = css_theme("regression"),
   file = NULL,
   use.viewer = TRUE,
-  encoding = "UTF-8"
+  encoding = "UTF-8",
+  scientific.notation = FALSE
 ) {
 
   if (!missing(df.method)) {
@@ -377,8 +382,10 @@ tab_model <- function(
   auto.transform <- missing(transform)
   ci.lvl <- ifelse(is.null(show.ci), .95, show.ci)
 
+  number_format <- if (scientific.notation) "%.*e" else "%.*f"
+
   format_number <- function(x) {
-    formatted <- sprintf("%.*f", digits, x)
+    formatted <- sprintf(number_format, digits, x)
     negative <- grepl("^-\\d", formatted)
     formatted[negative] <- sprintf("%s%s", paste0(minus.sign, ""), substring(formatted[negative], 2L))
     formatted
