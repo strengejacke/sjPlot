@@ -1,3 +1,34 @@
+test_that("view_df can include all-missing columns", {
+  data <- data.frame(zeta = c(1, NA), beta = rep(NA_real_, 2), alpha = rep(NA_integer_, 2))
+  attr(data$alpha, "labels") <- c(one = 1L, two = 2L)
+
+  result <- view_df(
+    data,
+    show.all.na = TRUE,
+    show.na = TRUE,
+    show.frq = TRUE,
+    sort.by.name = TRUE,
+    use.viewer = FALSE
+  )
+
+  expect_match(result$page.content, ">alpha</td>", fixed = TRUE)
+  expect_match(result$page.content, ">beta</td>", fixed = TRUE)
+  expect_match(result$page.content, ">2 (100.00%)</td>", fixed = TRUE)
+  expect_match(result$page.content, ">one<br>two</td>", fixed = TRUE)
+  expect_false(grepl("Inf", result$page.content, fixed = TRUE))
+  expect_false(grepl("><NA></td>", result$page.content, fixed = TRUE))
+})
+
+test_that("view_df omits all-missing columns by default", {
+  data <- data.frame(empty = rep(NA_real_, 2))
+
+  expect_message(
+    invisible(capture.output(result <- view_df(data, verbose = TRUE, use.viewer = FALSE))),
+    "variables have only missing values"
+  )
+  expect_false(grepl("<td ", result$page.content, fixed = TRUE))
+})
+
 test_that("view_df preserves labels while applying inline table styles", {
   data <- data.frame(group = c("a", "b"), march = 1:2, stringsAsFactors = FALSE)
   attr(data$march, "label") <- "Search in March class=tdata"

@@ -38,6 +38,8 @@
 
 * Fixed corrupted labels in the inline HTML output of `view_df()` (#953).
 
+* Added `show.all.na` to `view_df()` to include variables that contain only missing values (#832).
+
 * `tab_model()` applies `minus.sign` to both negative bounds of confidence intervals (#762).
 
 * Preserve grouping when selecting variables in `sjplot()` and `sjtab()` (#980).

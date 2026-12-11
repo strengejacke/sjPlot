@@ -26,7 +26,8 @@ view_df(
   encoding = NULL,
   file = NULL,
   use.viewer = TRUE,
-  remove.spaces = TRUE
+  remove.spaces = TRUE,
+  show.all.na = FALSE
 )
 }
 \arguments{
@@ -108,6 +109,9 @@ opened in a web browser.}
 \item{remove.spaces}{Logical, if \code{TRUE}, leading spaces are removed from all lines in the final string
 that contains the html-data. Use this, if you want to remove parantheses for html-tags. The html-source
 may look less pretty, but it may help when exporting html-tables to office tools.}
+
+\item{show.all.na}{Logical, if \code{TRUE}, variables with only missing
+values are included. Use \code{show.na = TRUE} to display missing counts.}
 }
 \value{
 Invisibly returns

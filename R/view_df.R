@@ -40,6 +40,8 @@
 #'   can be truncated.
 #' @param verbose Logical, if \code{TRUE}, a progress bar is displayed
 #'   while creating the output.
+#' @param show.all.na Logical, if \code{TRUE}, variables with only missing
+#'   values are included. Use \code{show.na = TRUE} to display missing counts.
 #'
 #' @inheritParams tab_df
 #' @inheritParams tab_model
@@ -98,7 +100,8 @@ view_df <- function(x,
                     encoding = NULL,
                     file = NULL,
                     use.viewer = TRUE,
-                    remove.spaces = TRUE) {
+                    remove.spaces = TRUE,
+                    show.all.na = FALSE) {
 
   # check encoding
   encoding <- get.encoding(encoding, x)
@@ -133,7 +136,7 @@ view_df <- function(x,
   cnames <- colnames(x)
 
   # do we have any "all-missing-variables"?
-  if (any(all.na)) {
+  if (!show.all.na && any(all.na)) {
     rem.col <- seq_len(ncol(x))[all.na]
 
     message(sprintf("Following %i variables have only missing values and are not shown:", sum(all.na)))
@@ -204,10 +207,11 @@ view_df <- function(x,
   page.content <- paste0(page.content, "\n  </tr>\n")
 
   # create progress bar
+  verbose <- verbose && length(id) > 0L
   if (verbose) pb <- utils::txtProgressBar(min = 0, max = length(id), style = 3)
 
   # subsequent rows
-  for (ccnt in 1:length(id)) {
+  for (ccnt in seq_along(id)) {
     # get index number, depending on sorting
     index <- id[ccnt]
     # default row string
@@ -268,14 +272,15 @@ view_df <- function(x,
           sprintf("    <td class=\"tdata%s\"><span class=\"omit\">&lt;list&gt;</span></td>\n", arcstring)
         )
       } else {
+        missing.count <- sum(is.na(x[[index]]))
+        missing.text <- if (nrow(x) > 0L) {
+          sprintf("%i (%.2f%%)", missing.count, 100 * missing.count / nrow(x))
+        } else {
+          as.character(missing.count)
+        }
         page.content <- paste0(
           page.content,
-          sprintf(
-            "    <td class=\"tdata%s\">%i (%.2f%%)</td>\n",
-            arcstring,
-            sum(is.na(x[[index]]), na.rm = TRUE),
-            100 * sum(is.na(x[[index]]), na.rm = TRUE) / nrow(x)
-          )
+          sprintf("    <td class=\"tdata%s\">%s</td>\n", arcstring, missing.text)
         )
       }
     }
@@ -286,16 +291,17 @@ view_df <- function(x,
 
     if (is.numeric(x[[index]]) && !has_value_labels(x[[index]])) {
       if (show.values || show.labels) {
-        if (sjmisc::is_float(x[[index]]))
-          valstring <- paste0(sprintf("%.1f", range(x[[index]], na.rm = TRUE)), collapse = "-")
-        else
-          valstring <- paste0(sprintf("%i", as.integer(range(x[[index]], na.rm = TRUE))), collapse = "-")
-
-        if (show.values && show.labels) {
-          colsp <- " colspan=\"2\""
-          valstring <- paste0("<em>range: ", valstring, "</em>")
-        } else {
-          colsp <- ""
+        colsp <- if (show.values && show.labels) " colspan=\"2\"" else ""
+        valstring <- ""
+        if (!all.na[index]) {
+          if (sjmisc::is_float(x[[index]])) {
+            valstring <- paste0(sprintf("%.1f", range(x[[index]], na.rm = TRUE)), collapse = "-")
+          } else {
+            valstring <- paste0(sprintf("%i", as.integer(range(x[[index]], na.rm = TRUE))), collapse = "-")
+          }
+          if (show.values && show.labels) {
+            valstring <- paste0("<em>range: ", valstring, "</em>")
+          }
         }
 
         page.content <-
@@ -499,7 +505,7 @@ view_df <- function(x,
 frq.value <- function(index, x, df.val, weights, as.prc = FALSE, max.len) {
   valstring <- ""
   # check if we have a valid index
-  if (index <= ncol(x) && !is.null(df.val[[index]])) {
+  if (index <= ncol(x) && !is.null(df.val[[index]]) && any(!is.na(x[[index]]))) {
     if (!missing(weights)) {
       frqs <- sjmisc::frq(x, index, weights = weights, show.na = FALSE)[[1]]
     } else {
