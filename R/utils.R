@@ -254,8 +254,18 @@ list.depth <- function(this, thisdepth = 0) {
 }
 
 
+# expands "var [level1,level2]" to the coefficient names "varlevel1" and
+# "varlevel2". Components of interaction terms may be given in the same way,
+# e.g. "a [x,y]:b [z]" is expanded to "ax:bz" and "ay:bz".
 parse_terms <- function(x) {
   if (sjmisc::is_empty(x)) return(x)
+
+  # interaction terms with levels in brackets
+  is_interaction <- grepl(":", x, fixed = TRUE) & grepl("[", x, fixed = TRUE)
+  if (any(is_interaction)) {
+    interactions <- unlist(lapply(x[is_interaction], parse_interaction_term))
+    return(c(parse_terms(x[!is_interaction]), interactions))
+  }
 
   # get variable with suffix
   vars.pos <-
@@ -293,6 +303,14 @@ parse_terms <- function(x) {
     purrr::flatten_chr()
 
   c(x[-vars.pos], parsed.terms)
+}
+
+
+parse_interaction_term <- function(x) {
+  # split at colons that are not inside square brackets
+  components <- strsplit(x, ":(?![^\\[]*\\])", perl = TRUE)[[1]]
+  levels <- lapply(components, function(i) parse_terms(sjmisc::trim(i)))
+  do.call(paste, c(expand.grid(levels, stringsAsFactors = FALSE), sep = ":"))
 }
 
 

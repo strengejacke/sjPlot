@@ -73,7 +73,9 @@ coefficient names, e.g. \code{rm.terms = "t_name [2,3]"} would remove the terms
 \code{"t_name2"} and \code{"t_name3"} (assuming that the variable \code{t_name}
 was categorical and has at least the factor levels \code{2} and \code{3}).
 Another example for the \emph{iris} dataset would be
-\code{rm.terms = "Species [versicolor,virginica]"}. Note that the
+\code{rm.terms = "Species [versicolor,virginica]"}. Levels of interaction
+terms are indicated in the same way, e.g. \code{rm.terms = "a [x,y]:b [z]"}
+removes the terms \code{"ax:bz"} and \code{"ay:bz"}. Note that the
 \code{rm.terms}-argument does not apply to \emph{Marginal Effects} plots.}
 
 \item{title}{Character vector, used as plot title. By default,
@@ -111,9 +113,12 @@ ggplot-object and add axis titles manually with
 titles.}
 
 \item{axis.lim}{Numeric vector of length 2, defining the range of the plot
-axis. Depending on plot-type, may effect either x- or y-axis. For
-\emph{Marginal Effects} plots, \code{axis.lim} may also be a list of two
-vectors of length 2, defining axis limits for both the x and y axis.}
+axis. The affected axis depends on the plot type. Marginal effects plots
+(\code{"pred"}, \code{"eff"}, \code{"emm"}, and \code{"int"}) zoom to the
+specified y range and retain the underlying confidence interval values.
+For these plots, a list of two length-two vectors specifies the x and y
+ranges. If you add \code{ggplot2::coord_flip()} later, pass the bounds to
+its \code{xlim} and \code{ylim} arguments to retain the same ranges.}
 
 \item{wrap.title}{Numeric, determines how many chars of the plot title are
 displayed in one line and when a line break is inserted.}
