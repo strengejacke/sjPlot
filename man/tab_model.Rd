@@ -191,8 +191,12 @@ coefficient names, e.g. \code{rm.terms = "t_name [2,3]"} would remove the terms
 was categorical and has at least the factor levels \code{2} and \code{3}).}
 
 \item{order.terms}{Numeric vector, indicating in which order the coefficients
-should be plotted. See examples in
-\href{https://strengejacke.github.io/sjPlot/articles/plot_model_estimates.html}{this package-vignette}.}
+should be printed. The vector refers to the rows of the (conditional)
+model part, after \code{terms} and \code{rm.terms} were applied. For models with a
+zero-inflation part, use a named list to order each part, e.g.
+\code{list(conditional = c(2, 1), zero_inflated = c(2, 1))}. Possible names are
+\code{"conditional"} and \code{"zero_inflated"}. Parts that are not in the list keep
+their order.}
 
 \item{keep, drop}{Character containing a regular expression pattern that
 describes the parameters that should be included (for \code{keep}) or excluded
