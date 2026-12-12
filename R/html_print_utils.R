@@ -205,8 +205,10 @@ tab_df_content <- function(
 
 
   # finish html page ----
-  if (include.table.tag)
+  if (include.table.tag) {
     page.content <- paste0(page.content, "</table>\n")
+    page.content <- html_table_sections(page.content, as.integer(isTRUE(show.header)))
+  }
 
   page.content
 }
@@ -470,4 +472,36 @@ tab_df_prepare_style <- function(CSS = NULL, content = NULL, task, ...) {
   }
 
   content
+}
+
+
+# Wrap the first `n.head` table rows in `<thead>` and the remaining rows in
+# `<tbody>`. Only the first table in `x` is changed. Rows are expected to be
+# written as `<tr>` ... `</tr>` without attributes. The markup does not change
+# the visual output, but it gives screen readers and XML consumers explicit
+# table sections.
+html_table_sections <- function(x, n.head = 1L) {
+  if (length(x) != 1 || is.na(x) || n.head < 1) {
+    return(x)
+  }
+  row.start <- gregexpr("<tr>", x, fixed = TRUE)[[1]]
+  row.end <- gregexpr("</tr>", x, fixed = TRUE)[[1]]
+  if (row.start[1] == -1 || length(row.end) < n.head || row.end[1] == -1) {
+    return(x)
+  }
+  head.end <- row.end[n.head] + 4
+  rest <- substring(x, head.end + 1)
+  table.end <- regexpr("</table>", rest, fixed = TRUE)
+  if (table.end == -1) {
+    return(x)
+  }
+  paste0(
+    substr(x, 1, row.start[1] - 1),
+    "<thead>\n",
+    substring(x, row.start[1], head.end),
+    "\n</thead>\n<tbody>",
+    substr(rest, 1, table.end - 1),
+    "</tbody>\n",
+    substring(rest, table.end)
+  )
 }

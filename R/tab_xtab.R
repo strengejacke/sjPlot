@@ -584,6 +584,11 @@ tab_xtab <- function(var.row,
   # -------------------------------------
   # remove spaces?
   # -------------------------------------
+  # explicit table sections (thead, tbody)
+  page.content <- html_table_sections(page.content, 2)
+  toWrite <- html_table_sections(toWrite, 2)
+  knitr <- html_table_sections(knitr, 2)
+
   if (remove.spaces) {
     knitr <- sju.rmspc(knitr)
     toWrite <- sju.rmspc(toWrite)
