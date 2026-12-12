@@ -37,3 +37,37 @@ test_that("sjplot keeps explicitly selected grouping columns in plotting order",
     c(1, 2)
   )
 })
+
+test_that("sjplot weight.by can refer to a column of the piped data", {
+  data(efc)
+  d <- efc[c("e42dep", "c172code", "e16sex", "e17age")]
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+
+  reference <- plot_xtab(d$e42dep, d$c172code, weight.by = d$e17age)
+  p <- suppressMessages(sjplot(d[c("e42dep", "c172code", "e17age")], e42dep, c172code, weight.by = e17age, fun = "xtab"))
+  expect_equal(p$data, reference$data)
+  p <- suppressMessages(sjplot(d, e42dep, c172code, weight.by = "e17age", fun = "xtab"))
+  expect_equal(p$data, reference$data)
+  p <- suppressMessages(sjplot(d, e42dep, c172code, weight.by = d$e17age, fun = "xtab"))
+  expect_equal(p$data, reference$data)
+
+  # grouped data: weights are split along with the data
+  grouped <- dplyr::group_by(d, e16sex)
+  plots <- suppressMessages(
+    sjplot(grouped, e42dep, c172code, weight.by = e17age, fun = "xtab")
+  )
+  expect_length(plots, 2L)
+  for (i in 1:2) {
+    sub <- d[d$e16sex == i, ]
+    expected <- plot_xtab(sub$e42dep, sub$c172code, weight.by = sub$e17age)
+    expect_equal(plots[[i]]$data[c("prc", "n")], expected$data[c("prc", "n")], ignore_attr = TRUE)
+    # weighted counts differ from unweighted counts
+    unweighted <- plot_xtab(sub$e42dep, sub$c172code)
+    expect_false(isTRUE(all.equal(plots[[i]]$data$n, unweighted$data$n)))
+  }
+  plots_vec <- suppressMessages(
+    sjplot(grouped, e42dep, c172code, weight.by = d$e17age, fun = "xtab")
+  )
+  expect_equal(lapply(plots_vec, "[[", "data"), lapply(plots, "[[", "data"))
+})

@@ -24,6 +24,10 @@
 #'       \cr \cr
 #'       \code{data} may also be a grouped data frame (see \code{\link[dplyr]{group_by}})
 #'       with up to two grouping variables. Plots are created for each subgroup then.
+#'       \cr \cr
+#'       \code{weight.by} may be the name of a column in \code{data} (e.g.
+#'       \code{weight.by = weights}) or a numeric vector with one value per row
+#'       of \code{data}. For grouped data, the weights are split by group.
 #'
 #' @details Following \code{fun}-values are currently supported:
 #'          \describe{
@@ -70,18 +74,26 @@ sjplot <- function(data, ..., fun = c("grpfrq", "xtab", "aov1", "likert")) {
 
   # evaluate arguments, generate data
   dots <- match.call(expand.dots = FALSE)[["..."]]
+
+  # `weight.by` may refer to a column of `data`. It is evaluated here, because
+  # grouped data must be split together with the weights
+  weights <- eval_weight_by(dots[["weight.by"]], data, parent.frame())
+  if ("weight.by" %in% names(dots)) dots <- dots[names(dots) != "weight.by"]
   x <- get_dot_data(data, dots)
 
   # check remaining arguments
   args <- dots[nzchar(names(dots))]
+  if (!is.null(weights)) args[["weight.by"]] <- weights
 
   p <- NULL
   pl <- NULL
 
   # do we have a grouped data frame?
   if (inherits(x, "grouped_df")) {
+    # keep the weights with the data, so they are split by group
+    if (!is.null(weights)) x[[".sjplot_weights"]] <- weights
     # get grouped data
-    grps <- get_grouped_data(x, selected = dot_names(dots))
+    grps <- get_grouped_data(x, selected = c(dot_names(dots), if (!is.null(weights)) ".sjplot_weights"))
 
     # now plot everything
     for (i in seq_len(nrow(grps))) {
@@ -90,6 +102,12 @@ sjplot <- function(data, ..., fun = c("grpfrq", "xtab", "aov1", "likert")) {
 
       # prepare argument list, including title
       tmp.args <- get_grouped_title(x, grps, args, i, sep = "\n")
+
+      # use the weights of the current group
+      if (!is.null(weights)) {
+        tmp.args[["weight.by"]] <- tmp[[".sjplot_weights"]]
+        tmp[[".sjplot_weights"]] <- NULL
+      }
 
       # plot
       plots <- plot_sj(tmp, fun, tmp.args)
@@ -188,6 +206,30 @@ sjtab <- function(data, ..., fun = c("xtab", "stackfrq")) {
   } else {
     # plot
     tab_sj(x, fun, args)
+  }
+}
+
+
+# evaluates `weight.by` using the columns of `data`. Returns a numeric vector
+# with one value per row of `data`, or `NULL` if `weight.by` is not set or
+# cannot be evaluated this way.
+eval_weight_by <- function(weight.by, data, env) {
+  if (is.null(weight.by)) {
+    return(NULL)
+  }
+  # a name of a column, passed as string
+  if (is.character(weight.by) && length(weight.by) == 1 && weight.by %in% colnames(data)) {
+    weights <- data[[weight.by]]
+  } else {
+    weights <- tryCatch(
+      eval(weight.by, as.data.frame(data), env),
+      error = function(e) NULL
+    )
+  }
+  if (is.numeric(weights) && length(weights) == nrow(data)) {
+    as.vector(weights)
+  } else {
+    NULL
   }
 }
 

@@ -56,6 +56,10 @@ The \code{...}-argument is used, first, to specify the variables from \code{data
       \cr \cr
       \code{data} may also be a grouped data frame (see \code{\link[dplyr]{group_by}})
       with up to two grouping variables. Plots are created for each subgroup then.
+      \cr \cr
+      \code{weight.by} may be the name of a column in \code{data} (e.g.
+      \code{weight.by = weights}) or a numeric vector with one value per row
+      of \code{data}. For grouped data, the weights are split by group.
 }
 \examples{
 library(dplyr)
