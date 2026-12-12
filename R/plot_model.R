@@ -122,8 +122,11 @@
 #' @param pred.type Character, only applies for \emph{Marginal Effects} plots
 #'   with mixed effects models. Indicates whether predicted values should be
 #'   conditioned on random effects (\code{pred.type = "re"}) or fixed effects
-#'   only (\code{pred.type = "fe"}, the default). For details, see documentation
-#'   of the \code{type}-argument in \code{\link[ggeffects]{ggpredict}}.
+#'   only (\code{pred.type = "fe"}, the default). Other values are passed as
+#'   \code{type} to \code{\link[ggeffects]{ggpredict}}, e.g.
+#'   \code{pred.type = "zero_inflated"} to include the zero-inflation part of
+#'   \code{glmmTMB} models. For details, see documentation of the
+#'   \code{type}-argument in \code{\link[ggeffects]{ggpredict}}.
 #' @param mdrt.values Indicates which values of the moderator variable should be
 #'   used when plotting interaction terms (i.e. \code{type = "int"}). \describe{
 #'   \item{\code{"minmax"}}{(default) minimum and maximum values (lower and
@@ -525,7 +528,8 @@ plot_model <- function(model,
                        ) {
 
   type <- match.arg(type)
-  pred.type <- match.arg(pred.type)
+  # "fe" and "re" are shortcuts, any other value is passed to ggeffects
+  pred.type <- if (identical(pred.type, c("fe", "re"))) "fe" else pred.type[1]
   mdrt.values <- match.arg(mdrt.values)
   prefix.labels <- match.arg(prefix.labels)
   ci.style <- match.arg(ci.style)
