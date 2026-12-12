@@ -16,6 +16,10 @@
 #' @param legend.pval.title Character vector, used as title of the plot legend that
 #'   indicates the p-values. Default is \code{"p-level"}. Only applies if
 #'   \code{p.shape = TRUE}.
+#' @param order.terms Numeric vector, indicating in which order the coefficients
+#'   should be plotted, from top to bottom. The vector must contain each index
+#'   of the unique terms (after applying \code{rm.terms}) once, e.g.
+#'   \code{order.terms = c(2, 1, 3)} for three terms.
 #' @param spacing Numeric, spacing between the dots and error bars of the
 #'   plotted fitted models. Default is 0.3.
 #' @param p.shape Logical, if \code{TRUE}, significant levels are distinguished by
@@ -74,6 +78,7 @@ plot_models <- function(
   std.est = NULL,
   std.response = TRUE,
   rm.terms = NULL,
+  order.terms = NULL,
   title = NULL,
   m.labels = NULL,
   legend.title = "Dependent Variables",
@@ -290,8 +295,19 @@ plot_models <- function(
     vline.color
   )
 
-  # reorder terms
-  ff$term <- factor(ff$term, levels = rev(unique(ff$term)))
+  # reorder terms. `order.terms` refers to the terms in the order in which they
+  # appear in the models, after removing terms, from top to bottom
+  term_levels <- unique(ff$term)
+  if (!is.null(order.terms)) {
+    if (length(order.terms) == length(term_levels) && setequal(order.terms, seq_along(term_levels))) {
+      term_levels <- term_levels[order.terms]
+    } else {
+      insight::format_alert(
+        "`order.terms` must contain each of the term indices once. Terms are not sorted."
+      )
+    }
+  }
+  ff$term <- factor(ff$term, levels = rev(term_levels))
 
   # ensure correct legend labels
   ff$p.stars[ff$p.stars == ""] <- "n.s."
