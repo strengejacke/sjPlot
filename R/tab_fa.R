@@ -9,6 +9,10 @@
 #'                reliability test. The result is an alpha value for each factor dimension.
 #'
 #' @param show.comm Logical, if \code{TRUE}, show the communality column in the table.
+#' @param factor.labels Character vector with one label per factor, used as column
+#'   headers. If \code{NULL} (default), the columns are labelled "Factor 1",
+#'   "Factor 2", etc. Use \code{factor.labels = colnames(fa_object$loadings)} to
+#'   show the factor names of a \code{psych::fa()} object.
 #' @param method the factoring method to be used. \code{"ml"} will do a maximum likelihood factor analysis (default).
 #'         \code{"minres"} will do a minimum residual (OLS),
 #'         \code{"wls"} will do a weighted least squares (WLS) solution,
@@ -76,7 +80,8 @@ tab_fa <- function(data,
                    encoding = NULL,
                    file = NULL,
                    use.viewer = TRUE,
-                   remove.spaces = TRUE) {
+                   remove.spaces = TRUE,
+                   factor.labels = NULL) {
   # -------------------------------------
   # check encoding
   # -------------------------------------
@@ -330,8 +335,14 @@ tab_fa <- function(data,
   # first column
   page.content <- paste0(page.content, "    <th class=\"thead\">&nbsp;</th>\n")
   # iterate columns
+  if (is.null(factor.labels)) {
+    factor.labels <- sprintf("Factor %i", seq_len(ncol(df)))
+  } else if (length(factor.labels) != ncol(df)) {
+    warning("Length of `factor.labels` does not match the number of factors. Using default labels.", call. = FALSE)
+    factor.labels <- sprintf("Factor %i", seq_len(ncol(df)))
+  }
   for (i in seq_len(ncol(df))) {
-    page.content <- paste0(page.content, sprintf("    <th class=\"thead\">Factor %i</th>\n", i))
+    page.content <- paste0(page.content, sprintf("    <th class=\"thead\">%s</th>\n", factor.labels[i]))
   }
   # check if communality column should be shown
   if (show.comm) page.content <- paste0(page.content, "    <th class=\"thead comm\">Communality</th>\n")
