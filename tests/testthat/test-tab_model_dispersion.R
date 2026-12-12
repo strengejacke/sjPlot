@@ -28,8 +28,8 @@ test_that("tab_model shows the glmmTMB dispersion model in its own section", {
 
   # intercepts are not duplicated in the count model when models are combined
   html <- tab_model(m1, m2)$page.content
-  split_html <- strsplit(html, "Dispersion Model")[[1]]
+  split_html <- strsplit(html, "Dispersion Model", fixed = TRUE)[[1]]
   expect_length(split_html, 2)
-  count_part <- strsplit(split_html[1], "Zero-Inflated Model")[[1]][1]
+  count_part <- strsplit(split_html[1], "Zero-Inflated Model", fixed = TRUE)[[1]][1]
   expect_identical(lengths(regmatches(count_part, gregexpr("(Intercept)", count_part, fixed = TRUE))), 1L)
 })
