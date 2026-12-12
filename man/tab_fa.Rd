@@ -22,7 +22,8 @@ tab_fa(
   encoding = NULL,
   file = NULL,
   use.viewer = TRUE,
-  remove.spaces = TRUE
+  remove.spaces = TRUE,
+  factor.labels = NULL
 )
 }
 \arguments{
@@ -96,6 +97,11 @@ opened in a web browser.}
 \item{remove.spaces}{Logical, if \code{TRUE}, leading spaces are removed from all lines in the final string
 that contains the html-data. Use this, if you want to remove parantheses for html-tags. The html-source
 may look less pretty, but it may help when exporting html-tables to office tools.}
+
+\item{factor.labels}{Character vector with one label per factor, used as column
+headers. If \code{NULL} (default), the columns are labelled "Factor 1",
+"Factor 2", etc. Use \code{factor.labels = colnames(fa_object$loadings)} to
+show the factor names of a \code{psych::fa()} object.}
 }
 \value{
 Invisibly returns

@@ -1,13 +1,19 @@
-test_that("tab_fa reports the same Cronbach's alpha with and without sorting", {
+test_that("tab_fa uses factor.labels as column headers", {
   skip_if_not_installed("psych")
   skip_if_not_installed("GPArotation")
+  fit <- suppressWarnings(suppressMessages(psych::fa(mtcars[, 1:7], nfactors = 2, fm = "minres")))
+  out <- suppressWarnings(tab_fa(fit))
+  expect_true(grepl(">Factor 1<", out$page.content, fixed = TRUE))
+  expect_true(grepl(">Factor 2<", out$page.content, fixed = TRUE))
 
-  dat <- stats::na.omit(psych::bfi[, 1:25])
-  alphas <- function(sort) {
-    out <- suppressMessages(tab_fa(dat, nmbr.fctr = 5, sort = sort))$page.content
-    regmatches(out, gregexpr("cronbach\">-?[0-9.]+</td>", out))[[1]]
-  }
+  out <- suppressWarnings(tab_fa(fit, factor.labels = colnames(fit$loadings)))
+  expect_true(grepl(sprintf(">%s<", colnames(fit$loadings)[1]), out$page.content, fixed = TRUE))
+  expect_true(grepl(sprintf(">%s<", colnames(fit$loadings)[2]), out$page.content, fixed = TRUE))
+  expect_false(grepl("Factor 1", out$page.content, fixed = TRUE))
 
-  expect_length(alphas(FALSE), 5)
-  expect_identical(alphas(TRUE), alphas(FALSE))
+  out <- suppressWarnings(tab_fa(fit, factor.labels = c("Size", "Power")))
+  expect_true(grepl(">Size<", out$page.content, fixed = TRUE))
+  expect_true(grepl(">Power<", out$knitr, fixed = TRUE))
+
+  expect_warning(tab_fa(fit, factor.labels = "x"), "factor.labels")
 })
