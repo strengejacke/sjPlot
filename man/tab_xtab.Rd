@@ -21,6 +21,7 @@ tab_xtab(
   show.legend = FALSE,
   show.na = FALSE,
   show.summary = TRUE,
+  show.total = TRUE,
   drop.empty = TRUE,
   statistics = c("auto", "cramer", "phi", "spearman", "kendall", "pearson", "fisher"),
   string.total = "Total",
@@ -58,6 +59,7 @@ sjt.xtab(
   show.legend = FALSE,
   show.na = FALSE,
   show.summary = TRUE,
+  show.total = TRUE,
   drop.empty = TRUE,
   statistics = c("auto", "cramer", "phi", "spearman", "kendall", "pearson", "fisher"),
   string.total = "Total",
@@ -128,6 +130,9 @@ labeled values that have no observations are still printed in the table (with fr
 be one of \code{"auto"}, \code{"cramer"}, \code{"phi"}, \code{"spearman"},
 \code{"kendall"}, \code{"pearson"} or \code{"fisher"}. See
 \code{\link[sjstats]{xtab_statistics}}.}
+
+\item{show.total}{Logical, if \code{TRUE} (default), the total column and row
+are shown. If \code{FALSE}, they are omitted.}
 
 \item{string.total}{Character label for the total column / row header}
 

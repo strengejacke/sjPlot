@@ -7,6 +7,8 @@
 #' @param var.col Cariable that should be displayed in the table columns.
 #' @param var.labels Character vector with variable names, which will be used
 #'          to label variables in the output.
+#' @param show.total Logical, if \code{TRUE} (default), the total column and row
+#'   are shown. If \code{FALSE}, they are omitted.
 #' @param string.total Character label for the total column / row header
 #' @param show.cell.prc Logical, if \code{TRUE}, cell percentage values are shown
 #' @param show.row.prc Logical, if \code{TRUE}, row percentage values are shown
@@ -115,6 +117,7 @@ tab_xtab <- function(var.row,
                      show.legend = FALSE,
                      show.na = FALSE,
                      show.summary = TRUE,
+                     show.total = TRUE,
                      drop.empty = TRUE,
                      statistics = c("auto", "cramer", "phi", "spearman", "kendall", "pearson", "fisher"),
                      string.total = "Total",
@@ -233,6 +236,9 @@ tab_xtab <- function(var.row,
   # -------------------------------------
   totalncol <- ncol(tab)
   totalnrow <- nrow(tab)
+  # number of columns and rows that are printed, with or without totals
+  printncol <- if (isTRUE(show.total)) totalncol else totalncol - 1
+  printnrow <- if (isTRUE(show.total)) totalnrow else totalnrow - 1
   # -------------------------------------
   # table init
   # -------------------------------------
@@ -334,7 +340,9 @@ tab_xtab <- function(var.row,
   # -------------------------------------
   # total-column
   # -------------------------------------
-  page.content <- paste(page.content, sprintf("    <th class=\"thead tothi firstcolborder totcol\" rowspan=\"2\">%s</th>\n", string.total))
+  if (isTRUE(show.total)) {
+    page.content <- paste(page.content, sprintf("    <th class=\"thead tothi firstcolborder totcol\" rowspan=\"2\">%s</th>\n", string.total))
+  }
   page.content <- paste(page.content, "  </tr>\n")
   # -------------------------------------
   # init second table row
@@ -354,7 +362,7 @@ tab_xtab <- function(var.row,
   # -------------------------------------
   # iterate all table data rows
   # -------------------------------------
-  for (irow in seq_len(totalnrow)) {
+  for (irow in seq_len(printnrow)) {
     # -------------------------------------
     # start new table row
     # -------------------------------------
@@ -362,8 +370,8 @@ tab_xtab <- function(var.row,
     # -------------------------------------
     # set row variable label
     # -------------------------------------
-    if (irow == totalnrow) {
-      css_last_row_th <- "lasttablerow tothi "
+    if (irow == printnrow) {
+      css_last_row_th <- if (isTRUE(show.total)) "lasttablerow tothi " else "lasttablerow "
       css_last_row <- " lasttablerow"
     } else {
       css_last_row_th <- " "
@@ -376,7 +384,7 @@ tab_xtab <- function(var.row,
     # -------------------------------------
     # iterate all data columns
     # -------------------------------------
-    for (icol in seq_len(totalncol)) {
+    for (icol in seq_len(printncol)) {
       cellstring <- ""
       # -------------------------------------
       # first table cell data contains observed values
@@ -413,7 +421,7 @@ tab_xtab <- function(var.row,
       # -------------------------------------
       # set column variable label
       # -------------------------------------
-      css_tot_col <- ifelse(icol == totalncol, " totcol", "")
+      css_tot_col <- ifelse(isTRUE(show.total) && icol == totalncol, " totcol", "")
       # -------------------------------------
       # write table cell data
       # -------------------------------------
@@ -457,7 +465,7 @@ tab_xtab <- function(var.row,
       page.content,
       sprintf(
         "    <td class=\"summary tdata\" colspan=\"%i\">%s=%.3f &middot; df=%i &middot; %s=%.3f &middot; %s=%.3f</td>",
-        totalncol + 1,
+        printncol + 1,
         xt_stat$stat.html,
         xt_stat$statistic,
         xt_stat$df,
