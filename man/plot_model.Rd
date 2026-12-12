@@ -56,6 +56,7 @@ plot_model(
   bpe.color = "white",
   ci.style = c("whisker", "bar"),
   std.response = TRUE,
+  facet.labels = NULL,
   ...
 )
 
@@ -420,6 +421,14 @@ bars with different alpha-levels (\code{"bar"}).}
 standardized if standardized coefficients are requested. Setting both
 \code{std.response = TRUE} and \code{show.std = TRUE} will behave as if
 the complete data was standardized before fitting the model.}
+
+\item{facet.labels}{Character vector, labels for the facets of the model
+components in coefficient plots (e.g. the conditional and the
+zero-inflation part of a zero-inflated model). Either a named vector,
+where the names are the original facet labels (such as
+\code{"conditional"} and \code{"zero_inflated"}), or an unnamed vector
+with one label per facet, in the order of the facets. By default, the
+labels of the model components are used.}
 
 \item{...}{Other arguments, passed down to various functions. Here is a list
 of supported arguments and their description in detail.
