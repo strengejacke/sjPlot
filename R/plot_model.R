@@ -108,7 +108,9 @@
 #'   \code{"t_name2"} and \code{"t_name3"} (assuming that the variable \code{t_name}
 #'   was categorical and has at least the factor levels \code{2} and \code{3}).
 #'   Another example for the \emph{iris} dataset would be
-#'   \code{rm.terms = "Species [versicolor,virginica]"}. Note that the
+#'   \code{rm.terms = "Species [versicolor,virginica]"}. Levels of interaction
+#'   terms are indicated in the same way, e.g. \code{rm.terms = "a [x,y]:b [z]"}
+#'   removes the terms \code{"ax:bz"} and \code{"ay:bz"}. Note that the
 #'   \code{rm.terms}-argument does not apply to \emph{Marginal Effects} plots.
 #' @param group.terms Numeric vector with group indices, to group coefficients.
 #'   Each group of coefficients gets its own color (see 'Examples').
