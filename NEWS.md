@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `tab_model(show.std = TRUE)` adds the p-value column of the standardized model when its p-values differ from the unstandardized ones. This is the case for the intercept, whose standardized estimate is zero, so the p column no longer sits next to a CI it does not belong to (#755).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
