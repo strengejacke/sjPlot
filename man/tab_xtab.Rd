@@ -18,6 +18,7 @@ tab_xtab(
   show.row.prc = FALSE,
   show.col.prc = FALSE,
   show.exp = FALSE,
+  show.std.res = FALSE,
   show.legend = FALSE,
   show.na = FALSE,
   show.summary = TRUE,
@@ -30,6 +31,7 @@ tab_xtab(
   tdcol.cell = "#993333",
   tdcol.row = "#333399",
   tdcol.col = "#339933",
+  tdcol.res = "#996633",
   emph.total = FALSE,
   emph.color = "#f8f8f8",
   prc.sign = "&nbsp;&#37;",
@@ -55,6 +57,7 @@ sjt.xtab(
   show.row.prc = FALSE,
   show.col.prc = FALSE,
   show.exp = FALSE,
+  show.std.res = FALSE,
   show.legend = FALSE,
   show.na = FALSE,
   show.summary = TRUE,
@@ -67,6 +70,7 @@ sjt.xtab(
   tdcol.cell = "#993333",
   tdcol.row = "#333399",
   tdcol.col = "#339933",
+  tdcol.res = "#996633",
   emph.total = FALSE,
   emph.color = "#f8f8f8",
   prc.sign = "&nbsp;&#37;",
@@ -110,6 +114,10 @@ or axis labels are displayed in one line and when a line break is inserted.}
 
 \item{show.exp}{Logical, if \code{TRUE}, expected values are also shown}
 
+\item{show.std.res}{Logical, if \code{TRUE}, adjusted standardized residuals
+(as returned by \code{\link[stats]{chisq.test}}) are shown in the table cells.
+The total row and column have no residuals.}
+
 \item{show.legend}{logical, if \code{TRUE}, and depending on plot type and
 function, a legend is added to the plot.}
 
@@ -142,6 +150,8 @@ be one of \code{"auto"}, \code{"cramer"}, \code{"phi"}, \code{"spearman"},
 \item{tdcol.row}{Color for highlighting row percentage values in table cells. Default is blue.}
 
 \item{tdcol.col}{Color for highlighting column percentage values in table cells. Default is green.}
+
+\item{tdcol.res}{Color for highlighting standardized residuals in table cells. Default is brown.}
 
 \item{emph.total}{Logical, if \code{TRUE}, the total column and row will be emphasized with a
 different background color. See \code{emph.color}.}

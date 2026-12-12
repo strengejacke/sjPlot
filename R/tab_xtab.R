@@ -13,6 +13,9 @@
 #' @param show.col.prc Logical, if \code{TRUE}, column percentage values are shown
 #' @param show.obs Logical, if \code{TRUE}, observed values are shown
 #' @param show.exp Logical, if \code{TRUE}, expected values are also shown
+#' @param show.std.res Logical, if \code{TRUE}, adjusted standardized residuals
+#'   (as returned by \code{\link[stats]{chisq.test}}) are shown in the table cells.
+#'   The total row and column have no residuals.
 #' @param show.summary Logical, if \code{TRUE}, a summary row with
 #'          chi-squared statistics, degrees of freedom and Cramer's V or Phi
 #'          coefficient and p-value for the chi-squared statistics.
@@ -21,6 +24,7 @@
 #' @param tdcol.cell Color for highlighting cell percentage values in table cells. Default is red.
 #' @param tdcol.row Color for highlighting row percentage values in table cells. Default is blue.
 #' @param tdcol.col Color for highlighting column percentage values in table cells. Default is green.
+#' @param tdcol.res Color for highlighting standardized residuals in table cells. Default is brown.
 #' @param emph.total Logical, if \code{TRUE}, the total column and row will be emphasized with a
 #'          different background color. See \code{emph.color}.
 #' @param emph.color Logical, if \code{emph.total = TRUE}, this color value will be used
@@ -112,6 +116,7 @@ tab_xtab <- function(var.row,
                      show.row.prc = FALSE,
                      show.col.prc = FALSE,
                      show.exp = FALSE,
+                     show.std.res = FALSE,
                      show.legend = FALSE,
                      show.na = FALSE,
                      show.summary = TRUE,
@@ -124,6 +129,7 @@ tab_xtab <- function(var.row,
                      tdcol.cell = "#993333",
                      tdcol.row = "#333399",
                      tdcol.col = "#339933",
+                     tdcol.res = "#996633",
                      emph.total = FALSE,
                      emph.color = "#f8f8f8",
                      prc.sign = "&nbsp;&#37;",
@@ -227,6 +233,13 @@ tab_xtab <- function(var.row,
   tab.row$total <- 100
   tab.col <- mydat$proptab.col
   tab.col <- rbind(tab.col, rep(100, times = ncol(tab.col)))
+  tab.stdres <- NULL
+  if (isTRUE(show.std.res)) {
+    tab.stdres <- tryCatch(
+      suppressWarnings(stats::chisq.test(as.matrix(mydat$mydat[, -1]), correct = FALSE)$stdres),
+      error = function(e) NULL
+    )
+  }
   tab.expected <- sjstats::table_values(stats::ftable(as.matrix(tab)))$expected
   # -------------------------------------
   # determine total number of columns and rows
@@ -261,6 +274,7 @@ tab_xtab <- function(var.row,
   tag.td_rw <- "td_rw"
   tag.td_c <- "td_c"
   tag.td_n <- "td_n"
+  tag.td_sr <- "td_sr"
   css.table <- "border-collapse:collapse; border:none;"
   css.caption <- "font-weight: bold; text-align:left;"
   css.thead <- "border-top:double; text-align:center; font-style:italic; font-weight:normal;"
@@ -295,14 +309,15 @@ tab_xtab <- function(var.row,
   # -------------------------------------
   # set style sheet
   # -------------------------------------
-  page.style <- sprintf("<style>\nhtml, body { background-color: white; }\n%s { %s }\n%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { color:%s }\n.%s { color:%s }\n.%s { color:%s }\n.%s { color:%s }\n.%s { color:%s }\n.%s { %s }\n.%s { %s }\n.%s { %s }\n</style>",
+  page.style <- sprintf("<style>\nhtml, body { background-color: white; }\n%s { %s }\n%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { color:%s }\n.%s { color:%s }\n.%s { color:%s }\n.%s { color:%s }\n.%s { color:%s }\n.%s { %s }\n.%s { %s }\n.%s { %s }\n.%s { color:%s }\n</style>",
                         tag.table, css.table, tag.caption, css.caption, tag.thead, css.thead, tag.tdata, css.tdata, tag.secondtablerow, css.secondtablerow,
                         tag.leftalign, css.leftalign, tag.centeralign, css.centeralign, tag.lasttablerow, css.lasttablerow,
                         tag.totcol, css.totcol, tag.tothi, css.tothi,
                         tag.td_n, tdcol.n, tag.td_c, tdcol.cell, tag.td_rw, tdcol.row,
                         tag.td_cl, tdcol.col, tag.td_ex, tdcol.expected,
                         tag.summary, css.summary, tag.horline, css.horline,
-                        tag.firstcolborder, css.firstcolborder)
+                        tag.firstcolborder, css.firstcolborder,
+                        tag.td_sr, tdcol.res)
   # start writing content
   toWrite <- paste(toWrite, page.style)
   toWrite <- paste(toWrite, "\n</head>\n<body>\n")
@@ -411,6 +426,13 @@ tab_xtab <- function(var.row,
         cellstring <- paste(cellstring, sprintf("<span class=\"td_c\">%s%s</span>", tab.cell[irow, icol], prc.sign), sep = "")
       }
       # -------------------------------------
+      # if we have standardized residuals, add them to table cell. totals have none
+      # -------------------------------------
+      if (!is.null(tab.stdres) && irow <= nrow(tab.stdres) && icol <= ncol(tab.stdres)) {
+        if (!sjmisc::is_empty(cellstring)) cellstring <- paste0(cellstring, "<br>")
+        cellstring <- paste(cellstring, sprintf("<span class=\"td_sr\">%.2f</span>", tab.stdres[irow, icol]), sep = "")
+      }
+      # -------------------------------------
       # set column variable label
       # -------------------------------------
       css_tot_col <- ifelse(icol == totalncol, " totcol", "")
@@ -492,6 +514,12 @@ tab_xtab <- function(var.row,
     # -----------------
     if (show.exp) {
       page.content <- paste(page.content, "<span class=\"td_ex\">expected values</span><br>\n")
+    }
+    # -----------------
+    # show standardized residuals?
+    # -----------------
+    if (isTRUE(show.std.res)) {
+      page.content <- paste(page.content, "<span class=\"td_sr\">standardized residuals</span><br>\n")
     }
     # -----------------
     # show row percentage?
@@ -578,8 +606,8 @@ tab_xtab <- function(var.row,
   # -------------------------------------
   knitr <- replace_css_tags(
     knitr,
-    tags = c(tag.td_ex, tag.td_cl, tag.td_rw, tag.td_c, tag.td_n),
-    css = sprintf("color:%s;", c(tdcol.expected, tdcol.col, tdcol.row, tdcol.cell, tdcol.n))
+    tags = c(tag.td_ex, tag.td_cl, tag.td_rw, tag.td_c, tag.td_n, tag.td_sr),
+    css = sprintf("color:%s;", c(tdcol.expected, tdcol.col, tdcol.row, tdcol.cell, tdcol.n, tdcol.res))
   )
   # -------------------------------------
   # remove spaces?
