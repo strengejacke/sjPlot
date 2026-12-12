@@ -200,8 +200,11 @@ should be plotted. See examples in
 \item{pred.type}{Character, only applies for \emph{Marginal Effects} plots
 with mixed effects models. Indicates whether predicted values should be
 conditioned on random effects (\code{pred.type = "re"}) or fixed effects
-only (\code{pred.type = "fe"}, the default). For details, see documentation
-of the \code{type}-argument in \code{\link[ggeffects]{ggpredict}}.}
+only (\code{pred.type = "fe"}, the default). Other values are passed as
+\code{type} to \code{\link[ggeffects]{ggpredict}}, e.g.
+\code{pred.type = "zero_inflated"} to include the zero-inflation part of
+\code{glmmTMB} models. For details, see documentation of the
+\code{type}-argument in \code{\link[ggeffects]{ggpredict}}.}
 
 \item{mdrt.values}{Indicates which values of the moderator variable should be
 used when plotting interaction terms (i.e. \code{type = "int"}). \describe{
