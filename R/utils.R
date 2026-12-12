@@ -309,8 +309,8 @@ parse_terms <- function(x) {
 parse_interaction_term <- function(x) {
   # split at colons that are not inside square brackets
   components <- strsplit(x, ":(?![^\\[]*\\])", perl = TRUE)[[1]]
-  levels <- lapply(components, function(i) parse_terms(sjmisc::trim(i)))
-  do.call(paste, c(expand.grid(levels, stringsAsFactors = FALSE), sep = ":"))
+  expanded <- lapply(components, function(i) parse_terms(sjmisc::trim(i)))
+  do.call(paste, c(expand.grid(expanded, stringsAsFactors = FALSE), sep = ":"))
 }
 
 
