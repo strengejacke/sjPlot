@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `plot_likert()` gets a `cat.split` argument to define how many categories are plotted on each side of the zero line. This allows odd and asymmetric scales (#495, #952).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).

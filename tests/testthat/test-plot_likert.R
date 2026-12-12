@@ -82,3 +82,37 @@ test_that("Likert labels share the configured text color and alpha (#775)", {
   expect_identical(unlist(lapply(labels, function(layer) unique(layer$colour))), rep("red", 3L))
   expect_identical(unlist(lapply(labels, function(layer) unique(layer$alpha))), rep(0.5, 3L))
 })
+
+test_that("plot_likert() splits categories at cat.split", {
+  items <- data.frame(
+    q1 = rep(1:5, times = c(2, 3, 4, 5, 6)),
+    q2 = rep(1:5, times = c(6, 5, 4, 3, 2))
+  )
+  sides <- function(...) {
+    p <- suppressWarnings(plot_likert(items, values = "hide", ...))
+    list(
+      first = sort(unique(as.character(p$layers[[1]]$data$grp))),
+      second = sort(unique(as.character(p$layers[[2]]$data$grp))),
+      frq = p$layers[[1]]$data$frq
+    )
+  }
+
+  # default: even number of categories, so the last one is dropped
+  default <- sides()
+  expect_identical(default$first, c("1", "2"))
+  expect_identical(default$second, c("3", "4"))
+
+  # asymmetric scale: all five categories are kept
+  s <- sides(cat.split = 2)
+  expect_identical(s$first, c("1", "2"))
+  expect_identical(s$second, c("3", "4", "5"))
+  s <- sides(cat.split = 3)
+  expect_identical(s$first, c("1", "2", "3"))
+  expect_identical(s$second, c("4", "5"))
+
+  # proportions of the first side of item 1 are the shares of categories 1 and 2
+  expect_equal(sort(sides(cat.split = 2)$frq[1:2]), sort(c(5, 6) / 20))
+
+  expect_error(plot_likert(items, cat.split = 5), "cat.split")
+  expect_error(plot_likert(items, cat.split = 0), "cat.split")
+})
