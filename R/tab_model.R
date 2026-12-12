@@ -662,6 +662,7 @@ tab_model <- function(
       # handle zero-inflation part ----
 
       zidat <- NULL
+      dispdat <- NULL
       wf <- string_starts_with("wrap.facet", x = colnames(dat))
 
       if (!sjmisc::is_empty(wf)) {
@@ -674,6 +675,17 @@ tab_model <- function(
         }
 
         if (!sjmisc::is_empty(zi)) dat <- dplyr::slice(dat, !! -zi)
+
+        # dispersion part (glmmTMB), shown in its own section
+
+        di <- which(dat[[wf]] %in% c("Dispersion Model", "dispersion"))
+        if (!sjmisc::is_empty(di)) {
+          dispdat <- dat |>
+            dplyr::slice(!! di) |>
+            dplyr::select(!! -wf)
+          dat <- dplyr::slice(dat, !! -di)
+        }
+
         dat <- dplyr::select(dat, !! -wf)
       }
 
@@ -826,6 +838,12 @@ tab_model <- function(
             zidat$term[intercepts] <- string.intercept
           }
         }
+        if (!is.null(dispdat)) {
+          intercepts <- which(dispdat$term == "(Intercept)")
+          if (!sjmisc::is_empty(intercepts)) {
+            dispdat$term[intercepts] <- string.intercept
+          }
+        }
       }
 
 
@@ -842,7 +860,8 @@ tab_model <- function(
         n_re_grps = n_re_grps,
         loglik = loglik,
         aicc = aicc,
-        fstat = fstat
+        fstat = fstat,
+        dispersion = dispdat
       )
     }
   )
@@ -874,6 +893,7 @@ tab_model <- function(
   loglik.data <- purrr::map(model.list, ~.x[[11]])
   aicc.data <- purrr::map(model.list, ~.x[[12]])
   fstat.data <- purrr::map(model.list, ~.x[[13]])
+  dispersion.data <- purrr::compact(purrr::map(model.list, ~.x[["dispersion"]]))
   is.zeroinf <- purrr::map_lgl(model.list, ~ !is.null(.x[[3]]))
 
   zeroinf.data <- purrr::compact(zeroinf.data)
@@ -980,6 +1000,32 @@ tab_model <- function(
     zeroinf <-
       remove_unwanted(
         zeroinf,
+        show.intercept,
+        show.est,
+        show.std,
+        show.ci,
+        show.se,
+        show.stat,
+        show.p,
+        show.df,
+        show.response,
+        terms,
+        rm.terms
+      )
+  }
+
+
+  # same for the dispersion part ----
+
+  dispersion <- NULL
+  if (!sjmisc::is_empty(dispersion.data)) {
+    dispersion <- dispersion.data |>
+      purrr::reduce(~ dplyr::full_join(.x, .y, by = "term")) |>
+      purrr::map_df(~ dplyr::if_else(.x %in% na.vals | is.na(.x), "", .x))
+
+    dispersion <-
+      remove_unwanted(
+        dispersion,
         show.intercept,
         show.est,
         show.std,
@@ -1104,6 +1150,18 @@ tab_model <- function(
         rp <- as.vector(stats::na.omit(find.matches))
 
         zeroinf$term[tr] <- unname(labs[rp])
+      }
+
+      # also label dispersion part
+
+      if (!is.null(dispersion)) {
+        tr <- seq_len(nrow(dispersion))
+        find.matches <- match(dispersion$term, names(pred.labels))
+        find.na <- which(is.na(find.matches))
+        if (!sjmisc::is_empty(find.na)) tr <- tr[-find.na]
+        rp <- as.vector(stats::na.omit(find.matches))
+
+        dispersion$term[tr] <- unname(labs[rp])
       }
 
     } else {
@@ -1236,6 +1294,7 @@ tab_model <- function(
   tab_model_df(
     x = dat,
     zeroinf = zeroinf,
+    dispersion = dispersion,
     is.zeroinf = is.zeroinf,
     title = title,
     col.header = col.header,

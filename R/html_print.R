@@ -274,6 +274,7 @@ tab_dfs <- function(x,
 # this function is used from tab_model()
 tab_model_df <- function(x,
                          zeroinf,
+                         dispersion = NULL,
                          is.zeroinf,
                          dv.labels,
                          rsq.list,
@@ -431,25 +432,34 @@ tab_model_df <- function(x,
   }
 
 
-  # zero inflation part here ----
+  # zero inflation and dispersion parts here ----
 
-  if (!is.null(zeroinf)) {
+  extra.parts <- list(
+    list(data = zeroinf, title = "Zero-Inflated Model"),
+    list(data = dispersion, title = "Dispersion Model")
+  )
+
+  for (part in extra.parts) {
+    if (is.null(part$data)) next
 
     rem <- 1:nrow(x)
 
-    zero.part <- suppressMessages(
+    part.rows <- suppressMessages(
       x |>
-        dplyr::full_join(zeroinf) |>
+        dplyr::full_join(part$data) |>
         dplyr::slice(!! -rem) |>
         sjmisc::replace_na(value = "")
     )
 
     page.content <- paste0(page.content, "  <tr>\n")
-    page.content <- paste0(page.content, sprintf("    <td colspan=\"%i\" class=\"zeroparts\">Zero-Inflated Model</td>\n", ncol(x)))
+    page.content <- paste0(
+      page.content,
+      sprintf("    <td colspan=\"%i\" class=\"zeroparts\">%s</td>\n", ncol(x), part$title)
+    )
     page.content <- paste0(page.content, "  </tr>\n")
 
-    zero.content <- tab_df_content(
-      mydf = zero.part,
+    part.content <- tab_df_content(
+      mydf = part.rows,
       title = NULL,
       footnote = NULL,
       col.header = NULL,
@@ -465,7 +475,7 @@ tab_model_df <- function(x,
       ...
     )
 
-    page.content <- paste0(page.content, zero.content)
+    page.content <- paste0(page.content, part.content)
   }
 
   # prepare column span for summary information, including CSS

@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `tab_model()` shows the dispersion model of `glmmTMB` models in a separate "Dispersion Model" section. Before, its terms were listed in the count model and duplicated intercept rows when several models were combined (#765).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
