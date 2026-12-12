@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `tab_model(show.reflvl = TRUE)` adds reference rows and parses factor labels for `survey::svyglm()` models, including labels with dashes such as `"Age 19-69"` (#718).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).

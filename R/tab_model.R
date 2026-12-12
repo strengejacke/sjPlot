@@ -1003,8 +1003,10 @@ tab_model <- function(
       category.values <- attr(pred.labels, "category.value")
 
       # remove random effect labels
+      # insight::find_predictors() returns all predictors of non-mixed models
+      # like svyglm, so only look at mixed models
       re_terms <- unlist(sapply(
-        models,
+        Filter(insight::is_mixed_model, models),
         insight::find_predictors,
         effects = "random",
         component = "all",
