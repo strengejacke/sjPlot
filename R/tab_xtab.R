@@ -455,6 +455,7 @@ tab_xtab <- function(var.row,
 
     page.content <- paste(
       page.content,
+      "\n  <tr>\n",
       sprintf(
         "    <td class=\"summary tdata\" colspan=\"%i\">%s=%.3f &middot; df=%i &middot; %s=%.3f &middot; %s=%.3f</td>",
         totalncol + 1,

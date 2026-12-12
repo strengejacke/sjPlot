@@ -69,3 +69,28 @@ test_that("other table functions use thead and tbody", {
     }
   }
 })
+
+test_that("table functions write balanced row and cell tags", {
+  skip_if_not_installed("sjmisc")
+  data(efc, package = "sjmisc")
+  m <- lm(mpg ~ wt, data = mtcars)
+  outs <- list(
+    tab_df = tab_df(iris[1:3, ]),
+    tab_model = tab_model(m),
+    xtab = tab_xtab(efc$e42dep, efc$e16sex),
+    xtab_nosummary = tab_xtab(efc$e42dep, efc$e16sex, show.summary = FALSE),
+    corr = tab_corr(efc[, 1:4]),
+    stackfrq = tab_stackfrq(efc[, 6:8]),
+    view_df = view_df(efc[, 1:5])
+  )
+  for (i in names(outs)) {
+    for (j in c("page.content", "page.complete", "knitr")) {
+      html <- outs[[i]][[j]]
+      info <- paste(i, j)
+      expect_identical(count_tag(html, "<tr>"), count_tag(html, "</tr>"), info = info)
+      expect_identical(count_tag(html, "<td"), count_tag(html, "</td>"), info = info)
+      expect_identical(count_tag(html, "<thead>"), count_tag(html, "</thead>"), info = info)
+      expect_identical(count_tag(html, "<tbody>"), count_tag(html, "</tbody>"), info = info)
+    }
+  }
+})
