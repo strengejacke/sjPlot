@@ -374,8 +374,14 @@ tab_model <- function(
     function(.x) deparse(.x, width.cutoff = 500L))
   )
 
+  # standardized estimates need the model data, which pooled (mice) models do not have
+  if (!is.null(show.std) && any(vapply(models, inherits, logical(1), "mipo"))) {
+    insight::format_warning("Standardized estimates are not available for pooled (`mipo`) models and are not shown.")
+    show.std <- NULL
+  }
+
   auto.transform <- missing(transform)
-  ci.lvl <- ifelse(is.null(show.ci), .95, show.ci)
+  ci.lvl <-ifelse(is.null(show.ci), .95, show.ci)
 
   format_number <- function(x) {
     formatted <- sprintf("%.*f", digits, x)
@@ -734,7 +740,7 @@ tab_model <- function(
 
       rsq <- NULL
 
-      if (show.r2 && !insight::is_multivariate(model)) {
+      if (show.r2 && !insight::is_multivariate(model) && !inherits(model, "mipo")) {
         # if marginal and conditional r-squared already have been computed
         # via adjusted ICC, use these results and avoid time consuming
         # multiple computation

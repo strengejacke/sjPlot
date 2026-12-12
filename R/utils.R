@@ -447,7 +447,10 @@ se_ranef <- function(object) {
 get_observations <- function(model) {
   tryCatch(
     {
-      insight::n_obs(model)
+      n <- insight::n_obs(model)
+      # pooled mice models return one value per coefficient
+      if (inherits(model, "mipo")) n <- n[1]
+      n
     },
     error = function(x) { NULL }
   )
