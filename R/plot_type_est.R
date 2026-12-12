@@ -38,6 +38,13 @@ plot_type_est <- function(
   std.response,
   ...
 ) {
+  if (is.matrix(se)) {
+    insight::format_error(
+      "`se` is a logical flag.",
+      "Pass the covariance matrix to `vcov.fun` and set `se = TRUE`."
+    )
+  }
+
   if (missing(facets)) {
     facets <- TRUE
   }

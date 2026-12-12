@@ -77,3 +77,30 @@ test_that("tab_model uses Wald CIs by default for Poisson GLM with HC3 robust vc
   expect_true(grepl(expected_ci, tab$page.content, fixed = TRUE))
   expect_false(grepl(profile_ci, tab$page.content, fixed = TRUE))
 })
+
+
+test_that("plot_model guides covariance matrices to vcov.fun", {
+  skip_if_not_installed("sandwich")
+
+  model <- stats::glm(vs ~ mpg + wt, data = mtcars, family = stats::binomial())
+  covariance <- sandwich::vcovCL(model, cluster = mtcars$cyl)
+
+  expect_error(
+    plot_model(model, se = covariance, ci.lvl = NA),
+    "Pass the covariance matrix to `vcov.fun`"
+  )
+
+  ordinary <- suppressWarnings(
+    plot_model(model, se = TRUE, ci.lvl = NA),
+    classes = "lifecycle_warning_deprecated"
+  )$data
+  clustered <- suppressWarnings(
+    plot_model(model, se = TRUE, ci.lvl = NA, vcov.fun = covariance),
+    classes = "lifecycle_warning_deprecated"
+  )$data
+
+  ordinary_se <- sqrt(diag(stats::vcov(model)))[as.character(ordinary$term)]
+  clustered_se <- sqrt(diag(covariance))[as.character(clustered$term)]
+  expect_equal(ordinary$std.error, unname(ordinary_se), tolerance = 1e-12)
+  expect_equal(clustered$std.error, unname(clustered_se), tolerance = 1e-12)
+})
