@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* HTML tables of `tab_df()`, `tab_dfs()`, `tab_model()`, `tab_xtab()`, `tab_corr()`, `tab_pca()`, `tab_fa()`, `tab_stackfrq()`, `tab_itemscale()` and `view_df()` wrap header rows in `<thead>` and the other rows in `<tbody>`. The visual output does not change (#510).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).

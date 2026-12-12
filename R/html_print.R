@@ -855,6 +855,7 @@ tab_model_df <- function(x,
   # surround output with table-tag ----
 
   page.content <- paste0("<table>\n", table.caption, page.content, "\n</table>\n")
+  page.content <- html_table_sections(page.content, 1L + as.integer(!empty_dv))
 
   # create HTML page with header information
   page.complete <- tab_create_page(

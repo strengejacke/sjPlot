@@ -473,6 +473,11 @@ view_df <- function(x,
     knitr <- gsub(tag, inline_tags[[tag]], knitr, fixed = TRUE, useBytes = TRUE)
   }
 
+  # explicit table sections (thead, tbody)
+  page.content <- html_table_sections(page.content, 1)
+  toWrite <- html_table_sections(toWrite, 1)
+  knitr <- html_table_sections(knitr, 1)
+
   # remove spaces?
   if (remove.spaces) {
     knitr <- sju.rmspc(knitr)
