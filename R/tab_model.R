@@ -558,8 +558,11 @@ tab_model <- function(
           dplyr::mutate(std.conf.int = format_ci(.data$std.conf.low, .data$std.conf.high)) |>
           dplyr::select(-.data$std.conf.low, -.data$std.conf.high)
         # if t-statistic is the same for standardized and unstandardized model
-        # remove standardized; ignore intercept
-        if (all(round(dat$statistic[-1], 3) == round(dat$std.statistic[-1], 3))) {
+        # remove standardized p-value and statistic. the intercept is only
+        # compared when it is shown, because its standardized p-value differs
+        # (the standardized intercept is zero)
+        cmp <- if (show.intercept) seq_len(nrow(dat)) else -1
+        if (isTRUE(all(round(dat$statistic[cmp], 3) == round(dat$std.statistic[cmp], 3), na.rm = TRUE))) {
           dat <- dat |>
             dplyr::select(-.data$std.statistic, -.data$std.p.value)
         }
