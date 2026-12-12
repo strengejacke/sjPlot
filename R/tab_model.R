@@ -24,6 +24,13 @@
 #'    coefficient names, e.g. \code{rm.terms = "t_name [2,3]"} would remove the terms
 #'    \code{"t_name2"} and \code{"t_name3"} (assuming that the variable \code{t_name}
 #'    was categorical and has at least the factor levels \code{2} and \code{3}).
+#' @param order.terms Numeric vector, indicating in which order the coefficients
+#'   should be printed. The vector refers to the rows of the (conditional)
+#'   model part, after \code{terms} and \code{rm.terms} were applied. For models with a
+#'   zero-inflation part, use a named list to order each part, e.g.
+#'   \code{list(conditional = c(2, 1), zero_inflated = c(2, 1))}. Possible names are
+#'   \code{"conditional"} and \code{"zero_inflated"}. Parts that are not in the list keep
+#'   their order.
 #' @param keep,drop Character containing a regular expression pattern that
 #'   describes the parameters that should be included (for \code{keep}) or excluded
 #'   (for \code{drop}) in the returned data frame. \code{keep} may also be a
@@ -1129,11 +1136,11 @@ tab_model <- function(
   # does user want a specific order for terms?
 
   if (!is.null(order.terms)) {
-    if (length(order.terms) == nrow(dat)) {
-      dat <- dat[order.terms, ]
-    } else {
-      message("Number of values in `order.terms` does not match number of terms. Terms are not sorted.")
+    if (!is.list(order.terms)) {
+      order.terms <- list(conditional = order.terms)
     }
+    dat <- order_model_part(dat, order.terms[["conditional"]], "conditional")
+    zeroinf <- order_model_part(zeroinf, order.terms[["zero_inflated"]], "zero-inflated")
   }
 
 
@@ -1485,4 +1492,21 @@ format_p_values <- function(dat, p.style, digits.p, emph.p, p.threshold) {
     sep = ""
   )
   dat
+}
+
+
+# reorder the rows of one model part (conditional or zero-inflated part) by a
+# numeric index
+order_model_part <- function(dat, order, part) {
+  if (is.null(order) || is.null(dat)) {
+    return(dat)
+  }
+  if (length(order) != nrow(dat)) {
+    message(sprintf(
+      "Number of values in `order.terms` does not match number of terms in the %s part. Terms are not sorted.",
+      part
+    ))
+    return(dat)
+  }
+  dat[order, ]
 }
