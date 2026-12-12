@@ -4,6 +4,9 @@ col_check2 <- function(geom.colors, collen) {
   # --------------------------------------------
   # check for corrct color argument
   if (!is.null(geom.colors)) {
+    # colors are used by position. Names would make the manual scales match
+    # colors to data values by name, which drops all colors
+    geom.colors <- unname(geom.colors)
     # check for color brewer palette
     if (is.brewer.pal(geom.colors[1])) {
       geom.colors <- scales::brewer_pal(palette = geom.colors[1])(collen)
