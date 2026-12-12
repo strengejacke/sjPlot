@@ -291,6 +291,7 @@ tab_model_df <- function(x,
                          footnote = NULL,
                          col.header = NULL,
                          show.re.var = FALSE,
+                         show.re.sd = FALSE,
                          show.icc = FALSE,
                          string.re = "Random Effects",
                          digits.rsq = 3,
@@ -478,6 +479,25 @@ tab_model_df <- function(x,
 
   if (!is_empty_list(variance.list) && show.re.var) {
 
+    # standard deviations instead of variances
+
+    if (isTRUE(show.re.sd)) {
+      variance.list <- purrr::map(variance.list, function(.v) {
+        if (is.null(.v)) {
+          return(NULL)
+        }
+        for (.i in c("var.residual", "var.intercept", "var.slope")) {
+          if (!is.null(.v[[.i]])) .v[[.i]] <- sqrt(.v[[.i]])
+        }
+        .v
+      })
+      sigma.string <- "&sigma;"
+      tau.suffix <- " (SD)"
+    } else {
+      sigma.string <- "&sigma;<sup>2</sup>"
+      tau.suffix <- ""
+    }
+
     page.content <- paste0(page.content, "  <tr>\n")
     page.content <- paste0(page.content, sprintf("    <td colspan=\"%i\" class=\"randomparts\">%s</td>\n", ncol(x), string.re))
     page.content <- paste0(page.content, "  </tr>\n")
@@ -486,7 +506,7 @@ tab_model_df <- function(x,
     ## random effects: within-group-variance: sigma ----
 
     s_css <- "tdata leftalign summary"
-    page.content <- paste0(page.content, sprintf("\n  <tr>\n    <td class=\"%s\">&sigma;<sup>2</sup></td>\n", s_css))
+    page.content <- paste0(page.content, sprintf("\n  <tr>\n    <td class=\"%s\">%s</td>\n", s_css, sigma.string))
     s_css <- summary.css
 
     for (i in 1:length(variance.list)) {
@@ -532,7 +552,7 @@ tab_model_df <- function(x,
       create_random_effects(
         rv.len = tau00.len,
         rv = tau00,
-        rv.string = "&tau;<sub>00</sub>",
+        rv.string = paste0("&tau;<sub>00</sub>", tau.suffix),
         clean.rv = "tau.00",
         var.names = colnames(x),
         summary.css = summary.css,
@@ -555,7 +575,7 @@ tab_model_df <- function(x,
         create_random_effects(
           rv.len = tau11.len,
           rv = tau11,
-          rv.string = "&tau;<sub>11</sub>",
+          rv.string = paste0("&tau;<sub>11</sub>", tau.suffix),
           clean.rv = "tau.11",
           var.names = colnames(x),
           summary.css = summary.css,
