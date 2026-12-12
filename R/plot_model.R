@@ -119,6 +119,13 @@
 #'   standardized if standardized coefficients are requested. Setting both
 #'   \code{std.response = TRUE} and \code{show.std = TRUE} will behave as if
 #'   the complete data was standardized before fitting the model.
+#' @param facet.labels Character vector, labels for the facets of the model
+#'   components in coefficient plots (e.g. the conditional and the
+#'   zero-inflation part of a zero-inflated model). Either a named vector,
+#'   where the names are the original facet labels (such as
+#'   \code{"conditional"} and \code{"zero_inflated"}), or an unnamed vector
+#'   with one label per facet, in the order of the facets. By default, the
+#'   labels of the model components are used.
 #' @param pred.type Character, only applies for \emph{Marginal Effects} plots
 #'   with mixed effects models. Indicates whether predicted values should be
 #'   conditioned on random effects (\code{pred.type = "re"}) or fixed effects
@@ -521,6 +528,7 @@ plot_model <- function(model,
                        bpe.color = "white",
                        ci.style = c("whisker", "bar"),
                        std.response = TRUE,
+                       facet.labels = NULL,
                        ...
                        ) {
 
@@ -656,6 +664,7 @@ plot_model <- function(model,
       ci.style = ci.style,
       p_adjust = p.adjust,
       std.response = std.response,
+      facet.labels = facet.labels,
       ...
     )
 

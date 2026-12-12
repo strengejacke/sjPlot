@@ -493,3 +493,29 @@ plotmath_num <- function(x) {
   }
   paste0("'", dec_mark(as.character(x)), "'")
 }
+
+# replace the facet labels of model components (`wrap.facet`) by user-defined
+# labels. `labels` is either named (old label = new label) or has one entry
+# per facet. The order of the facets is kept.
+.relabel_facets <- function(dat, labels) {
+  if (is.null(labels) || !obj_has_name(dat, "wrap.facet")) {
+    return(dat)
+  }
+  old <- if (is.factor(dat$wrap.facet)) levels(dat$wrap.facet) else sort(unique(dat$wrap.facet))
+  old <- old[old %in% dat$wrap.facet]
+  if (is.null(names(labels))) {
+    if (length(labels) != length(old)) {
+      insight::format_error(sprintf(
+        "`facet.labels` must have one label per facet (%i), or be a named vector.",
+        length(old)
+      ))
+    }
+    names(labels) <- old
+  }
+  new <- ifelse(is.na(match(old, names(labels))), old, labels[match(old, names(labels))])
+  dat$wrap.facet <- factor(
+    unname(new[match(as.character(dat$wrap.facet), old)]),
+    levels = unique(unname(new))
+  )
+  dat
+}
