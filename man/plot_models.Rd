@@ -10,6 +10,7 @@ plot_models(
   std.est = NULL,
   std.response = TRUE,
   rm.terms = NULL,
+  order.terms = NULL,
   title = NULL,
   m.labels = NULL,
   legend.title = "Dependent Variables",
@@ -76,6 +77,11 @@ Another example for the \emph{iris} dataset would be
 \code{rm.terms = "Species [versicolor,virginica]"}. Note that the
 \code{rm.terms}-argument does not apply to \emph{Marginal Effects} plots.}
 
+\item{order.terms}{Numeric vector, indicating in which order the coefficients
+should be plotted, from top to bottom. The vector must contain each index
+of the unique terms (after applying \code{rm.terms}) once, e.g.
+\code{order.terms = c(2, 1, 3)} for three terms.}
+
 \item{title}{Character vector, used as plot title. By default,
 \code{\link[sjlabelled]{response_labels}} is called to retrieve the label of
 the dependent variable, which will be used as title. Use \code{title = ""}
@@ -111,9 +117,12 @@ ggplot-object and add axis titles manually with
 titles.}
 
 \item{axis.lim}{Numeric vector of length 2, defining the range of the plot
-axis. Depending on plot-type, may effect either x- or y-axis. For
-\emph{Marginal Effects} plots, \code{axis.lim} may also be a list of two
-vectors of length 2, defining axis limits for both the x and y axis.}
+axis. The affected axis depends on the plot type. Marginal effects plots
+(\code{"pred"}, \code{"eff"}, \code{"emm"}, and \code{"int"}) zoom to the
+specified y range and retain the underlying confidence interval values.
+For these plots, a list of two length-two vectors specifies the x and y
+ranges. If you add \code{ggplot2::coord_flip()} later, pass the bounds to
+its \code{xlim} and \code{ylim} arguments to retain the same ranges.}
 
 \item{wrap.title}{Numeric, determines how many chars of the plot title are
 displayed in one line and when a line break is inserted.}

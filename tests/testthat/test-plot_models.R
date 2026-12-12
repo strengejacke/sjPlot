@@ -38,3 +38,22 @@ test_that("plot_models() labels the axis according to the transformation", {
   expect_identical(axis_title(transform = "exp"), "Odds Ratios")
   expect_identical(axis_title(transform = NULL), "Log-Odds")
 })
+
+test_that("plot_models() orders terms with order.terms", {
+  m1 <- lm(mpg ~ wt + hp + qsec + drat, data = mtcars)
+  m2 <- lm(disp ~ wt + hp + qsec + drat, data = mtcars)
+  term_levels <- function(...) {
+    levels(suppressWarnings(plot_models(m1, m2, ...), classes = "lifecycle_warning_deprecated")$data$term)
+  }
+
+  # the first index is plotted at the top, which is the last factor level
+  expect_identical(term_levels(), c("drat", "qsec", "hp", "wt"))
+  expect_identical(term_levels(order.terms = 4:1), c("wt", "hp", "qsec", "drat"))
+  expect_identical(term_levels(order.terms = c(2, 1, 4, 3)), c("qsec", "drat", "wt", "hp"))
+
+  # indices refer to the terms that remain after `rm.terms`
+  expect_identical(term_levels(rm.terms = "hp", order.terms = c(3, 1, 2)), c("qsec", "wt", "drat"))
+
+  expect_message(term_levels(order.terms = 1:2), "order.terms")
+  expect_identical(suppressMessages(term_levels(order.terms = 1:2)), c("drat", "qsec", "hp", "wt"))
+})
