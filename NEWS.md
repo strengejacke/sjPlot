@@ -36,6 +36,8 @@
 
 * Fixed random-effect intervals in `plot_model()` for `glmmTMB` models with one or more grouping factors (#978).
 
+* `plot_model(type = "est")` displays the intercept by default when it is the sole fixed coefficient (#476).
+
 * Fixed corrupted labels in the inline HTML output of `view_df()` (#953).
 
 * `tab_model()` applies `minus.sign` to both negative bounds of confidence intervals (#762).
