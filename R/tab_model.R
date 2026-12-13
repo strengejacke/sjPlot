@@ -1233,7 +1233,7 @@ tab_model <- function(
     footnote <- NULL
 
 
-  tab_model_df(
+  model_table <- tab_model_df(
     x = dat,
     zeroinf = zeroinf,
     is.zeroinf = is.zeroinf,
@@ -1262,6 +1262,12 @@ tab_model <- function(
     digits.re = digits.re,
     encoding = encoding
   )
+
+  if (is.character(file) && length(file) == 1L && !is.na(file) && nzchar(file)) {
+    print(model_table)
+  }
+
+  model_table
 }
 
 

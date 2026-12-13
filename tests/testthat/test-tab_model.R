@@ -98,6 +98,38 @@ if (suppressWarnings(
   }
 }
 
+test_that("tab_model saves files without printing the returned table", {
+  model <- lm(mpg ~ wt, data = mtcars)
+  files <- c(tempfile(fileext = ".html"), tempfile(fileext = ".html"))
+  on.exit(unlink(files), add = TRUE)
+
+  results <- lapply(files, function(path) {
+    withVisible(tab_model(model, file = path))
+  })
+
+  expect_true(all(file.exists(files)))
+  for (i in seq_along(files)) {
+    expect_s3_class(results[[i]]$value, "sjTable")
+    expect_identical(results[[i]]$value$file, files[i])
+    expect_true(results[[i]]$visible)
+    expect_match(paste(readLines(files[i]), collapse = "\n"), "<table[ >]")
+  }
+  expect_true(withVisible(tab_model(model))$visible)
+})
+
+test_that("tab_model leaves console and connection output to printing", {
+  model <- lm(mpg ~ wt, data = mtcars)
+  expect_output(table <- tab_model(model, file = ""), NA)
+  expect_output(print(table), "<table[ >]")
+
+  connection <- textConnection("html", open = "w", local = TRUE)
+  on.exit(close(connection), add = TRUE)
+  table <- tab_model(model, file = connection)
+  expect_length(textConnectionValue(connection), 0L)
+  print(table)
+  expect_match(paste(textConnectionValue(connection), collapse = "\n"), "<table[ >]")
+})
+
 test_that("tab_model uses string.re as heading of the random effects section", {
   skip_on_cran()
   skip_if_not_installed("lme4")
