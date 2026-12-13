@@ -199,7 +199,9 @@
 #'   \code{ci.lvl}: if not \code{NULL}, arguments \code{ci.lvl} and \code{transform}
 #'   will be ignored. Currently, \code{se} only applies to \emph{Coefficients} plots.
 #' @param show.intercept Logical, if \code{TRUE}, the intercept of the fitted
-#'   model is also plotted. Default is \code{FALSE}. If \code{transform =
+#'   model is also plotted. Default is \code{FALSE}. When the intercept is the
+#'   sole fixed coefficient, a \code{type = "est"} plot shows it by default.
+#'   If \code{transform =
 #'   "exp"}, please note that due to exponential transformation of estimates,
 #'   the intercept in some cases is non-finite and the plot can not be created.
 #'   For models from \code{MASS::polr()} and \code{ordinal::clm()}, this also
@@ -615,6 +617,13 @@ plot_model <- function(model,
 
 
   if (type %in% c("est", "std", "std2") || (is.stan(model) && type == "re")) {
+
+    if (type == "est" && missing(show.intercept)) {
+      fixed_terms <- insight::find_parameters(
+        model, effects = "fixed", component = "all", flatten = TRUE, verbose = FALSE
+      )
+      show.intercept <- identical(unname(fixed_terms), "(Intercept)")
+    }
 
     # plot estimates ----
 
