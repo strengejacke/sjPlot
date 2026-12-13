@@ -152,8 +152,10 @@ for mixed models.}
 freedom for each model are printed in the table summary. This option is
 only supported for linear models (\code{lm}).}
 
-\item{show.aic}{Logical, if \code{TRUE}, the AIC value for each model is printed
-in the table summary.}
+\item{show.aic}{Logical, if \code{TRUE}, the table summary includes the AIC
+from \code{\link[performance:performance_aic]{performance::performance_aic()}}.
+For supported response transformations, it corrects the AIC to the original
+response scale. The corrected value can differ from \code{stats::AIC()}.}
 
 \item{show.aicc}{Logical, if \code{TRUE}, the second-order AIC value for each model
 is printed in the table summary.}
