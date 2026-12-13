@@ -81,8 +81,8 @@ would still mean that \code{catcount = 4}). See 'Note'.}
 
 \item{cat.neutral}{If there's a neutral category (like "don't know" etc.), specify
 the index number (value) for this category. Else, set \code{cat.neutral = NULL} (default).
-The proportions of neutral category answers are plotted as grey bars on the left side of
-the figure.}
+With horizontal bars, neutral responses appear as grey bars on the left by default.
+Setting \code{reverse.scale = TRUE} moves these bars to the right.}
 
 \item{sort.frq}{Indicates whether the items of \code{items} should be ordered by
 total sum of positive or negative answers.
@@ -148,7 +148,7 @@ Default is 1, so the x-scale ranges from zero to 100\% on both sides from the ce
 Can alternatively be supplied as a vector of 2 positive numbers (e.g. \code{grid.range = c(1, .8)})
 to set the left and right limit separately. You can use values beyond 1 (100\%) in case bar labels are not printed because
 they exceed the axis range. E.g. \code{grid.range = 1.4} will set the axis from -140 to +140\%, however, only
-(valid) axis labels from -100 to +100\% are printed. Neutral categories are adjusted to the most left limit.}
+(valid) axis labels from -100 to +100\% are printed. Neutral bars are aligned with the outer limit on their side.}
 
 \item{grid.breaks}{numeric; sets the distance between breaks for the axis,
 i.e. at every \code{grid.breaks}'th position a major grid is being printed.}

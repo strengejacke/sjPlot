@@ -22,8 +22,8 @@
 #'          would still mean that \code{catcount = 4}). See 'Note'.
 #' @param cat.neutral If there's a neutral category (like "don't know" etc.), specify
 #'          the index number (value) for this category. Else, set \code{cat.neutral = NULL} (default).
-#'          The proportions of neutral category answers are plotted as grey bars on the left side of
-#'          the figure.
+#'          With horizontal bars, neutral responses appear as grey bars on the left by default.
+#'          Setting \code{reverse.scale = TRUE} moves these bars to the right.
 #' @param sort.frq Indicates whether the items of \code{items} should be ordered by
 #'          total sum of positive or negative answers.
 #'          \describe{
@@ -50,7 +50,7 @@
 #'          Can alternatively be supplied as a vector of 2 positive numbers (e.g. \code{grid.range = c(1, .8)})
 #'          to set the left and right limit separately. You can use values beyond 1 (100\%) in case bar labels are not printed because
 #'          they exceed the axis range. E.g. \code{grid.range = 1.4} will set the axis from -140 to +140\%, however, only
-#'          (valid) axis labels from -100 to +100\% are printed. Neutral categories are adjusted to the most left limit.
+#'          (valid) axis labels from -100 to +100\% are printed. Neutral bars are aligned with the outer limit on their side.
 #' @param reverse.scale logical, if \code{TRUE}, the ordering of the categories is reversed, so positive and negative values switch position.
 #' @param groups (optional) Must be a vector of same length as \code{ncol(items)},
 #'    where each item in this vector represents the group number
