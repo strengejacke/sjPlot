@@ -132,6 +132,9 @@ plot_type_int <- function(
     if ("log.y" %in% names(add.args)) {
       log.y <- eval(add.args[["log.y"]])
     }
+    # value of this argument is evaluated in the calling environment
+    dots <- list(...)
+    fill <- dots[["fill"]]
 
     # select color palette. use a separate variable, so the palette is
     # recomputed for the number of groups of each interaction term
@@ -159,6 +162,8 @@ plot_type_int <- function(
       dot_size = dot.size,
       line_size = line.size
     )
+
+    p <- set_ci_fill(p, fill, n_groups = dplyr::n_distinct(dat$group))
 
     # set axis and plot titles
     if (!is.null(axis.title)) {

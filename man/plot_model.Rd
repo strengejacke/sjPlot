@@ -315,7 +315,8 @@ color palette. Following options are valid for the \code{colors} argument:
   \item If \code{colors} is any valid color brewer palette name, the related palette will be used. Use \code{RColorBrewer::display.brewer.all()} to view all available palette names.
   \item There are some pre-defined color palettes in this package, see \code{\link{sjPlot-themes}} for details.
   \item Else specify own color values or names as vector (e.g. \code{colors = "#00ff00"} or \code{colors = c("firebrick", "blue")}).
-}}
+}
+\code{color} and \code{colour} are accepted as aliases of \code{colors}.}
 
 \item{show.intercept}{Logical, if \code{TRUE}, the intercept of the fitted
 model is also plotted. Default is \code{FALSE}. If \code{transform =
@@ -330,7 +331,11 @@ controls the threshold coefficients (e.g. \code{"3|4"}).}
 estimates to the value labels.}
 
 \item{show.data}{Logical, for \emph{Marginal Effects} plots, also plots the
-raw data points.}
+raw data points. For count models with an offset such as
+\code{offset(log(exposure))}, fix the offset variable with
+\code{condition = c(exposure = 1)} to show predicted rates per unit of
+exposure. The raw data are then divided by the exposure as well, so that
+points and line show rates (see \code{\link[ggeffects]{plot.ggeffects}}).}
 
 \item{show.legend}{For \emph{Marginal Effects} plots, shows or hides the
 legend.}
@@ -445,6 +450,11 @@ of supported arguments and their description in detail.
   \item{\code{width}, \code{alpha}, \code{dot.alpha}, \code{dodge} and \code{log.y}}{Passed
     down to \code{\link[ggeffects]{plot.ggeffects}} for \emph{Marginal Effects}
     plots.
+  }
+  \item{\code{fill}}{For \emph{Marginal Effects} plots (\code{type = "pred"},
+    \code{"eff"}, \code{"emm"} and \code{"int"}), a character vector with the
+    fill color of the confidence bands, independent of the line colors set
+    by \code{colors}. Use one value, or one value per group.
   }
   \item{\code{show.loess}}{Logical, for diagnostic plot-types \code{"slope"}
     and \code{"resid"}, adds (or hides) a loess-smoothed line to the plot.

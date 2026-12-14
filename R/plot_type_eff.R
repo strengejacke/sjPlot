@@ -79,6 +79,9 @@ plot_type_eff <- function(
   if ("log.y" %in% names(add.args)) {
     log.y <- eval(add.args[["log.y"]])
   }
+  # value of this argument is evaluated in the calling environment
+  dots <- list(...)
+  fill <- dots[["fill"]]
 
   # select color palette
   if (geom.colors[1] != "bw") {
@@ -112,6 +115,8 @@ plot_type_eff <- function(
     dot_size = dot.size,
     line_size = line.size
   )
+
+  p <- set_ci_fill(p, fill, n_groups = dplyr::n_distinct(dat$group))
 
   # set axis and plot titles
   if (!is.null(axis.title) && !is.null(terms)) {

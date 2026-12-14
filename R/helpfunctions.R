@@ -1,5 +1,64 @@
 # Help-functions
 
+# Sets the fill colour of confidence bands of a plot (or a list of plots)
+# created by ggeffects, independent of the line colours. `fill` has either
+# length one or one colour per group.
+set_ci_fill <- function(p, fill, n_groups = 1) {
+  if (is.null(fill)) {
+    return(p)
+  }
+  if (length(fill) == 1) {
+    fill <- rep(fill, n_groups)
+  }
+  if (length(fill) != n_groups) {
+    warning(
+      insight::format_message(
+        sprintf("`fill` must have length 1 or %i (the number of groups). It is ignored.", n_groups)
+      ),
+      call. = FALSE
+    )
+    return(p)
+  }
+  fill_scale <- ggplot2::scale_fill_manual(values = fill, guide = "none")
+  set_fill <- function(x) {
+    # plots with a single group use a fixed fill colour, not a mapped aesthetic
+    for (i in seq_along(x$layers)) {
+      if (inherits(x$layers[[i]]$geom, "GeomRibbon") && "fill" %in% names(x$layers[[i]]$aes_params)) {
+        x$layers[[i]]$aes_params$fill <- fill[1]
+        return(x)
+      }
+    }
+    # ggeffects uses one scale for colour and fill. Adding a fill scale removes
+    # it, so the colour scale is added again with the same colours
+    colour_scale <- get_colour_scale(x, n_groups)
+    if (is.null(colour_scale)) {
+      return(x)
+    }
+    suppressMessages(x + fill_scale + colour_scale)
+  }
+  if (inherits(p, "ggplot")) {
+    set_fill(p)
+  } else {
+    lapply(p, set_fill)
+  }
+}
+
+
+# manual colour scale with the colours of the scale that is shared by the
+# aesthetics colour and fill, or NULL if there is no discrete scale
+get_colour_scale <- function(x, n_groups) {
+  for (s in x$scales$scales) {
+    if (inherits(s, "ScaleDiscrete") && all(c("colour", "fill") %in% s$aesthetics)) {
+      values <- tryCatch(s$palette(n_groups), error = function(e) NULL)
+      if (!is.null(values)) {
+        return(ggplot2::scale_colour_manual(values = values))
+      }
+    }
+  }
+  NULL
+}
+
+
 # evaluates arguments
 get_dot_data <- function(data, dots) {
   # any dots?

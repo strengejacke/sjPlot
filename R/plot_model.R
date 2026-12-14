@@ -208,7 +208,11 @@
 #' @param show.p Logical, adds asterisks that indicate the significance level of
 #'   estimates to the value labels.
 #' @param show.data Logical, for \emph{Marginal Effects} plots, also plots the
-#'   raw data points.
+#'   raw data points. For count models with an offset such as
+#'   \code{offset(log(exposure))}, fix the offset variable with
+#'   \code{condition = c(exposure = 1)} to show predicted rates per unit of
+#'   exposure. The raw data are then divided by the exposure as well, so that
+#'   points and line show rates (see \code{\link[ggeffects]{plot.ggeffects}}).
 #' @param show.legend For \emph{Marginal Effects} plots, shows or hides the
 #'   legend.
 #' @param show.zeroinf Logical, if \code{TRUE}, shows the zero-inflation part of
@@ -238,6 +242,7 @@
 #'     \item There are some pre-defined color palettes in this package, see \code{\link{sjPlot-themes}} for details.
 #'     \item Else specify own color values or names as vector (e.g. \code{colors = "#00ff00"} or \code{colors = c("firebrick", "blue")}).
 #'   }
+#'   \code{color} and \code{colour} are accepted as aliases of \code{colors}.
 #' @param grid Logical, if \code{TRUE}, multiple plots are plotted as grid
 #'   layout.
 #' @param p.threshold Numeric vector of length 3, indicating the treshold for
@@ -322,6 +327,11 @@
 #'     \item{\code{width}, \code{alpha}, \code{dot.alpha}, \code{dodge} and \code{log.y}}{Passed
 #'       down to \code{\link[ggeffects]{plot.ggeffects}} for \emph{Marginal Effects}
 #'       plots.
+#'     }
+#'     \item{\code{fill}}{For \emph{Marginal Effects} plots (\code{type = "pred"},
+#'       \code{"eff"}, \code{"emm"} and \code{"int"}), a character vector with the
+#'       fill color of the confidence bands, independent of the line colors set
+#'       by \code{colors}. Use one value, or one value per group.
 #'     }
 #'     \item{\code{show.loess}}{Logical, for diagnostic plot-types \code{"slope"}
 #'       and \code{"resid"}, adds (or hides) a loess-smoothed line to the plot.
@@ -529,6 +539,12 @@ plot_model <- function(model,
   mdrt.values <- match.arg(mdrt.values)
   prefix.labels <- match.arg(prefix.labels)
   ci.style <- match.arg(ci.style)
+
+  # `colour` is an alias of `colors`
+  if (missing(colors)) {
+    colour <- list(...)[["colour"]]
+    if (!is.null(colour)) colors <- colour
+  }
 
   # if we prefix labels, use different default for case conversion,
   # else the separating white spaces after colon are removed.

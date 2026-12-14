@@ -1,5 +1,9 @@
 # sjPlot 2.9.0
 
+* `plot_model()` accepts `colour` as alias of `colors`, and `fill` to set the fill colour of confidence bands in marginal effects plots independent of the line colours (#839).
+
+* Documented how to show predicted rates and raw data as rates for count models with offset in `plot_model(type = "pred", show.data = TRUE)` (#828).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
