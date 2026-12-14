@@ -117,6 +117,16 @@ test_that("neutral.center draws the neutral category around zero (#869)", {
   expect_equal(as.vector(tapply(pos$ymax - pos$ymin, pos$xmin, sum)), c(0.4, 0.35), tolerance = 1e-8)
   expect_equal(as.vector(tapply(neg$ymax - neg$ymin, neg$xmin, sum)), c(0.5, 0.4), tolerance = 1e-8)
 
+  # the zero line is drawn below the bars and labels, and only once
+  geoms <- unname(vapply(plot$layers, function(layer) class(layer$geom)[1], character(1)))
+  expect_identical(geoms[1], "GeomHline")
+  expect_identical(sum(geoms == "GeomHline"), 1L)
+
+  # default plot: zero line is drawn on top
+  default <- plot_likert(items, cat.neutral = 3, catcount = 4, values = "hide")
+  geoms <- unname(vapply(default$layers, function(layer) class(layer$geom)[1], character(1)))
+  expect_identical(geoms[length(geoms)], "GeomHline")
+
   # all label styles are drawn
   for (values in c("show", "sum.inside", "sum.outside")) {
     expect_s3_class(

@@ -769,8 +769,10 @@ plot_likert <- function(
   # start plot here
 
   if (center.dk) {
-    # bars start at the edges of the neutral bar around zero
+    # bars start at the edges of the neutral bar around zero. The zero line
+    # is the first layer, so it does not run through the neutral value labels
     gp <- ggplot2::ggplot() +
+      ggplot2::geom_hline(yintercept = 0, color = intercept.line.color) +
       ggplot2::geom_rect(
         data = mydat.pos,
         ggplot2::aes(
@@ -1035,8 +1037,11 @@ plot_likert <- function(
     # scale x is continuous to make plotting the bar annotation
     # for neutral category work...
 
-    ggplot2::scale_x_continuous(breaks = seq_len(ncol(freq.df)), labels = axis.labels) +
-    ggplot2::geom_hline(yintercept = 0, color = intercept.line.color)
+    ggplot2::scale_x_continuous(breaks = seq_len(ncol(freq.df)), labels = axis.labels)
+
+  if (!center.dk) {
+    gp <- gp + ggplot2::geom_hline(yintercept = 0, color = intercept.line.color)
+  }
 
   # check wether percentage scale (y-axis) should be reversed
 
