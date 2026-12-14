@@ -59,7 +59,6 @@ Suggests:
     ggridges,
     httr,
     lme4,
-    lmerTest,
     MASS,
     mgcv,
     nlme,
