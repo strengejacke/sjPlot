@@ -52,6 +52,12 @@
 #'          they exceed the axis range. E.g. \code{grid.range = 1.4} will set the axis from -140 to +140\%, however, only
 #'          (valid) axis labels from -100 to +100\% are printed. Neutral categories are adjusted to the most left limit.
 #' @param reverse.scale logical, if \code{TRUE}, the ordering of the categories is reversed, so positive and negative values switch position.
+#' @param neutral.center Logical, if \code{TRUE} and a neutral category is
+#'   defined (see \code{cat.neutral}), the neutral category is drawn around the
+#'   zero line instead of at the left side, with half of its proportion on each
+#'   side. The positive and negative bars start at the edges of the neutral bar.
+#'   Hence, axis values for these bars are shifted by half of the neutral
+#'   proportion of the respective item.
 #' @param groups (optional) Must be a vector of same length as \code{ncol(items)},
 #'    where each item in this vector represents the group number
 #'    of the related columns of \code{items}. See 'Examples'.
@@ -178,7 +184,9 @@ plot_likert <- function(
   legend.pos = "bottom",
   rel_heights = 1,
   group.legend.options = list(nrow = NULL, byrow = TRUE), # Add rowwise order of levels and option to force a single rowed legend for 6 or more categories
-  cowplot.options = list(label_x = 0.01, hjust = 0, align = "v") # Fix for label position depending on label length bug in cowplot
+  # Fix for label position depending on label length bug in cowplot
+  cowplot.options = list(label_x = 0.01, hjust = 0, align = "v"),
+  neutral.center = FALSE
 ) {
   # Select options to be passed to .plot_likert()
   .likert_options <- as.list(environment())[5:32]
@@ -222,7 +230,7 @@ plot_likert <- function(
 
     .pl <- do.call(
       ".plot_likert",
-      args = c(list(items[, index], title = title[i]), .likert_options)
+      args = c(list(items[, index], title = title[i]), .likert_options, list(neutral.center = neutral.center))
     )
 
     # If there are 2 or more groups, the legend will be plotted according to legend.pos.
@@ -307,7 +315,8 @@ plot_likert <- function(
   expand.grid = TRUE,
   digits = 1,
   reverse.scale = FALSE,
-  coord.flip = TRUE
+  coord.flip = TRUE,
+  neutral.center = FALSE
 ) {
   # check param. if we have a single vector instead of
   # a data frame with several items, convert vector to data frame
@@ -680,6 +689,18 @@ plot_likert <- function(
     }
   }
 
+  # neutral category around the zero line: half of the neutral proportion
+  # of each item is shown on each side
+
+  center.dk <- !is.null(cat.neutral) && isTRUE(neutral.center)
+  if (center.dk) {
+    half.dk <- (1 + mydat.dk$frq) / 2
+    mydat.dk$ymin.c <- -half.dk
+    mydat.dk$ymax.c <- half.dk
+    mydat.pos <- .likert_center_bars(mydat.pos, half.dk, 1)
+    mydat.neg <- .likert_center_bars(mydat.neg, half.dk, -1)
+  }
+
   # x-positions for cumulative percentages
 
   xpos.sum.dk <- xpos.sum.neg <- xpos.sum.pos <- seq_len(length(ypos.sum.pos))
@@ -747,26 +768,61 @@ plot_likert <- function(
 
   # start plot here
 
-  gp <- ggplot2::ggplot() +
-    # positive value bars
-    ggplot2::geom_col(
-      data = mydat.pos,
-      ggplot2::aes(x = .data$x, y = .data$frq, fill = .data$grp),
-      width = geom.size
-    ) +
-    # negative value bars
-    ggplot2::geom_col(
-      data = mydat.neg,
-      ggplot2::aes(x = .data$x, y = .data$frq, fill = .data$grp),
-      width = geom.size,
-      position = ggplot2::position_stack(reverse = TRUE)
-    )
+  if (center.dk) {
+    # bars start at the edges of the neutral bar around zero
+    gp <- ggplot2::ggplot() +
+      ggplot2::geom_rect(
+        data = mydat.pos,
+        ggplot2::aes(
+          xmin = .data$x - (geom.size / 2),
+          xmax = .data$x + (geom.size / 2),
+          ymin = .data$ymin,
+          ymax = .data$ymax,
+          fill = .data$grp
+        )
+      ) +
+      ggplot2::geom_rect(
+        data = mydat.neg,
+        ggplot2::aes(
+          xmin = .data$x - (geom.size / 2),
+          xmax = .data$x + (geom.size / 2),
+          ymin = .data$ymin,
+          ymax = .data$ymax,
+          fill = .data$grp
+        )
+      ) +
+      ggplot2::geom_rect(
+        data = mydat.dk,
+        ggplot2::aes(
+          xmin = .data$x - (geom.size / 2),
+          xmax = .data$x + (geom.size / 2),
+          ymin = .data$ymin.c,
+          ymax = .data$ymax.c,
+          fill = "neutral"
+        )
+      )
+  } else {
+    gp <- ggplot2::ggplot() +
+      # positive value bars
+      ggplot2::geom_col(
+        data = mydat.pos,
+        ggplot2::aes(x = .data$x, y = .data$frq, fill = .data$grp),
+        width = geom.size
+      ) +
+      # negative value bars
+      ggplot2::geom_col(
+        data = mydat.neg,
+        ggplot2::aes(x = .data$x, y = .data$frq, fill = .data$grp),
+        width = geom.size,
+        position = ggplot2::position_stack(reverse = TRUE)
+      )
+  }
 
   # print bar for neutral category. this is a "fake" bar created
   # with geom_rect. to make this work, we need to set the x-axis
   # to a continuous scale...
 
-  if (!is.null(cat.neutral)) {
+  if (!is.null(cat.neutral) && !center.dk) {
     gp <- gp +
       ggplot2::geom_rect(
         data = mydat.dk,
@@ -836,33 +892,67 @@ plot_likert <- function(
     }
 
     # show them in middle of bar
-    gp <- gp +
-      text_repel(
-        data = dplyr::filter(mydat.pos, .data$frq > 0),
-        ggplot2::aes(
-          x = .data$x,
-          y = .data$frq,
-          label = dec_mark(sprintf("%.*f%s", digits, 100 * .data$frq, percsign))
-        ),
-        direction = "y",
-        position = ggplot2::position_stack(vjust = 0.5, reverse = TRUE),
-        force = .5,
-        point.padding = NA
-      ) +
-      text_repel(
-        data = dplyr::filter(mydat.neg, .data$frq < 0),
-        ggplot2::aes(
-          x = .data$x,
-          y = .data$frq,
-          label = dec_mark(sprintf("%.*f%s", digits, 100 * abs(.data$frq), percsign))
-        ),
-        direction = "y",
-        position = ggplot2::position_stack(vjust = 0.5, reverse = TRUE),
-        force = .5,
-        point.padding = NA
-      )
+    if (center.dk) {
+      gp <- gp +
+        text_repel(
+          data = dplyr::filter(mydat.pos, .data$frq > 0),
+          ggplot2::aes(
+            x = .data$x,
+            y = .data$ymid,
+            label = dec_mark(sprintf("%.*f%s", digits, 100 * .data$frq, percsign))
+          ),
+          direction = "y",
+          force = 0.5,
+          point.padding = NA
+        ) +
+        text_repel(
+          data = dplyr::filter(mydat.neg, .data$frq < 0),
+          ggplot2::aes(
+            x = .data$x,
+            y = .data$ymid,
+            label = dec_mark(sprintf("%.*f%s", digits, 100 * abs(.data$frq), percsign))
+          ),
+          direction = "y",
+          force = 0.5,
+          point.padding = NA
+        ) +
+        ggplot2::geom_text(
+          data = dplyr::filter(mydat.dk, .data$frq > -1),
+          ggplot2::aes(
+            x = .data$x,
+            y = 0,
+            label = dec_mark(sprintf("%.*f%s", digits, 100 * (1 + .data$frq), percsign))
+          )
+        )
+    } else {
+      gp <- gp +
+        text_repel(
+          data = dplyr::filter(mydat.pos, .data$frq > 0),
+          ggplot2::aes(
+            x = .data$x,
+            y = .data$frq,
+            label = dec_mark(sprintf("%.*f%s", digits, 100 * .data$frq, percsign))
+          ),
+          direction = "y",
+          position = ggplot2::position_stack(vjust = 0.5, reverse = TRUE),
+          force = 0.5,
+          point.padding = NA
+        ) +
+        text_repel(
+          data = dplyr::filter(mydat.neg, .data$frq < 0),
+          ggplot2::aes(
+            x = .data$x,
+            y = .data$frq,
+            label = dec_mark(sprintf("%.*f%s", digits, 100 * abs(.data$frq), percsign))
+          ),
+          direction = "y",
+          position = ggplot2::position_stack(vjust = 0.5, reverse = TRUE),
+          force = 0.5,
+          point.padding = NA
+        )
+    }
 
-    if (!is.null(cat.neutral)) {
+    if (!is.null(cat.neutral) && !center.dk) {
       gp <- gp +
         ggplot2::geom_text(
           data = dplyr::filter(mydat.dk, .data$frq > -1),
@@ -893,23 +983,34 @@ plot_likert <- function(
       hort.dk <- 1.15
     }
 
+    # with a centered neutral category, the bars are shifted by its half
+    shift.dk <- if (center.dk) half.dk else 0
+
     gp <- gp +
       ggplot2::annotate(
         "text",
         x = xpos.sum.pos,
-        y = ypos.sum.pos,
+        y = ypos.sum.pos + shift.dk,
         hjust = hort.pos,
         label = ypos.sum.pos.lab
       ) +
       ggplot2::annotate(
         "text",
         x = xpos.sum.neg,
-        y = ypos.sum.neg,
+        y = ypos.sum.neg - shift.dk,
         hjust = hort.neg,
         label = ypos.sum.neg.lab
       )
 
-    if (!is.null(cat.neutral)) {
+    if (center.dk) {
+      gp <- gp +
+        ggplot2::annotate(
+          "text",
+          x = xpos.sum.dk,
+          y = 0,
+          label = ypos.sum.dk.lab
+        )
+    } else if (!is.null(cat.neutral)) {
       gp <- gp +
         ggplot2::annotate(
           "text",
@@ -979,3 +1080,21 @@ plot_likert <- function(
 
 # is factor with char levels?
 is_labelled_factor <- function(x) is.factor(x) && !sjmisc::is_num_fac(x)
+
+
+# adds the position of the bars, if the neutral category is centered around
+# zero. `half` is half of the neutral proportion for each item, `side` is 1
+# for the positive and -1 for the negative bars.
+.likert_center_bars <- function(dat, half, side) {
+  shift <- side * half[dat$x]
+  edge <- dat$ypos - dat$frq / 2
+  if (side > 0) {
+    dat$ymin <- edge + shift
+    dat$ymax <- dat$ymin + dat$frq
+  } else {
+    dat$ymax <- edge + shift
+    dat$ymin <- dat$ymax + dat$frq
+  }
+  dat$ymid <- (dat$ymin + dat$ymax) / 2
+  dat
+}
