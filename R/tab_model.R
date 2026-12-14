@@ -487,6 +487,7 @@ tab_model <- function(
         dat[["estimate"]] <- funtrans(dat[["estimate"]])
         dat[["conf.low"]] <- funtrans(dat[["conf.low"]])
         dat[["conf.high"]] <- funtrans(dat[["conf.high"]])
+        check_transform_ci(dat)
         dat[["std.error"]] <- dat[["std.error"]] * dat[["estimate"]]
       }
 

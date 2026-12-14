@@ -214,6 +214,7 @@ plot_models <- function(
       x[["estimate"]] <- funtrans(x[["estimate"]])
       x[["conf.low"]] <- funtrans(x[["conf.low"]])
       x[["conf.high"]] <- funtrans(x[["conf.high"]])
+      check_transform_ci(x)
 
       x
     })

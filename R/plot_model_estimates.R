@@ -71,6 +71,7 @@ plot_model_estimates <- function(model,
       dat[["estimate"]] <- funtrans(dat[["estimate"]])
       dat[["conf.low"]] <- funtrans(dat[["conf.low"]])
       dat[["conf.high"]] <- funtrans(dat[["conf.high"]])
+      check_transform_ci(dat)
     }
 
   }

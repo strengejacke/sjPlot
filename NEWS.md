@@ -1,5 +1,15 @@
 # sjPlot 2.9.0
 
+* `plot_model()` warns if unnamed `axis.labels` do not match the number of plotted coefficients (#984).
+
+* `plot_model()` stops with an informative message for `MuMIn::model.avg()` objects fitted without `fit = TRUE` and for `type = "eff"` (#803).
+
+* `tab_model()` and `plot_model()` explain the error that `df.method = "satterthwaite"` or `"kenward"` gives when `lmerTest` cannot refit the model from its call (#742).
+
+* `plot_model()`, `plot_models()` and `tab_model()` warn if `transform` swaps the confidence limits, for example `x^2` for negative estimates (#943).
+
+* The `file` argument of the `tab_*()` functions also writes the file when the table is knitted (#941).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).

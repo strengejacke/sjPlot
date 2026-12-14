@@ -493,3 +493,25 @@ plotmath_num <- function(x) {
   }
   paste0("'", dec_mark(as.character(x)), "'")
 }
+
+# a transformation that is not increasing (e.g. `function(x) x^2` for negative
+# estimates) swaps the confidence limits, which gives misleading intervals
+check_transform_ci <- function(dat) {
+  swapped <- dat[["conf.low"]] > dat[["conf.high"]]
+  swapped <- swapped[!is.na(swapped)]
+  if (any(swapped)) {
+    insight::format_warning(
+      sprintf(
+        paste(
+          "The transformation swapped the confidence limits for %i of %i coefficients,",
+          "so estimates and intervals are not comparable.",
+          "Use a transformation that is increasing over the range of the estimates and intervals.",
+          "Coefficients of a transformed outcome cannot be back-transformed this way.",
+          "Use `type = \"pred\"` to plot predictions on the original scale."
+        ),
+        sum(swapped), length(swapped)
+      )
+    )
+  }
+  invisible(dat)
+}

@@ -57,11 +57,31 @@ tidy_model <- function(
       ci_method <- "eti"
     }
 
-    if (has_robust) {
-      model_params <- parameters::model_parameters(model, ci = ci.lvl, component = component, bootstrap = bootstrap, iterations = iterations, vcov = robust$vcov.fun, vcov_args = robust$vcov.args, ci_method = ci_method, p_adjust = p_adjust, effects = "fixed", keep = keep, drop = drop, verbose = FALSE)
-    } else {
-      model_params <- parameters::model_parameters(model, ci = ci.lvl, component = component, bootstrap = bootstrap, iterations = iterations, ci_method = ci_method, p_adjust = p_adjust, effects = "fixed", keep = keep, drop = drop, verbose = FALSE)
-    }
+    model_params <- tryCatch(
+      if (has_robust) {
+        parameters::model_parameters(model, ci = ci.lvl, component = component, bootstrap = bootstrap, iterations = iterations, vcov = robust$vcov.fun, vcov_args = robust$vcov.args, ci_method = ci_method, p_adjust = p_adjust, effects = "fixed", keep = keep, drop = drop, verbose = FALSE)
+      } else {
+        parameters::model_parameters(model, ci = ci.lvl, component = component, bootstrap = bootstrap, iterations = iterations, ci_method = ci_method, p_adjust = p_adjust, effects = "fixed", keep = keep, drop = drop, verbose = FALSE)
+      },
+      error = function(e) {
+        # lmerTest::as_lmerModLmerTest() re-evaluates the model call
+        if (grepl("Unable to extract deviance function", conditionMessage(e), fixed = TRUE)) {
+          insight::format_error(
+            sprintf(
+              paste(
+                "Can't compute degrees of freedom with `df.method = \"%s\"`.",
+                "The package `lmerTest` refits the model from its call, which failed.",
+                "This happens when the data or objects used in the call to `lmer()`",
+                "were changed or removed after the model was fitted.",
+                "Refit the model with the current data, or use `df.method = \"wald\"`."
+              ),
+              ci_method
+            )
+          )
+        }
+        stop(e)
+      }
+    )
     out <- insight::standardize_names(model_params, style = "broom")
 
     # warning for p-values?
