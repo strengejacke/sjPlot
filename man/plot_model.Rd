@@ -144,6 +144,10 @@ non-transformed estimates.}
      you would write \code{terms = "Species [versicolor,virginica]"} to
      remove these two levels, or \code{terms = "Speciesversicolor"} if you
      just want to remove the level \emph{versicolor} from the plot.}
+   \item{\emph{Random effects}}{For \code{type = "re"}, \code{terms} selects
+     the random effects to plot by their names, e.g. \code{terms = "Days"}
+     for the random slopes of \code{Days}. Grouping factors without any
+     matching random effect are dropped.}
    \item{\emph{Marginal Effects}}{Here \code{terms} indicates for which
      terms marginal effects should be displayed. At least one term is
      required to calculate effects, maximum length is three terms, where

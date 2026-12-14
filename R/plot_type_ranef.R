@@ -20,6 +20,7 @@ plot_type_ranef <- function(model,
                             value.size,
                             bpe.color,
                             ci.style,
+                            terms = NULL,
                             ...) {
 
   if (inherits(model, "clmm")) {
@@ -65,6 +66,24 @@ plot_type_ranef <- function(model,
     })
   } else
     rand.se <- se_ranef(model)
+
+
+  # keep only random effects that match `terms`
+
+  if (!is.null(terms)) {
+    keep <- lapply(rand.ef, function(.x) colnames(.x) %in% terms)
+    has_terms <- vapply(keep, any, logical(1))
+    if (!any(has_terms)) {
+      insight::format_error(sprintf(
+        "None of the random effects matches `terms`. Available random effects are: %s.",
+        toString(unique(unlist(lapply(rand.ef, colnames))))
+      ))
+    }
+    if (!is.null(rand.se)) {
+      rand.se <- purrr::map2(rand.se[has_terms], keep[has_terms], ~ .x[, .y, drop = FALSE])
+    }
+    rand.ef <- purrr::map2(rand.ef[has_terms], keep[has_terms], ~ .x[, .y, drop = FALSE])
+  }
 
 
   # get some initial values
