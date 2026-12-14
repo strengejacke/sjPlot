@@ -50,6 +50,13 @@ plot_type_est <- function(
     std_method <- FALSE
   }
 
+  # optional second (inner) interval level
+  ci.inner <- NULL
+  if (length(ci.lvl) > 1) {
+    ci.inner <- min(ci.lvl)
+    ci.lvl <- max(ci.lvl)
+  }
+
   dat <- tidy_model(
     model = model,
     ci.lvl = ci.lvl,
@@ -68,6 +75,29 @@ plot_type_est <- function(
     std.response = std.response,
     ...
   )
+
+  if (!is.null(ci.inner) && !is.stan(model)) {
+    dat.inner <- tidy_model(
+      model = model,
+      ci.lvl = ci.inner,
+      tf = tf,
+      type = type,
+      bpe = bpe,
+      robust = list(vcov.fun = vcov.fun, vcov.args = vcov.args),
+      facets = facets,
+      show.zeroinf = show.zeroinf,
+      p.val = p.val,
+      standardize = std_method,
+      bootstrap = FALSE,
+      iterations = 1000,
+      seed = NULL,
+      p_adjust = p_adjust,
+      std.response = std.response,
+      ...
+    )
+    dat$conf.low.inner <- dat.inner$conf.low
+    dat$conf.high.inner <- dat.inner$conf.high
+  }
 
   # fix brms coefficient names
 

@@ -71,6 +71,10 @@ plot_model_estimates <- function(model,
       dat[["estimate"]] <- funtrans(dat[["estimate"]])
       dat[["conf.low"]] <- funtrans(dat[["conf.low"]])
       dat[["conf.high"]] <- funtrans(dat[["conf.high"]])
+      if (obj_has_name(dat, "conf.low.inner")) {
+        dat[["conf.low.inner"]] <- funtrans(dat[["conf.low.inner"]])
+        dat[["conf.high.inner"]] <- funtrans(dat[["conf.high.inner"]])
+      }
     }
 
   }
@@ -81,6 +85,8 @@ plot_model_estimates <- function(model,
   if (isTRUE(se)) {
     dat[["conf.low"]] <- dat[["estimate"]] - dat[["std.error"]]
     dat[["conf.high"]] <- dat[["estimate"]] + dat[["std.error"]]
+    dat[["conf.low.inner"]] <- NULL
+    dat[["conf.high.inner"]] <- NULL
   }
 
 

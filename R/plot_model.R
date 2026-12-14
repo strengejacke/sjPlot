@@ -191,7 +191,10 @@
 #'   interval, which defaults to the 50\%-CI; and the "outer" interval, which
 #'   defaults to the 89\%-CI. \code{ci.lvl} affects only the outer interval in
 #'   such cases. See \code{prob.inner} and \code{prob.outer} under the
-#'   \code{...}-argument for more details.
+#'   \code{...}-argument for more details. For coefficient plots
+#'   (\code{type = "est"}) of other models, \code{ci.lvl} can have two
+#'   values, e.g. \code{ci.lvl = c(0.83, 0.95)}. The larger value gives the
+#'   error bars, the smaller value an additional, thicker inner interval.
 #' @param se Logical, if \code{TRUE}, the standard errors are
 #'   also printed. If robust standard errors are required, use arguments
 #'   \code{vcov.fun} and \code{vcov.args} (see
@@ -604,6 +607,14 @@ plot_model <- function(model,
   if (is.null(dot.size)) dot.size <- dplyr::if_else(is.stan(model), 1, 2.5)
   if (is.null(line.size)) line.size <- dplyr::if_else(is.stan(model), .7, .7)
   if (is.null(value.offset)) value.offset <- dplyr::if_else(is.stan(model), .25, .15)
+
+
+  # two interval levels are only used for coefficient plots, other plot types
+  # use the larger one
+
+  if (length(ci.lvl) > 1 && !(type %in% c("est", "std", "std2") && !is.stan(model))) {
+    ci.lvl <- max(ci.lvl, na.rm = TRUE)
+  }
 
 
   # check if plot-type is applicable
