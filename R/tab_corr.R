@@ -17,7 +17,8 @@
 #' @param show.method Logical, whether to display the footer with the correlation
 #'          method and missing-value deletion method. Defaults to \code{TRUE}.
 #' @param p.numeric Logical, if \code{TRUE}, the p-values are printed
-#'          as numbers. If \code{FALSE} (default), asterisks are used.
+#'          as numbers. If \code{FALSE} (default), asterisks are used:
+#'          \code{*} for p < 0.05, \code{**} for p < 0.01, and \code{***} for p < 0.001.
 #' @param fade.ns Logical, if \code{TRUE} (default), non-significant correlation-values
 #'          appear faded (by using a lighter grey text color). See 'Note'.
 #' @param triangle Indicates whether only the upper right (use \code{"upper"}), lower left (use \code{"lower"})
