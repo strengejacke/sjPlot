@@ -7,7 +7,7 @@ test_that("tab_model pools mira objects with mice::pool()", {
 
   tab <- tab_model(fit, use.viewer = FALSE)
   expect_length(tab$knitr, 1)
-  expect_equal(lengths(regmatches(tab$knitr, gregexpr("<table", tab$knitr))), 1)
+  expect_identical(lengths(regmatches(tab$knitr, gregexpr("<table", tab$knitr, fixed = TRUE))), 1L)
 
   # same estimates and confidence intervals as the pooled model
   sm <- summary(pooled, conf.int = TRUE)
@@ -23,5 +23,5 @@ test_that("tab_model pools mira objects with mice::pool()", {
   # mira and other models can be mixed
   m <- lm(age ~ bmi + chl, data = mice::nhanes)
   tab2 <- tab_model(fit, m, use.viewer = FALSE)
-  expect_equal(lengths(regmatches(tab2$knitr, gregexpr("<table", tab2$knitr))), 1)
+  expect_identical(lengths(regmatches(tab2$knitr, gregexpr("<table", tab2$knitr, fixed = TRUE))), 1L)
 })
