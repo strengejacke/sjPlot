@@ -20,6 +20,7 @@ tab_model(
   show.zeroinf = TRUE,
   show.r2 = TRUE,
   show.icc = TRUE,
+  icc.latent = FALSE,
   show.re.var = TRUE,
   show.ngroups = TRUE,
   show.fstat = FALSE,
@@ -144,6 +145,17 @@ coefficient for mixed models. See \code{\link[performance]{icc}} for details.}
 
 \item{show.re.var}{Logical, if \code{TRUE}, prints the random effect variances
 for mixed models. See \code{\link[insight]{get_variance}} for details.}
+
+\item{icc.latent}{Logical, if \code{TRUE}, the ICC of binomial mixed models is
+computed on the latent scale, i.e. the residual variance is the variance of
+the link distribution (\eqn{\pi^2 / 3} for logit, 1 for probit and
+\eqn{\pi^2 / 6} for cloglog links) instead of the residual variance from
+\code{\link[insight]{get_variance}}. For binary (0/1) responses both
+settings give the same ICC, because \code{get_variance()} already uses
+the latent variance. The option changes the ICC for binomial models with
+more than one trial per observation (e.g. a \code{cbind()} response),
+where \code{get_variance()} divides the distribution-specific variance
+by the mean number of trials. Other models are not changed.}
 
 \item{show.ngroups}{Logical, if \code{TRUE}, shows number of random effects groups
 for mixed models.}
