@@ -117,6 +117,9 @@ plot_type_ranef <- function(model,
 
   rand.se <- purrr::map(loops, ~ rownames_as_column(as.data.frame(rand.se[.x])))
 
+  # keep the names of the selected random effects only
+  ran.names <- ran.names[loops]
+
   # update loops counter
   loops <- 1:length(rand.ef)
 
@@ -351,6 +354,11 @@ ranef_group_rank <- function(model, group, levels, by) {
   dat <- tryCatch(insight::get_data(model, verbose = FALSE), error = function(e) NULL)
   if (is.null(dat) || !all(c(group, by) %in% colnames(dat))) {
     insight::format_warning(sprintf("Could not find `%s` and `%s` in the model data. Ignoring `ri.group`.", group, by))
+    return(NULL)
+  }
+  per.level <- tapply(dat[[by]], as.character(dat[[group]]), function(i) length(unique(i[!is.na(i)])))
+  if (any(per.level > 1, na.rm = TRUE)) {
+    insight::format_warning(sprintf("`%s` must be constant within each level of `%s`. Ignoring `ri.group`.", by, group))
     return(NULL)
   }
   value <- dat[[by]][match(levels, as.character(dat[[group]]))]
