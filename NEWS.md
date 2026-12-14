@@ -70,6 +70,8 @@
 
 * `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels as reference rows when `show.reflvl = TRUE` (#654).
 
+* `plot_model(type = "re")` uses `terms` to select random effects by name, e.g. `terms = "Days"` for random slopes (#572).
+
 # sjPlot 2.8.17
 
 ## Bug fixes
