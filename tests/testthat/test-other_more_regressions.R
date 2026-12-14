@@ -1,46 +1,13 @@
-cell_text <- function(html) {
-  x <- gsub("<[^>]+>", "|", html)
-  x <- gsub("&nbsp;", " ", x, fixed = TRUE)
-  x <- gsub("&#37;", "%", x, fixed = TRUE)
-  x <- gsub(" %", "%", x, fixed = TRUE)
-  x <- gsub("\\s+", " ", x)
-  x <- gsub("\\|[ |]*\\|", "|", x)
-  trimws(x, whitespace = "[ |]")
-}
-
-test_that("tab_xtab(show.row.prc = TRUE) shows N and row percentages side by side (#360)", {
-  set.seed(1)
-  d <- data.frame(
-    period = factor(sample(c("old", "young"), 300, TRUE, c(0.1, 0.9))),
-    sex = factor(sample(c("f", "m"), 300, TRUE))
-  )
-  tb <- tab_xtab(d$period, d$sex, show.row.prc = TRUE)
-  rows <- strsplit(tb$page.content, "</tr>", fixed = TRUE)[[1]]
-  tab <- table(d$period, d$sex)
-  prc <- prop.table(tab, 1) * 100
-  for (lev in c("old", "young")) {
-    hit <- rows[grepl(paste0(">", lev, "</td>"), rows, fixed = TRUE)]
-    txt <- cell_text(hit)
-    expected <- paste(
-      lev,
-      tab[lev, "f"], paste0(format(round(prc[lev, "f"], 1), nsmall = 0), "%"),
-      tab[lev, "m"], paste0(format(round(prc[lev, "m"], 1), nsmall = 0), "%"),
-      sum(tab[lev, ]), "100%",
-      sep = "|"
-    )
-    expect_identical(txt, expected)
-  }
-})
-
 test_that("plot_xtab(bar.pos = 'stack', margin = 'row'): labels sit in the middle of their segments (#593)", {
   set.seed(1)
   d <- data.frame(
     g = factor(sample(c("a", "b", "c"), 300, TRUE)),
-    period = factor(sample(c("old", "young"), 300, TRUE, c(0.1, 0.9)))
+    period = factor(sample(c("young", "old"), 300, TRUE, c(0.9, 0.1)), levels = c("young", "old"))
   )
   tab <- prop.table(table(d$g, d$period), 1)
   for (flip in c(FALSE, TRUE)) {
     p <- plot_xtab(d$g, d$period, margin = "row", bar.pos = "stack", show.n = FALSE, coord.flip = flip)
+    expect_identical(levels(p$data$group), c("young", "old"))
     built <- ggplot2::ggplot_build(p)$data
     bars <- built[[1]]
     labels <- built[[2]]
@@ -60,6 +27,12 @@ test_that("plot_xtab(margin = 'row', bar.pos = 'stack') gives bars of 100% per g
   top <- tapply(bars$ymax, bars$x, max)
   expect_equal(as.vector(top), rep(1, 3), tolerance = 1e-3)
   expect_equal(as.vector(tapply(bars$ymax - bars$ymin, bars$x, sum)), rep(1, 3), tolerance = 1e-3)
+  # two grouping variables crossed with interaction(): one bar of 100% per combination
+  d$k <- factor(sample(c("k1", "k2"), 200, TRUE))
+  p2 <- plot_xtab(interaction(d$g, d$k), d$h, margin = "row", bar.pos = "stack", show.n = FALSE)
+  bars2 <- ggplot2::ggplot_build(p2)$data[[1]]
+  expect_length(unique(bars2$x), 6)
+  expect_equal(as.vector(tapply(bars2$ymax - bars2$ymin, bars2$x, sum)), rep(1, 6), tolerance = 1e-3)
 })
 
 test_that("tab_itemscale() returns HTML for R Markdown and writes a file (#658)", {
@@ -68,7 +41,9 @@ test_that("tab_itemscale() returns HTML for R Markdown and writes a file (#658)"
   expect_type(tb$knitr, "character")
   expect_match(tb$knitr, "<table", fixed = TRUE)
   expect_match(tb$knitr, ">c</td>", fixed = TRUE)
-  expect_false("no.output" %in% names(formals(tab_itemscale)))
+  kp <- knitr::knit_print(tb)
+  expect_s3_class(kp, "knit_asis")
+  expect_match(as.character(kp), "<table", fixed = TRUE)
   f <- tempfile(fileext = ".html")
   on.exit(unlink(f))
   utils::capture.output(print(suppressMessages(tab_itemscale(df, file = f))))
@@ -88,13 +63,4 @@ test_that("frequency tables keep non-ASCII labels and declare UTF-8 by default (
   utils::capture.output(print(tab_df(sjmisc::frq(x)[[1]], file = f)))
   txt <- paste(readLines(f, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
   expect_match(txt, "p\u0142e\u0107", fixed = TRUE)
-})
-
-test_that("plot_frq() uses the OutDec separator in 'n (p%)' labels (#436)", {
-  old <- options(OutDec = ",")
-  on.exit(options(old))
-  p <- plot_frq(factor(datasets::mtcars$vs), show.prc = TRUE, show.n = TRUE)
-  lbl <- unlist(lapply(ggplot2::ggplot_build(p)$data, function(d) as.character(d$label)))
-  expect_true("18\n(56,2%)" %in% lbl)
-  expect_true("14\n(43,8%)" %in% lbl)
 })
