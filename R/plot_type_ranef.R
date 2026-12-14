@@ -68,7 +68,11 @@ plot_type_ranef <- function(model,
     rand.se <- se_ranef(model)
 
 
-  # keep only random effects that match `terms`
+  # keep only random effects that match `terms`. `ri.nr` refers to the
+  # grouping factors of the model, so we remember their original positions
+
+  ri.cnt.model <- length(rand.ef)
+  ri.index <- seq_len(ri.cnt.model)
 
   if (!is.null(terms)) {
     keep <- lapply(rand.ef, function(.x) colnames(.x) %in% terms)
@@ -79,6 +83,7 @@ plot_type_ranef <- function(model,
         toString(unique(unlist(lapply(rand.ef, colnames))))
       ))
     }
+    ri.index <- which(has_terms)
     if (!is.null(rand.se)) {
       rand.se <- purrr::map2(rand.se[has_terms], keep[has_terms], ~ .x[, .y, drop = FALSE])
     }
@@ -104,7 +109,7 @@ plot_type_ranef <- function(model,
 
   if (!missing(ri.nr) && !is.null(ri.nr)) {
 
-    out.of.bounds <- which(ri.nr > ri.cnt)
+    out.of.bounds <- which(ri.nr > ri.cnt.model)
 
     # remove out of bound indices
     if (length(out.of.bounds) > 0) {
@@ -115,6 +120,16 @@ plot_type_ranef <- function(model,
       } else {
         message("One or more indices specified in `ri.nr` were greater than amount of random intercepts in model. These indices have been removed from `ri.nr`.")
       }
+    }
+
+    # grouping factors without a random effect that matches `terms` are dropped
+    ri.nr <- match(ri.nr, ri.index)
+    if (anyNA(ri.nr)) {
+      ri.nr <- ri.nr[!is.na(ri.nr)]
+      if (length(ri.nr) == 0) {
+        stop("None of the random effects selected by `ri.nr` matches `terms`.", call. = FALSE)
+      }
+      message("Some random effects selected by `ri.nr` do not match `terms` and have been removed.")
     }
 
     # our looping counter contains all rand. int. indices
@@ -128,6 +143,7 @@ plot_type_ranef <- function(model,
 
   # convert to list of data frames, keep only needed random effects
 
+  ran.names <- ran.names[loops]
   rand.ef <- purrr::map(loops, ~ rownames_as_column(rand.ef[[.x]]))
 
 

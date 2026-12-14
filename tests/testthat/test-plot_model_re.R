@@ -50,3 +50,21 @@ test_that("terms removes grouping factors without matching random effects", {
   p <- plot_model(model, type = "re", terms = "(Intercept)")
   expect_length(p, 2L)
 })
+
+test_that("ri.nr refers to the grouping factors of the model when terms is set", {
+  skip_if_not_installed("lme4")
+
+  d <- lme4::sleepstudy
+  d$g2 <- factor(rep(1:6, length.out = nrow(d)))
+  model <- suppressMessages(suppressWarnings(
+    lme4::lmer(Reaction ~ Days + (Days | Subject) + (1 | g2), data = d)
+  ))
+  # g2 has no `Days` slope
+  expect_error(plot_model(model, type = "re", terms = "Days", ri.nr = 2), "terms")
+  p <- plot_model(model, type = "re", terms = "Days", ri.nr = 1)
+  expect_identical(as.character(unique(p$data$facet)), "Subject Days")
+  # facet label follows the selected grouping factor
+  p2 <- plot_model(model, type = "re", terms = "(Intercept)", ri.nr = 2)
+  expect_identical(as.character(unique(p2$data$facet)), "g2 (Intercept)")
+  expect_equal(sort(p2$data$estimate), sort(lme4::ranef(model)$g2[["(Intercept)"]]))
+})
