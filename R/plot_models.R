@@ -209,12 +209,11 @@ plot_models <- function(
   # exponentiation
 
   if (!is.null(tf)) {
-    funtrans <- match.fun(tf)
     fl <- purrr::map(fl, function(x) {
-      x[["estimate"]] <- funtrans(x[["estimate"]])
-      x[["conf.low"]] <- funtrans(x[["conf.low"]])
-      x[["conf.high"]] <- funtrans(x[["conf.high"]])
-
+      tr <- transform_ci(x[["estimate"]], x[["conf.low"]], x[["conf.high"]], tf, x[["term"]])
+      x[["estimate"]] <- tr$estimate
+      x[["conf.low"]] <- tr$conf.low
+      x[["conf.high"]] <- tr$conf.high
       x
     })
   }

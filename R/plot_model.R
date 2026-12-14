@@ -530,6 +530,21 @@ plot_model <- function(model,
   prefix.labels <- match.arg(prefix.labels)
   ci.style <- match.arg(ci.style)
 
+  # model averages of MuMIn need the component models and cannot be used
+  # with effects::Effect()
+  if (inherits(model, "averaging")) {
+    if (is.null(attr(model, "modelList"))) {
+      insight::format_error(
+        "Model averages need the component models. Use `fit = TRUE` in `MuMIn::model.avg()`."
+      )
+    }
+    if (type == "eff") {
+      insight::format_error(
+        "`type = \"eff\"` is not supported for model averages. Use `type = \"pred\"` instead."
+      )
+    }
+  }
+
   # if we prefix labels, use different default for case conversion,
   # else the separating white spaces after colon are removed.
   if (missing(case)) {

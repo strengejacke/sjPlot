@@ -483,10 +483,10 @@ tab_model <- function(
       # transform estimates
 
       if (!is.stan(model) && !is.null(transform)) {
-        funtrans <- match.fun(transform)
-        dat[["estimate"]] <- funtrans(dat[["estimate"]])
-        dat[["conf.low"]] <- funtrans(dat[["conf.low"]])
-        dat[["conf.high"]] <- funtrans(dat[["conf.high"]])
+        tr <- transform_ci(dat[["estimate"]], dat[["conf.low"]], dat[["conf.high"]], transform, dat[["term"]])
+        dat[["estimate"]] <- tr$estimate
+        dat[["conf.low"]] <- tr$conf.low
+        dat[["conf.high"]] <- tr$conf.high
         dat[["std.error"]] <- dat[["std.error"]] * dat[["estimate"]]
       }
 
@@ -546,10 +546,13 @@ tab_model <- function(
         # transform estimates
 
         if (!is.stan(model) && !is.null(transform)) {
-          funtrans <- match.fun(transform)
-          tmp_dat[["std.estimate"]] <- funtrans(tmp_dat[["std.estimate"]])
-          tmp_dat[["std.conf.low"]] <- funtrans(tmp_dat[["std.conf.low"]])
-          tmp_dat[["std.conf.high"]] <- funtrans(tmp_dat[["std.conf.high"]])
+          tr <- transform_ci(
+            tmp_dat[["std.estimate"]], tmp_dat[["std.conf.low"]], tmp_dat[["std.conf.high"]],
+            transform, dat[["term"]]
+          )
+          tmp_dat[["std.estimate"]] <- tr$estimate
+          tmp_dat[["std.conf.low"]] <- tr$conf.low
+          tmp_dat[["std.conf.high"]] <- tr$conf.high
           tmp_dat[["std.se"]] <- tmp_dat[["std.se"]] * tmp_dat[["std.estimate"]]
         }
 
