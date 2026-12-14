@@ -70,6 +70,8 @@
 
 * `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels as reference rows when `show.reflvl = TRUE` (#654).
 
+* `sjtab(fun = "xtab")` uses the column names as table headers for unlabelled variables instead of the deparsed data (#237). New argument `by` creates one table for each selected variable crossed with a column variable (#190, #589).
+
 # sjPlot 2.8.17
 
 ## Bug fixes
