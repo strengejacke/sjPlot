@@ -38,6 +38,10 @@ plot_type_int <- function(
   )
   mf <- insight::get_data(model, verbose = FALSE)
 
+  # transformed terms, like log(x) or scale(x, center = FALSE), are not columns
+  # of the model frame, so use the name of the underlying predictor
+  ia.terms <- purrr::map(ia.terms, .int_predictor_names, model = model, mf = mf)
+
   pl <- list()
 
   # intertate interaction terms
@@ -224,4 +228,18 @@ mv_check <- function(mdrt.values, x) {
   }
 
   mdrt.values
+}
+
+# returns the names of the predictors in the model frame for interaction terms
+# that may contain transformations, e.g. "log(x)" or "LogSt(x, calib = x)"
+.int_predictor_names <- function(ia, model, mf) {
+  predictors <- insight::find_predictors(model, flatten = TRUE)
+  vapply(ia, function(term) {
+    if (term %in% names(mf)) {
+      return(term)
+    }
+    tokens <- strsplit(term, "[^[:alnum:]._]+")[[1]]
+    hits <- tokens[tokens %in% predictors]
+    if (length(hits)) hits[1] else term
+  }, character(1), USE.NAMES = FALSE)
 }
