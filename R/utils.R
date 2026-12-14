@@ -494,24 +494,40 @@ plotmath_num <- function(x) {
   paste0("'", dec_mark(as.character(x)), "'")
 }
 
-# a transformation that is not increasing (e.g. `function(x) x^2` for negative
-# estimates) swaps the confidence limits, which gives misleading intervals
-check_transform_ci <- function(dat) {
-  swapped <- dat[["conf.low"]] > dat[["conf.high"]]
-  swapped <- swapped[!is.na(swapped)]
-  if (any(swapped)) {
+# transforms estimates and confidence limits. A monotone decreasing
+# transformation reverses the limits, which are put back in order. A
+# non-monotone transformation (e.g. `function(x) x^2` over an interval that
+# contains zero) gives intervals that do not belong to the estimates, which
+# is reported with a warning that names the coefficients.
+transform_ci <- function(estimate, conf.low, conf.high, tf, term = NULL) {
+  funtrans <- match.fun(tf)
+  trans_low <- funtrans(conf.low)
+  trans_high <- funtrans(conf.high)
+  non_monotone <- vapply(seq_along(conf.low), function(i) {
+    if (!is.finite(conf.low[i]) || !is.finite(conf.high[i]) || conf.low[i] == conf.high[i]) {
+      return(FALSE)
+    }
+    d <- diff(funtrans(seq(conf.low[i], conf.high[i], length.out = 50)))
+    d <- d[is.finite(d)]
+    length(d) > 0 && any(d > 0) && any(d < 0)
+  }, logical(1))
+  swap <- !non_monotone & !is.na(trans_low) & !is.na(trans_high) & trans_low > trans_high
+  low <- ifelse(swap, trans_high, trans_low)
+  high <- ifelse(swap, trans_low, trans_high)
+  if (any(non_monotone)) {
+    labels <- if (is.null(term)) which(non_monotone) else as.character(term)[non_monotone]
     insight::format_warning(
       sprintf(
         paste(
-          "The transformation swapped the confidence limits for %i of %i coefficients,",
-          "so estimates and intervals are not comparable.",
-          "Use a transformation that is increasing over the range of the estimates and intervals.",
+          "The transformation is not monotone over the confidence interval of %i of %i coefficients (%s),",
+          "so the transformed interval does not belong to the transformed estimate.",
+          "Use a transformation that is monotone over the range of the intervals.",
           "Coefficients of a transformed outcome cannot be back-transformed this way.",
           "Use `type = \"pred\"` to plot predictions on the original scale."
         ),
-        sum(swapped), length(swapped)
+        sum(non_monotone), length(non_monotone), toString(labels)
       )
     )
   }
-  invisible(dat)
+  list(estimate = funtrans(estimate), conf.low = low, conf.high = high)
 }

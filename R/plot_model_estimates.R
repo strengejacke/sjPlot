@@ -67,11 +67,10 @@ plot_model_estimates <- function(model,
       message("If standard errors are requested, no transformation is applied to estimates.")
       tf <- NULL
     } else {
-      funtrans <- match.fun(tf)
-      dat[["estimate"]] <- funtrans(dat[["estimate"]])
-      dat[["conf.low"]] <- funtrans(dat[["conf.low"]])
-      dat[["conf.high"]] <- funtrans(dat[["conf.high"]])
-      check_transform_ci(dat)
+      tr <- transform_ci(dat[["estimate"]], dat[["conf.low"]], dat[["conf.high"]], tf, dat[["term"]])
+      dat[["estimate"]] <- tr$estimate
+      dat[["conf.low"]] <- tr$conf.low
+      dat[["conf.high"]] <- tr$conf.high
     }
 
   }

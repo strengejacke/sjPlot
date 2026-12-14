@@ -189,10 +189,12 @@ plot_type_ranef <- function(model,
           message("If standard errors are requested, no transformation is applied to estimates.")
           tf <- NULL
         } else {
-          funtrans <- match.fun(tf)
-          tmp$estimate <- funtrans(tmp$estimate)
-          tmp$conf.low <- funtrans(tmp$conf.low)
-          tmp$conf.high <- funtrans(tmp$conf.high)
+          tr <- transform_ci(tmp$estimate, tmp$conf.low, tmp$conf.high, tf,
+            if (length(alabels) == nrow(tmp)) alabels else NULL
+          )
+          tmp$estimate <- tr$estimate
+          tmp$conf.low <- tr$conf.low
+          tmp$conf.high <- tr$conf.high
         }
       }
 

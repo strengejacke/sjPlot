@@ -6,7 +6,7 @@
 
 * `tab_model()` and `plot_model()` explain the error that `df.method = "satterthwaite"` or `"kenward"` gives when `lmerTest` cannot refit the model from its call (#742).
 
-* `plot_model()`, `plot_models()` and `tab_model()` warn if `transform` swaps the confidence limits, for example `x^2` for negative estimates (#943).
+* `plot_model()`, `plot_models()` and `tab_model()` warn and name the coefficients if `transform` is not monotone over a confidence interval, for example `x^2` over an interval that contains zero. Intervals that a decreasing transformation reverses are put back in order without a warning (#943).
 
 * The `file` argument of the `tab_*()` functions also writes the file when the table is knitted (#941).
 

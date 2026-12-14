@@ -69,11 +69,12 @@ tidy_model <- function(
           insight::format_error(
             sprintf(
               paste(
-                "Can't compute degrees of freedom with `df.method = \"%s\"`.",
+                "Can't compute degrees of freedom with the method \"%s\".",
                 "The package `lmerTest` refits the model from its call, which failed.",
                 "This happens when the data or objects used in the call to `lmer()`",
                 "were changed or removed after the model was fitted.",
-                "Refit the model with the current data, or use `df.method = \"wald\"`."
+                "Refit the model with the current data, or use `df.method = \"wald\"` in `tab_model()`",
+                "or `p.val = \"wald\"` in `plot_model()`."
               ),
               ci_method
             )
@@ -163,12 +164,12 @@ tidy_stan_model <- function(model, ci.lvl, tf, type, bpe, show.zeroinf, facets, 
   d2 <- bayestestR::ci(model, ci = p.inner, effects = ty, component = "all")
 
   if (!is.null(tf)) {
-    funtrans <- match.fun(tf)
-
-    d1$CI_low <- funtrans(d1$CI_low)
-    d1$CI_high <- funtrans(d1$CI_high)
-    d2$CI_low <- funtrans(d2$CI_low)
-    d2$CI_high <- funtrans(d2$CI_high)
+    tr1 <- transform_ci(d1$CI_low, d1$CI_low, d1$CI_high, tf, d1$Parameter)
+    d1$CI_low <- tr1$conf.low
+    d1$CI_high <- tr1$conf.high
+    tr2 <- transform_ci(d2$CI_low, d2$CI_low, d2$CI_high, tf, d2$Parameter)
+    d2$CI_low <- tr2$conf.low
+    d2$CI_high <- tr2$conf.high
   }
 
   # bind columns, so we have inner and outer hdi interval

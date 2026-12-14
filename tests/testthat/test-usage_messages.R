@@ -36,37 +36,66 @@ test_that("tab_model() explains failing Satterthwaite df of changed data (#742)"
   skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("lmerTest")
-  assign("data_742", lme4::sleepstudy, envir = globalenv())
-  on.exit(rm("data_742", envir = globalenv()), add = TRUE)
+  data_742 <- lme4::sleepstudy
   m <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = data_742)
   expect_s3_class(
     tab_model(m, df.method = "satterthwaite", file = tempfile(fileext = ".html")),
     "sjTable"
   )
-  assign("data_742", data.frame(x = 1), envir = globalenv())
+  data_742 <- data.frame(x = 1)
   expect_error(
     tab_model(m, df.method = "satterthwaite", file = tempfile(fileext = ".html")),
     "refits the model from its call",
     fixed = TRUE
   )
+  expect_error(
+    plot_model(m, p.val = "satterthwaite"),
+    "p.val\\s+=\\s+\"wald\"",
+    perl = TRUE
+  )
 })
 
 
-test_that("a transformation that swaps confidence limits gives a warning (#943)", {
-  m <- lm(mpg ~ wt + hp, data = mtcars)
+test_that("transformations that make intervals wrong give a warning (#943)", {
+  set.seed(3)
+  d <- data.frame(x = rnorm(30))
+  d$y <- 0.03 * d$x + rnorm(30)
+  m <- lm(y ~ x, data = d)
   expect_warning(
     plot_model(m, transform = "abs"),
-    "swapped\\s+the\\s+confidence\\s+limits"
+    "not\\s+monotone\\s+over\\s+the\\s+confidence\\s+interval"
   )
   expect_warning(
     tab_model(m, transform = "abs", file = tempfile(fileext = ".html")),
-    "swapped\\s+the\\s+confidence\\s+limits"
+    "((Intercept), x)",
+    fixed = TRUE
+  )
+  expect_warning(
+    tab_model(m, transform = "abs", show.std = TRUE, file = tempfile(fileext = ".html")),
+    "not\\s+monotone"
   )
   expect_warning(
     plot_models(m, m, transform = "abs"),
-    "swapped\\s+the\\s+confidence\\s+limits"
+    "not\\s+monotone"
   )
   expect_no_warning(plot_model(m, transform = "exp"))
+  # decreasing transformations reverse the limits, which are put back in order
+  expect_no_warning(p <- plot_model(m, transform = "-"))
+  expect_true(all(p$data$conf.low <= p$data$conf.high))
+  # squaring an interval that lies below zero (function object, as in the issue) is monotone
+  tr <- sjPlot:::transform_ci(-3, -5, -2, function(x) x^2)
+  expect_equal(unlist(tr), c(estimate = 9, conf.low = 4, conf.high = 25))
+})
+
+
+test_that("transform_ci() names coefficients with non-monotone intervals (#943)", {
+  expect_warning(
+    tr <- sjPlot:::transform_ci(c(0.03, -3), c(-0.3, -5), c(0.4, -2), function(x) x^2, c("a", "b")),
+    "(a)",
+    fixed = TRUE
+  )
+  expect_equal(tr$conf.low[2], 4)
+  expect_equal(tr$conf.high[2], 25)
 })
 
 
