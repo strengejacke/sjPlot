@@ -167,7 +167,8 @@ tidy_stan_model <- function(model, ci.lvl, tf, type, bpe, show.zeroinf, facets, 
     tr1 <- transform_ci(d1$CI_low, d1$CI_low, d1$CI_high, tf, d1$Parameter)
     d1$CI_low <- tr1$conf.low
     d1$CI_high <- tr1$conf.high
-    tr2 <- transform_ci(d2$CI_low, d2$CI_low, d2$CI_high, tf, d2$Parameter)
+    # the inner interval lies within the outer one, which is checked above
+    tr2 <- transform_ci(d2$CI_low, d2$CI_low, d2$CI_high, tf, d2$Parameter, warn = FALSE)
     d2$CI_low <- tr2$conf.low
     d2$CI_high <- tr2$conf.high
   }

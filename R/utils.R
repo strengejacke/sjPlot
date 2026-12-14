@@ -499,7 +499,7 @@ plotmath_num <- function(x) {
 # non-monotone transformation (e.g. `function(x) x^2` over an interval that
 # contains zero) gives intervals that do not belong to the estimates, which
 # is reported with a warning that names the coefficients.
-transform_ci <- function(estimate, conf.low, conf.high, tf, term = NULL) {
+transform_ci <- function(estimate, conf.low, conf.high, tf, term = NULL, warn = TRUE) {
   funtrans <- match.fun(tf)
   trans_low <- funtrans(conf.low)
   trans_high <- funtrans(conf.high)
@@ -514,7 +514,7 @@ transform_ci <- function(estimate, conf.low, conf.high, tf, term = NULL) {
   swap <- !non_monotone & !is.na(trans_low) & !is.na(trans_high) & trans_low > trans_high
   low <- ifelse(swap, trans_high, trans_low)
   high <- ifelse(swap, trans_low, trans_high)
-  if (any(non_monotone)) {
+  if (warn && any(non_monotone)) {
     term_names <- if (is.null(term)) which(non_monotone) else as.character(term)[non_monotone]
     insight::format_warning(
       sprintf(
