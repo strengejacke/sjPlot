@@ -17,8 +17,11 @@
 #'     \item{\code{"mean.desc"}}{to order descending by the mean category value of each item,}
 #'     \item{\code{NULL}}{(default) for no sorting.}
 #'   }
-#'   The mean is computed from the category values and their percentages, so it
-#'   requires numeric categories (or factors with numeric levels).
+#'   The mean is computed from the category values and their percentages. For
+#'   factors with non-numeric levels, the position of the level is used. With
+#'   \code{"mean.asc"}, the item with the lowest mean is drawn at the top, as
+#'   the item with the most low answers is with \code{"first.asc"} and
+#'   \code{"last.asc"}.
 #' @param show.axis.prc Logical, if \code{TRUE} (default), the percentage values at the x-axis are shown.
 #' @param show.total logical, if \code{TRUE}, adds total number of cases for each
 #'   group or category to the labels.
@@ -213,11 +216,12 @@ plot_stackfrq <- function(items,
       sort.frq <- "last"
       reverseOrder <- FALSE
     } else if (sort.frq == "mean.asc") {
-      sort.frq <- "mean"
-      reverseOrder <- FALSE
-    } else if (sort.frq == "mean.desc") {
+      # lowest mean at the top, like "first.asc" and "last.asc"
       sort.frq <- "mean"
       reverseOrder <- TRUE
+    } else if (sort.frq == "mean.desc") {
+      sort.frq <- "mean"
+      reverseOrder <- FALSE
     } else {
       sort.frq <- NULL
       reverseOrder <- FALSE
@@ -340,12 +344,15 @@ plot_stackfrq <- function(items,
     item.idx <- as.integer(as.character(mydat$grp))
     all.cats <- sort(unique(mydat$val))
     if (sort.frq == "mean") {
+      # numeric category values, or the level position for text levels
+      cat.values <- suppressWarnings(as.numeric(as.character(mydat$val)))
+      if (anyNA(cat.values) && !anyNA(mydat$val)) cat.values <- as.numeric(as.integer(as.factor(mydat$val)))
       # mean category value of each item, weighted by the category percentages
       cat.prc <- vapply(
         seq_along(dummy),
         function(.i) {
           rows <- item.idx == .i
-          stats::weighted.mean(as.numeric(as.character(mydat$val[rows])), mydat$prc[rows], na.rm = TRUE)
+          stats::weighted.mean(cat.values[rows], mydat$prc[rows], na.rm = TRUE)
         },
         numeric(1)
       )
