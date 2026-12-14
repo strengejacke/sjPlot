@@ -40,7 +40,8 @@ plot_models(
   digits = 2,
   grid = FALSE,
   auto.label = TRUE,
-  prefix.labels = c("none", "varname", "label")
+  prefix.labels = c("none", "varname", "label"),
+  color.by.sign = FALSE
 )
 }
 \arguments{
@@ -167,6 +168,13 @@ controls the threshold coefficients (e.g. \code{"3|4"}).}
 
 \item{show.p}{Logical, adds asterisks that indicate the significance level of
 estimates to the value labels.}
+
+\item{color.by.sign}{Logical, if \code{TRUE}, points and error bars are
+colored by the direction of the estimate (positive or negative) instead of
+by model, as in \code{\link{plot_model}}. The first color of
+\code{colors} is used for negative and the second for positive estimates.
+Models are then distinguished by their position, or by facets when
+\code{grid = TRUE}. Default is \code{FALSE}.}
 
 \item{p.shape}{Logical, if \code{TRUE}, significant levels are distinguished by
 different point shapes and a related legend is plotted. Default
