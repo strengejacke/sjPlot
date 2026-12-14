@@ -70,6 +70,8 @@
 
 * `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels as reference rows when `show.reflvl = TRUE` (#654).
 
+* `plot_model(type = "pred")` sorts the categories of a factor on the x-axis by predicted value when `sort.est = TRUE` (#713).
+
 # sjPlot 2.8.17
 
 ## Bug fixes

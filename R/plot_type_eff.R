@@ -16,6 +16,7 @@ plot_type_eff <- function(
   show.legend,
   dot.size,
   line.size,
+  sort.est = NULL,
   ...
 ) {
   if (missing(facets) || is.null(facets)) {
@@ -51,6 +52,10 @@ plot_type_eff <- function(
 
   if (is.null(dat)) {
     return(NULL)
+  }
+
+  if (isTRUE(sort.est)) {
+    dat <- sort_marginal_effects(dat)
   }
 
   # evaluate dots-arguments
@@ -181,4 +186,28 @@ set_marginal_axis_limits <- function(plot, axis.lim) {
   } else {
     purrr::map(plot, ~ .x + limits)
   }
+}
+
+
+# Reorders the categories of a factor on the x-axis by their mean predicted
+# value (descending). Numeric x-axes are left unchanged.
+sort_marginal_effects <- function(dat) {
+  if (!is.factor(dat$x)) {
+    return(dat)
+  }
+  old.levels <- levels(dat$x)
+  mean.pred <- tapply(dat$predicted, dat$x, mean, na.rm = TRUE)
+  new.levels <- names(sort(mean.pred[old.levels], decreasing = TRUE))
+  dat$x <- factor(dat$x, levels = new.levels)
+  dat <- dat[order(dat$x), , drop = FALSE]
+  rawdata <- attr(dat, "rawdata")
+  if (!is.null(rawdata) && "x" %in% names(rawdata)) {
+    # raw data store the position of each category in the old order
+    rawdata$x <- match(old.levels, new.levels)[rawdata$x]
+    attr(dat, "rawdata") <- rawdata
+  }
+  if (!is.null(attr(dat, "x.axis.labels"))) {
+    attr(dat, "x.axis.labels") <- new.levels
+  }
+  dat
 }
