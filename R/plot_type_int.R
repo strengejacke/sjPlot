@@ -104,12 +104,12 @@ plot_type_int <- function(
     # compute marginal effects for interaction terms
     pred.type <- switch(pred.type, fe = "fixed", re = "random", pred.type)
 
-    dat <- ggeffects::ggpredict(
-      model = model,
-      terms = ia,
-      ci_level = ci.lvl,
-      type = pred.type,
-      ...
+    dots <- list(...)
+    dat <- call_ggeffects(
+      ggeffects::ggpredict,
+      model,
+      list(terms = ia, ci_level = ci.lvl, type = pred.type),
+      dots
     )
 
     # evaluate dots-arguments
@@ -132,6 +132,8 @@ plot_type_int <- function(
     if ("log.y" %in% names(add.args)) {
       log.y <- eval(add.args[["log.y"]])
     }
+    # value of this argument is evaluated in the calling environment
+    fill <- dots[["fill"]]
 
     # select color palette. use a separate variable, so the palette is
     # recomputed for the number of groups of each interaction term
@@ -159,6 +161,8 @@ plot_type_int <- function(
       dot_size = dot.size,
       line_size = line.size
     )
+
+    p <- set_ci_fill(p, fill)
 
     # set axis and plot titles
     if (!is.null(axis.title)) {

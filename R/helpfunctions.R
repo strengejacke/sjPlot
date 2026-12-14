@@ -1,5 +1,87 @@
 # Help-functions
 
+# Sets the fill colour of confidence bands of a plot (or a list of plots)
+# created by ggeffects, independent of the line colours. `fill` has either
+# length one or one colour per group. The number of groups is taken from each
+# plot, because the plots of a list (terms = NULL) can differ.
+set_ci_fill <- function(p, fill) {
+  if (is.null(fill)) {
+    return(p)
+  }
+  if (inherits(p, "ggplot")) {
+    return(set_plot_fill(p, fill, warn = TRUE))
+  }
+  # warn only once
+  for (i in seq_along(p)) {
+    p[[i]] <- set_plot_fill(p[[i]], fill, warn = i == 1)
+  }
+  p
+}
+
+
+set_plot_fill <- function(x, fill, warn = TRUE) {
+  n_groups <- if (is.null(x$data$group)) 1 else dplyr::n_distinct(x$data$group)
+  if (length(fill) == 1) {
+    fill <- rep(fill, n_groups)
+  }
+  if (length(fill) != n_groups) {
+    if (warn) {
+      warning(
+        insight::format_message(
+          sprintf("`fill` must have length 1 or %i (the number of groups). It is ignored.", n_groups)
+        ),
+        call. = FALSE
+      )
+    }
+    return(x)
+  }
+  # plots with a single group use a fixed fill colour, not a mapped aesthetic
+  fixed <- vapply(x$layers, function(l) {
+    inherits(l$geom, "GeomRibbon") && "fill" %in% names(l$aes_params)
+  }, logical(1))
+  if (any(fixed)) {
+    x$layers[[which(fixed)[1]]]$aes_params$fill <- fill[1]
+    return(x)
+  }
+  # ggeffects uses one scale for colour and fill. Adding a fill scale removes
+  # it, so the colour scale is added again with the same colours. Both get name
+  # and labels of the original scale, so that the legends merge
+  shared <- get_shared_scale(x)
+  values <- if (is.null(shared)) NULL else tryCatch(shared$palette(n_groups), error = function(e) NULL)
+  if (is.null(values)) {
+    return(x)
+  }
+  suppressMessages(
+    x +
+      ggplot2::scale_fill_manual(values = fill, name = shared$name, labels = shared$labels, breaks = shared$breaks) +
+      ggplot2::scale_colour_manual(values = values, name = shared$name, labels = shared$labels, breaks = shared$breaks)
+  )
+}
+
+
+# arguments of plot_model() that only change the plot. They are not passed to
+# ggeffects, because it forwards them to predict(), which warns for some models
+plot_only_args <- c("fill", "colour", "alpha", "dodge", "dot.alpha", "log.y")
+
+# calls a ggeffects function with the dots, without the plot-only arguments
+call_ggeffects <- function(fun, model, args, dots) {
+  dots <- dots[!names(dots) %in% plot_only_args]
+  # pass the model as symbol: ggeffects deparses substitute(model)
+  do.call(fun, c(list(model = quote(model)), args, dots))
+}
+
+
+# discrete scale that is shared by the aesthetics colour and fill, or NULL
+get_shared_scale <- function(x) {
+  for (s in x$scales$scales) {
+    if (inherits(s, "ScaleDiscrete") && all(c("colour", "fill") %in% s$aesthetics)) {
+      return(s)
+    }
+  }
+  NULL
+}
+
+
 # evaluates arguments
 get_dot_data <- function(data, dots) {
   # any dots?

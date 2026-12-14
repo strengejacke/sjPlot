@@ -24,28 +24,27 @@ plot_type_eff <- function(
 
   pred.type <- switch(pred.type, fe = "fixed", re = "random", pred.type)
 
+  dots <- list(...)
   if (type == "pred") {
-    dat <- ggeffects::ggpredict(
-      model = model,
-      terms = terms,
-      ci_level = ci.lvl,
-      type = pred.type,
-      ...
+    dat <- call_ggeffects(
+      ggeffects::ggpredict,
+      model,
+      list(terms = terms, ci_level = ci.lvl, type = pred.type),
+      dots
     )
   } else if (type == "emm") {
-    dat <- ggeffects::ggemmeans(
-      model = model,
-      terms = terms,
-      ci_level = ci.lvl,
-      type = pred.type,
-      ...
+    dat <- call_ggeffects(
+      ggeffects::ggemmeans,
+      model,
+      list(terms = terms, ci_level = ci.lvl, type = pred.type),
+      dots
     )
   } else {
-    dat <- ggeffects::ggeffect(
-      model = model,
-      terms = terms,
-      ci_level = ci.lvl,
-      ...
+    dat <- call_ggeffects(
+      ggeffects::ggeffect,
+      model,
+      list(terms = terms, ci_level = ci.lvl),
+      dots
     )
   }
 
@@ -79,6 +78,8 @@ plot_type_eff <- function(
   if ("log.y" %in% names(add.args)) {
     log.y <- eval(add.args[["log.y"]])
   }
+  # value of this argument is evaluated in the calling environment
+  fill <- dots[["fill"]]
 
   # select color palette
   if (geom.colors[1] != "bw") {
@@ -112,6 +113,8 @@ plot_type_eff <- function(
     dot_size = dot.size,
     line_size = line.size
   )
+
+  p <- set_ci_fill(p, fill)
 
   # set axis and plot titles
   if (!is.null(axis.title) && !is.null(terms)) {

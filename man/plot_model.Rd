@@ -330,7 +330,19 @@ controls the threshold coefficients (e.g. \code{"3|4"}).}
 estimates to the value labels.}
 
 \item{show.data}{Logical, for \emph{Marginal Effects} plots, also plots the
-raw data points.}
+raw data points. For count models with an offset written as
+\code{offset(log(<variable>))} in the model formula, fix the variable with
+\code{condition = c(exposure = 1)} to show predicted rates per unit of
+exposure. The raw data are then divided by the exposure as well, so that
+points and line show rates (ggeffects >= 1.3.1, see
+\code{\link[ggeffects]{plot.ggeffects}}). This works only for that form.
+With the \code{offset} argument of the model function (for example
+\code{glm(y ~ x, offset = log(exposure))}) or a pre-logged offset variable
+(\code{offset(log_exposure)}), the predictions are correct for
+\code{glm()}, \code{glm.nb()} and \code{glmmTMB()}, but the raw data are
+rescaled incorrectly. With lme4 2.1-0 and earlier, \code{predict()} of
+\code{lme4::glmer()} ignores an offset given in the \code{offset} argument
+for new data, so the offset must be written in the model formula.}
 
 \item{show.legend}{For \emph{Marginal Effects} plots, shows or hides the
 legend.}
@@ -445,6 +457,14 @@ of supported arguments and their description in detail.
   \item{\code{width}, \code{alpha}, \code{dot.alpha}, \code{dodge} and \code{log.y}}{Passed
     down to \code{\link[ggeffects]{plot.ggeffects}} for \emph{Marginal Effects}
     plots.
+  }
+  \item{\code{colour}}{Alias of \code{colors}. \code{color} is matched
+    partially to \code{colors}.
+  }
+  \item{\code{fill}}{For \emph{Marginal Effects} plots (\code{type = "pred"},
+    \code{"eff"}, \code{"emm"} and \code{"int"}), a character vector with the
+    fill color of the confidence bands, independent of the line colors set
+    by \code{colors}. Use one value, or one value per group.
   }
   \item{\code{show.loess}}{Logical, for diagnostic plot-types \code{"slope"}
     and \code{"resid"}, adds (or hides) a loess-smoothed line to the plot.
