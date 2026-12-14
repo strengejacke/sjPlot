@@ -58,6 +58,7 @@ tab_model(
   string.resp = "Response",
   string.intercept = "(Intercept)",
   string.re = "Random Effects",
+  merge.models = NULL,
   strings = NULL,
   ci.hyphen = "&nbsp;&ndash;&nbsp;",
   minus.sign = "&#45;",
@@ -280,6 +281,15 @@ Default is based on the response scale, e.g. for logistic regression models,
 \item{string.intercept}{Character vector, used as name for the intercept parameter. Default is \code{"(Intercept)"}.}
 
 \item{string.re}{Character vector, used as heading of the random effects section. Default is \code{"Random Effects"}.}
+
+\item{merge.models}{List of integer vectors, indicating which models are
+stacked into one set of columns, e.g. \code{merge.models = list(1:2)} puts
+the terms of the first two models below each other in the columns of the
+first model. Use this to combine univariable models of different
+predictors, or to show univariable models in the same column set. Models
+that are not listed keep their own columns. Only the intercept of the
+first stacked model is shown. Model summaries (R2, number of
+observations, ICC, etc.) are not shown for stacked models.}
 
 \item{strings}{Named character vector, as alternative to arguments like \code{string.ci}
 or \code{string.p} etc. The name (lhs) must be one of the string-indicator from
