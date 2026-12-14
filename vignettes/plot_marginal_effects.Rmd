@@ -157,3 +157,40 @@ plot_model(fit, type = "eff", terms = "c12hour")
 # Interaction terms
 
 Plotting interaction terms are described in a [separate vignette](plot_interactions.html).
+
+# Coefficients and predictions of interaction terms
+
+The coefficients of an interaction model are not the slopes in each group. In `mpg ~ wt * am`, the coefficient of `wt` is the slope for `am = 0`. The slope for `am = 1` is the sum of the coefficients of `wt` and `wt:am`. The plot of the predictions shows these group slopes. The code below computes the slope for each group from the coefficients and from the predictions of `plot_model()`. Both agree.
+
+```{r faq-interaction-slopes}
+m_int <- lm(mpg ~ wt * am, data = mtcars)
+b <- coef(m_int)
+slopes_coef <- c(`am = 0` = unname(b["wt"]), `am = 1` = unname(b["wt"] + b["wt:am"]))
+
+p_int <- plot_model(m_int, type = "pred", terms = c("wt [2, 4]", "am [0, 1]"))
+pred_int <- p_int$data
+slopes_pred <- vapply(
+  split(pred_int$predicted, pred_int$group),
+  function(y) (y[2] - y[1]) / 2,
+  numeric(1)
+)
+
+slopes_coef
+slopes_pred
+```
+
+# Transformed outcomes
+
+The coefficients of a model with a transformed outcome, like `lm(sqrt(y) ~ x)`, are differences on the transformed scale. Applying the inverse transformation to a coefficient or its interval, for example squaring it, does not give a difference on the original scale. `plot_model(type = "est", transform = ...)` applies the function to the estimates and the interval limits separately and warns if this swaps the limits. To show the effect on the original scale, plot predictions. `plot_model(type = "pred")` back-transforms the predictions of the common outcome transformations.
+
+```{r faq-sqrt-outcome}
+set.seed(1)
+x <- rnorm(100)
+y <- (5 + x + rnorm(100, sd = 0.3))^2
+m_sqrt <- lm(sqrt(y) ~ x)
+
+p_sqrt <- plot_model(m_sqrt, type = "pred", terms = "x [-1, 0, 1]")
+p_sqrt
+```
+
+The predictions in `p_sqrt$data` are on the original scale of `y`.

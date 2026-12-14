@@ -205,6 +205,22 @@ plot_model(
 )
 ```
 
+## Where the p-values come from
+
+`plot_model()` takes coefficients, intervals and p-values from `parameters::model_parameters()`. Some model classes have no p-values in their own `summary()`, for example robust linear models from `MASS::rlm()`. For these, the p-values come from a Wald t-distribution with the residual degrees of freedom. `model_parameters()` prints the method, so the approximation can be reported.
+
+```{r faq-rlm-pvalues}
+m_rlm <- MASS::rlm(mpg ~ wt + hp, data = mtcars)
+mp_rlm <- parameters::model_parameters(m_rlm)
+mp_rlm
+
+t_wald <- summary(m_rlm)$coefficients[, "t value"]
+p_wald <- 2 * pt(abs(t_wald), df = nrow(mtcars) - length(coef(m_rlm)), lower.tail = FALSE)
+p_wald
+
+plot_model(m_rlm, show.p = TRUE, show.values = TRUE)
+```
+
 # References
 
 Gelman A (2008) _Scaling regression inputs by dividing by two standard deviations._ Statistics in Medicine 27: 2865–2873.

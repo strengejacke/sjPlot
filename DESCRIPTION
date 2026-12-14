@@ -61,6 +61,7 @@ Suggests:
     MASS,
     nFactors,
     ordinal,
+    patchwork,
     pscl,
     psych,
     rmarkdown,
