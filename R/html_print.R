@@ -588,19 +588,36 @@ tab_model_df <- function(x,
 
   if (!is_empty_list(icc.list) && show.icc) {
 
-    page.content <- paste0(
-      page.content,
-      create_random_effects(
-        rv.len = 1,
-        rv = icc.list,
-        rv.string = "ICC",
-        clean.rv = "icc",
-        var.names = colnames(x),
-        summary.css = summary.css,
-        n.cols = ncol(x),
-        delim = ".adjusted",
-        digits.re = digits.re
-      ))
+    # adjusted ICC and the variance ratio of brms models are different
+    # estimands and get separate rows
+    icc_rows <- list(
+      list(prefix = "icc.adjusted", label = "ICC", delim = ".adjusted"),
+      list(prefix = "icc.decomposed", label = "ICC (variance decomposition)", delim = ".decomposed")
+    )
+
+    for (icc_row in icc_rows) {
+      icc.sub <- purrr::map(icc.list, function(.x) {
+        .x <- .x[names(.x) == icc_row$prefix]
+        if (length(.x) == 0) NULL else .x
+      })
+
+      if (!is_empty_list(icc.sub)) {
+        page.content <- paste0(
+          page.content,
+          create_random_effects(
+            rv.len = 1,
+            rv = icc.sub,
+            rv.string = icc_row$label,
+            clean.rv = "icc",
+            var.names = colnames(x),
+            summary.css = summary.css,
+            n.cols = ncol(x),
+            delim = icc_row$delim,
+            digits.re = digits.re
+          )
+        )
+      }
+    }
 
   }
 
