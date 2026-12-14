@@ -23,3 +23,30 @@ test_that("glmmTMB random effects use the conditional standard deviations", {
     expect_equal(dat$conf.high - dat$estimate, margin)
   }
 })
+
+test_that("group.terms groups random effects of type = 're'", {
+  skip_if_not_installed("lme4")
+  model <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = lme4::sleepstudy)
+  groups <- rep(c("a", "b", "c"), each = 6)
+
+  p <- suppressWarnings(
+    plot_model(model, type = "re", group.terms = groups),
+    classes = "lifecycle_warning_deprecated"
+  )
+  expect_s3_class(p, "ggplot")
+  expect_identical(sort(unique(p$data$group)), c("a", "b", "c"))
+  expect_identical(
+    as.character(p$data$group[match(rownames(lme4::ranef(model)$Subject), p$data$term)]),
+    groups
+  )
+
+  p <- expect_warning(
+    suppressWarnings(
+      plot_model(model, type = "re", group.terms = c(1, 2, 3)),
+      classes = "lifecycle_warning_deprecated"
+    ),
+    "group.terms",
+    fixed = TRUE
+  )
+  expect_true(all(p$data$group %in% c("pos", "neg")))
+})

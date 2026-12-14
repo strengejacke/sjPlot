@@ -191,7 +191,11 @@ Another example for the \emph{iris} dataset would be
 \code{rm.terms}-argument does not apply to \emph{Marginal Effects} plots.}
 
 \item{group.terms}{Numeric vector with group indices, to group coefficients.
-Each group of coefficients gets its own color (see 'Examples').}
+Each group of coefficients gets its own color (see 'Examples'). For
+\code{type = "re"}, \code{group.terms} must have one element per level of
+the grouping factor (in the order of \code{\link[lme4]{ranef}}), and is
+applied to each grouping factor with that number of levels. The argument is
+ignored with a warning if no grouping factor matches.}
 
 \item{order.terms}{Numeric vector, indicating in which order the coefficients
 should be plotted. See examples in
