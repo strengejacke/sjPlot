@@ -41,7 +41,7 @@
 #' @param ... Other arguments, currently passed down to the test statistics functions
 #'        \code{chisq.test()} or \code{fisher.test()}.
 #' @param encoding String, indicating the charset encoding used for variable and
-#'          value labels. Default is \co\code{NULL}, so encoding will be auto-detected
+#'          value labels. Default is \code{NULL}, so encoding will be auto-detected
 #'          depending on your platform (e.g., \code{"UTF-8"} for Unix and \code{"Windows-1252"} for
 #'          Windows OS). Change encoding if specific chars are not properly displayed (e.g. German umlauts).
 #' @param remove.spaces Logical, if \code{TRUE}, leading spaces are removed from all lines in the final string

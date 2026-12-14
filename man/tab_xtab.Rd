@@ -162,12 +162,12 @@ according to the \href{https://www.w3.org/Style/CSS/}{official CSS syntax}.
 See 'Details' or \href{https://strengejacke.github.io/sjPlot/articles/table_css.html}{this package-vignette}.}
 
 \item{encoding}{String, indicating the charset encoding used for variable and
-value labels. Default is \co\code{NULL}, so encoding will be auto-detected
+value labels. Default is \code{NULL}, so encoding will be auto-detected
 depending on your platform (e.g., \code{"UTF-8"} for Unix and \code{"Windows-1252"} for
 Windows OS). Change encoding if specific chars are not properly displayed (e.g. German umlauts).}
 
 \item{file}{Destination file, if the output should be saved as file.
-If \co\code{NULL} (default), the output will be saved as temporary file and
+If \code{NULL} (default), the output will be saved as temporary file and
 opened either in the IDE's viewer pane or the default web browser.}
 
 \item{use.viewer}{Logical, if \code{TRUE}, the HTML table is shown in the IDE's
