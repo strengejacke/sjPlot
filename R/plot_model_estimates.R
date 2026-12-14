@@ -129,6 +129,9 @@ plot_model_estimates <- function(model,
   }
 
 
+  # reference levels get their own group, which is drawn in a neutral color
+  if ("reflvl" %in% names(dat)) dat$group[which(dat$reflvl)] <- "reference"
+
   # make term name categorical, for axis labelling
   dat$term <- as.factor(dat$term)
 

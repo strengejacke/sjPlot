@@ -31,3 +31,32 @@ test_that("show.reflvl uses 1 for exponentiated estimates", {
   p <- suppressWarnings(plot_model(m, show.reflvl = TRUE))
   expect_identical(p$data$estimate[p$data$term == "cyl4"], 1)
 })
+
+test_that("show.reflvl keeps the confidence intervals of the other terms", {
+  d <- mtcars
+  d$cyl <- factor(d$cyl)
+  d$gear <- factor(d$gear)
+  m <- lm(mpg ~ cyl + gear + wt, data = d)
+  ci <- suppressWarnings(plot_model(m)$data)
+
+  p <- plot_model(m, show.reflvl = TRUE)
+  b <- ggplot2::ggplot_build(p)
+  err <- b$data[[which(vapply(p$layers, function(l) inherits(l$geom, "GeomErrorbar"), logical(1)))[1]]]
+  # one bar per coefficient, none with missing limits
+  expect_identical(sum(!is.na(err$ymin) & !is.na(err$ymax)), 5L)
+  # the axis covers all confidence intervals
+  rng <- b$layout$panel_scales_y[[1]]$get_limits()
+  expect_lte(rng[1], min(ci$conf.low))
+  expect_gte(rng[2], max(ci$conf.high))
+})
+
+test_that("show.reflvl draws reference levels in a neutral color", {
+  d <- mtcars
+  d$cyl <- factor(d$cyl)
+  m <- lm(mpg ~ cyl + wt, data = d)
+  p <- plot_model(m, show.reflvl = TRUE)
+  expect_identical(as.character(p$data$group[p$data$term == "cyl4"]), "reference")
+  col <- ggplot2::ggplot_build(p)$data[[1]]
+  pts <- col[col$x == which(levels(p$data$term) == "cyl4"), ]
+  expect_true(all(pts$colour == "grey60"))
+})

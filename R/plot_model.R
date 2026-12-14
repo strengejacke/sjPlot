@@ -215,8 +215,10 @@
 #'   categorical predictor is added to coefficient plots (\code{type = "est"},
 #'   \code{"std"}, \code{"std2"}). The reference level is drawn at the null
 #'   value (0, or 1 if \code{transform = "exp"}) without confidence interval
-#'   and is labelled \code{"ref"} when values are shown. Only supported for
-#'   treatment contrasts.
+#'   and is labelled \code{"ref"} when values are shown, in a neutral color.
+#'   Only supported for treatment contrasts and for predictors that are factors or
+#'   characters in the data; predictors converted in the formula, such as
+#'   \code{factor(cyl)}, get no reference row.
 #' @param show.zeroinf Logical, if \code{TRUE}, shows the zero-inflation part of
 #'   hurdle- or zero-inflated models.
 #' @param vcov.fun Variance-covariance matrix used to compute uncertainty
