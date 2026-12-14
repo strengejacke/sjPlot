@@ -24,6 +24,7 @@ plot_models(
   dot.size = 3,
   line.size = NULL,
   value.size = NULL,
+  value.offset = NULL,
   spacing = 0.4,
   colors = "Set1",
   show.values = FALSE,
@@ -137,6 +138,13 @@ axis positions of the major grid lines.}
 \item{value.size}{Numeric, indicates the size of value labels. Can be used
 for all plot types where the argument \code{show.values} is applicable,
 e.g. \code{value.size = 4}.}
+
+\item{value.offset}{Numeric vector of length one or two, used to adjust the
+position of the value labels when \code{show.values = TRUE}. The first
+element shifts the labels along the estimate axis, the second element
+shifts them away from the dots in the other direction. If only one value is
+given, the second keeps its default. Defaults are \code{0.1} and
+\code{spacing * 1.5}.}
 
 \item{spacing}{Numeric, spacing between the dots and error bars of the
 plotted fitted models. Default is 0.3.}

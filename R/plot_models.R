@@ -16,6 +16,12 @@
 #' @param legend.pval.title Character vector, used as title of the plot legend that
 #'   indicates the p-values. Default is \code{"p-level"}. Only applies if
 #'   \code{p.shape = TRUE}.
+#' @param value.offset Numeric vector of length one or two, used to adjust the
+#'   position of the value labels when \code{show.values = TRUE}. The first
+#'   element shifts the labels along the estimate axis, the second element
+#'   shifts them away from the dots in the other direction. If only one value is
+#'   given, the second keeps its default. Defaults are \code{0.1} and
+#'   \code{spacing * 1.5}.
 #' @param spacing Numeric, spacing between the dots and error bars of the
 #'   plotted fitted models. Default is 0.3.
 #' @param p.shape Logical, if \code{TRUE}, significant levels are distinguished by
@@ -88,6 +94,7 @@ plot_models <- function(
   dot.size = 3,
   line.size = NULL,
   value.size = NULL,
+  value.offset = NULL,
   spacing = 0.4,
   colors = "Set1",
   show.values = FALSE,
@@ -340,12 +347,17 @@ plot_models <- function(
   # add value labels
 
   if (show.values) {
+    # offset of the labels: horizontal (along the estimates), vertical (above the dots)
+    offset <- c(0.1, spacing * 1.5)
+    n_offset <- min(2, length(value.offset))
+    offset[seq_len(n_offset)] <- value.offset[seq_len(n_offset)]
+
     p <- p +
       ggplot2::geom_text(
         ggplot2::aes(label = .data$p.label),
         position = ggplot2::position_dodge(spacing),
-        vjust = spacing * -1.5,
-        hjust = -.1,
+        vjust = -offset[2],
+        hjust = -offset[1],
         show.legend = FALSE,
         size = value.size
       )
