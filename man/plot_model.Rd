@@ -37,6 +37,7 @@ plot_model(
   show.data = FALSE,
   show.legend = TRUE,
   show.zeroinf = TRUE,
+  show.simplex = TRUE,
   value.offset = NULL,
   value.size,
   jitter = NULL,
@@ -337,6 +338,10 @@ legend.}
 
 \item{show.zeroinf}{Logical, if \code{TRUE}, shows the zero-inflation part of
 hurdle- or zero-inflated models.}
+
+\item{show.simplex}{Logical, if \code{TRUE} (default), shows the simplex
+parameters of monotonic effects (\code{brms::mo()}) in an own facet. Use
+\code{show.simplex = FALSE} to remove them from the plot.}
 
 \item{value.offset}{Numeric, offset for text labels to adjust their position
 relative to the dots or lines.}

@@ -29,6 +29,7 @@ plot_type_est <- function(
   bpe.color,
   facets,
   show.zeroinf,
+  show.simplex = TRUE,
   p.threshold,
   p.val,
   vcov.fun,
@@ -73,6 +74,18 @@ plot_type_est <- function(
 
   if (inherits(model, "brmsfit")) {
     dat$term <- gsub("^b_", "", dat$term)
+  }
+
+  # remove simplex parameters of monotonic effects, if requested
+
+  if (!isTRUE(show.simplex)) {
+    is_simplex <- startsWith(dat$term, "simo_mo")
+    if (any(is_simplex)) {
+      dat <- dat[!is_simplex, , drop = FALSE]
+      if (obj_has_name(dat, "wrap.facet") && dplyr::n_distinct(dat$wrap.facet, na.rm = TRUE) < 2) {
+        dat$wrap.facet <- NULL
+      }
+    }
   }
 
   # check if facet groups need to be replaced with title

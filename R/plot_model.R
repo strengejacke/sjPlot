@@ -213,6 +213,9 @@
 #'   legend.
 #' @param show.zeroinf Logical, if \code{TRUE}, shows the zero-inflation part of
 #'   hurdle- or zero-inflated models.
+#' @param show.simplex Logical, if \code{TRUE} (default), shows the simplex
+#'   parameters of monotonic effects (\code{brms::mo()}) in an own facet. Use
+#'   \code{show.simplex = FALSE} to remove them from the plot.
 #' @param vcov.fun Variance-covariance matrix used to compute uncertainty
 #'   estimates (e.g., for robust standard errors). This argument accepts a
 #'   covariance matrix, a function which returns a covariance matrix, or a
@@ -502,6 +505,7 @@ plot_model <- function(model,
                        show.data = FALSE,
                        show.legend = TRUE,
                        show.zeroinf = TRUE,
+                       show.simplex = TRUE,
                        value.offset = NULL,
                        value.size,
                        jitter = NULL,
@@ -649,6 +653,7 @@ plot_model <- function(model,
       bpe.color = bpe.color,
       facets = grid,
       show.zeroinf = show.zeroinf,
+      show.simplex = show.simplex,
       p.threshold = p.threshold,
       p.val = p.val,
       vcov.fun = vcov.fun,
