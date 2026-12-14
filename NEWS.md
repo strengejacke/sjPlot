@@ -2,6 +2,8 @@
 
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
+* Documented how to get `tab_model()` and the other `tab_*()` tables into Word through the `file` argument (#684).
+
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
 
 * Added `digits` to `plot_xtab()` and `plot_grpfrq()` for the decimals of percentage labels (#809).
