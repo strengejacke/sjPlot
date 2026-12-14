@@ -21,7 +21,7 @@ knitr::opts_chunk$set(
   message = FALSE
 )
 
-m1 <- m2 <- NULL
+m1 <- m2 <- m3 <- NULL
 
 if (!requireNamespace("insight", quietly = TRUE) ||
     !requireNamespace("httr", quietly = TRUE) ||
@@ -35,9 +35,10 @@ if (!requireNamespace("insight", quietly = TRUE) ||
   library(brms)
   m1 <- tryCatch(insight::download_model("brms_zi_2"), error = function(e) NULL)
   m2 <- tryCatch(insight::download_model("brms_mv_3"), error = function(e) NULL)
+  m3 <- tryCatch(insight::download_model("brms_mixed_1"), error = function(e) NULL)
 }
 
-if (is.null(m1) || is.null(m2)) {
+if (is.null(m1) || is.null(m2) || is.null(m3)) {
   knitr::opts_chunk$set(eval = FALSE)
 }
 ```
@@ -100,3 +101,12 @@ When both multivariate and univariate response models are displayed in one table
 ```{r}
 tab_model(m1, m2)
 ``` 
+
+## Random effects: variances instead of standard deviations
+
+`summary()` of a brms model reports the standard deviations of the group-level effects. `tab_model()` reports variance components that it computes with `insight::get_variance()`: the residual variance (sigma^2), the random intercept variance (tau00), random slope variances (tau11), their correlations (rho01) and the ICC. sigma^2 is the residual variance for Gaussian models. For other families, `insight::get_variance()` returns the distribution-specific variance, for example pi^2 / 3 for a logit link, because no residual variance exists. These values are not posterior summaries of the model parameters, and `tab_model()` has no argument to switch to standard deviations. `tab_model()` reports posterior medians, and `summary()` reports posterior means. Use `bpe = "mean"` in `tab_model()` to reproduce the estimates of `summary()`. The standard deviations and correlations with their intervals come from `parameters::model_parameters()`.
+
+```{r faq-brms-variances}
+tab_model(m3)
+parameters::model_parameters(m3, effects = "all")
+```
