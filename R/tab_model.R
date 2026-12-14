@@ -1503,7 +1503,9 @@ format_p_values <- function(dat, p.style, digits.p, emph.p, p.threshold) {
 latent_residual_variance <- function(model, default) {
   link <- tryCatch(stats::family(model)$link, error = function(e) NULL)
   if (!isTRUE(insight::model_info(model)$is_binomial) || is.null(link)) {
-    insight::format_warning("`icc.latent = TRUE` is only used for binomial models. Using the default residual variance.")
+    insight::format_warning(
+      "`icc.latent = TRUE` is only used for binomial models. Using the default residual variance."
+    )
     return(default)
   }
   switch(
@@ -1512,7 +1514,9 @@ latent_residual_variance <- function(model, default) {
     probit = 1,
     cloglog = pi^2 / 6,
     {
-      insight::format_warning("`icc.latent = TRUE` requires a logit, probit or cloglog link. Using the default residual variance.")
+      insight::format_warning(
+        "`icc.latent = TRUE` requires a logit, probit or cloglog link. Using the default residual variance."
+      )
       default
     }
   )
