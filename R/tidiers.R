@@ -6,9 +6,18 @@ tidy_model <- function(
   if (!is.logical(standardize) && standardize == "") standardize <- NULL
   if (is.logical(standardize) && standardize == FALSE) standardize <- NULL
 
-  # methods of effectsize::standardize_parameters() that do not refit the model
+  # methods of parameters::standardize_parameters() that do not refit the model
   std_post <- NULL
   if (is.character(standardize) && standardize %in% c("posthoc", "smart", "basic", "pseudo")) {
+    if (!isTRUE(std.response)) {
+      insight::format_error(sprintf(
+        paste(
+          "`std.response = FALSE` is not supported for `show.std = \"%s\"`.",
+          "Use `show.std = \"std\"` or `\"std2\"` to keep the response unstandardized."
+        ),
+        standardize
+      ))
+    }
     std_post <- standardize
     standardize <- NULL
   }
@@ -65,9 +74,19 @@ tidy_model <- function(
     }
 
     if (has_robust) {
-      model_params <- parameters::model_parameters(model, ci = ci.lvl, component = component, bootstrap = bootstrap, iterations = iterations, vcov = robust$vcov.fun, vcov_args = robust$vcov.args, ci_method = ci_method, p_adjust = p_adjust, effects = "fixed", keep = keep, drop = drop, standardize = std_post, verbose = FALSE)
+      model_params <- parameters::model_parameters(
+        model, ci = ci.lvl, component = component, bootstrap = bootstrap,
+        iterations = iterations, vcov = robust$vcov.fun, vcov_args = robust$vcov.args,
+        ci_method = ci_method, p_adjust = p_adjust, effects = "fixed", keep = keep,
+        drop = drop, standardize = std_post, verbose = FALSE
+      )
     } else {
-      model_params <- parameters::model_parameters(model, ci = ci.lvl, component = component, bootstrap = bootstrap, iterations = iterations, ci_method = ci_method, p_adjust = p_adjust, effects = "fixed", keep = keep, drop = drop, standardize = std_post, verbose = FALSE)
+      model_params <- parameters::model_parameters(
+        model, ci = ci.lvl, component = component, bootstrap = bootstrap,
+        iterations = iterations, ci_method = ci_method, p_adjust = p_adjust,
+        effects = "fixed", keep = keep, drop = drop, standardize = std_post,
+        verbose = FALSE
+      )
     }
     out <- insight::standardize_names(model_params, style = "broom")
 

@@ -210,8 +210,9 @@
 #'   (same effect as \code{show.std = "std"}). The methods \code{"posthoc"},
 #'   \code{"smart"}, \code{"basic"} and \code{"pseudo"} do not refit the model.
 #'   They standardize the coefficients with
-#'   \code{\link[effectsize]{standardize_parameters}}, see its \code{method}
-#'   argument. These methods keep the standardized coefficients of models with
+#'   \code{\link[parameters]{standardize_parameters}}, see its \code{method}
+#'   argument. \code{std.response = FALSE} is not supported for these
+#'   methods. These methods keep the standardized coefficients of models with
 #'   interactions comparable to the raw coefficients. Use \code{show.std = NULL}
 #'   (default) or \code{show.std = FALSE}, if no standardization is required.
 #' }
@@ -518,12 +519,12 @@ tab_model <- function(
       if (!is.null(show.std) && !is.stan(model)) {
         std_method <- switch(
           show.std,
-          "std" = "refit",
-          "std2" = "2sd",
-          "posthoc" = ,
-          "smart" = ,
-          "basic" = ,
-          "pseudo" = show.std,
+          std = "refit",
+          std2 = "2sd",
+          posthoc = ,
+          smart = ,
+          basic = ,
+          pseudo = show.std,
           ""
         )
         tmp_dat <- tidy_model(

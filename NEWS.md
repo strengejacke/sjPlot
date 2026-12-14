@@ -1,6 +1,6 @@
 # sjPlot 2.9.0
 
-* `tab_model(show.std = )` accepts the `effectsize` methods `"posthoc"`, `"smart"`, `"basic"` and `"pseudo"`, which standardize coefficients without refitting the model (#767).
+* `tab_model(show.std = )` accepts the `parameters::standardize_parameters()` methods `"posthoc"`, `"smart"`, `"basic"` and `"pseudo"`, which standardize coefficients without refitting the model (#767).
 
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
