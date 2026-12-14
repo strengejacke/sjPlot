@@ -1,6 +1,6 @@
 # sjPlot 2.9.0
 
-* `tab_model()` no longer shows variance components and ICC for multivariate `brms` models whose variances `insight::get_variance()` cannot compute. The fallback `performance::variance_decomposition()` pooled the responses and printed negative variances (#677).
+* `tab_model()` no longer shows variance components and ICC for `brms` models whose variances `insight::get_variance()` cannot compute (multivariate, ordinal and zero-inflated models). The fallback `performance::variance_decomposition()` returned variances of the posterior predictive distribution, which are not random effect variances. For multivariate models it also pooled the responses and printed negative variances (#677).
 
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 

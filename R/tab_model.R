@@ -687,30 +687,17 @@ tab_model <- function(
       }
 
 
-      vars <- vars_brms <- NULL
+      vars <- NULL
 
       # extract variance components ----
 
       if ((show.icc || show.re.var || show.r2) && is_mixed_model(model)) {
         if (inherits(model, "brmsfit")) {
           vars <- suppressWarnings(insight::get_variance(model))
-          if (is.null(vars) && insight::is_multivariate(model)) {
+          if (is.null(vars)) {
             insight::format_alert(
-              "Variance components of multivariate `brms` models are not shown, because they cannot be computed for each response."
+              "Variance components and ICC of `brms` models are not shown, because `insight::get_variance()` cannot compute them for this model (multivariate responses, ordinal or zero-inflated families)."
             )
-          } else if (is.null(vars)) {
-            vars_brms <- tryCatch(
-              {
-                performance::variance_decomposition(model)
-              },
-              error = function(e) {
-                NULL
-              }
-            )
-            if (!is.null(vars_brms)) {
-              vars$var.intercept <- attr(vars_brms, "var_rand_intercept")
-              vars$var.residual <- attr(vars_brms, "var_residual")
-            }
           }
         } else {
           vars <- suppressWarnings(insight::get_variance(model))
@@ -727,11 +714,7 @@ tab_model <- function(
       icc <- NULL
 
       if (show.icc && is_mixed_model(model) && !is.null(vars) && !all(is.na(vars))) {
-        if (inherits(model, "brmsfit") && !is.null(vars_brms)) {
-          icc <- list(icc.adjusted = vars_brms$ICC_decomposed)
-        } else {
-          icc <- list(icc.adjusted = vars$var.random / (vars$var.random + vars$var.residual))
-        }
+        icc <- list(icc.adjusted = vars$var.random / (vars$var.random + vars$var.residual))
       }
 
       # Add r-squared statistic ----
