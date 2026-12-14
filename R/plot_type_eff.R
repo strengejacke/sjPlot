@@ -113,40 +113,43 @@ plot_type_eff <- function(
     line_size = line.size
   )
 
-  # set axis and plot titles
-  if (!is.null(axis.title) && !is.null(terms)) {
-    if (length(axis.title) > 1) {
-      p <- p + ggplot2::labs(x = axis.title[1], y = axis.title[2])
-    } else {
-      p <- p + ggplot2::labs(y = axis.title)
+  # set axis and plot titles. If several plots are returned (no `terms`),
+  # `title` may have one element per plot, and `axis.title` may be a list
+  # with one element per plot.
+  if (inherits(p, "ggplot")) {
+    if (!is.null(axis.title)) {
+      axis.title <- unlist(axis.title, use.names = FALSE)
+      p <- p + .axis_title_labs(axis.title)
     }
-  } else if (!is.null(axis.title) && is.null(terms)) {
-    if (length(axis.title) > 1) {
-      p <- if (inherits(p, "ggplot")) {
-        p + ggplot2::labs(x = axis.title[1], y = axis.title[2])
-      } else {
-        purrr::map(
-          p,
-          ~ .x + ggplot2::labs(x = axis.title[1], y = axis.title[2])
-        )
-      }
-    } else {
-      p <- if (inherits(p, "ggplot")) {
-        p + ggplot2::labs(y = axis.title)
-      } else {
-        purrr::map(p, ~ .x + ggplot2::labs(y = axis.title))
-      }
+    if (!is.null(title)) {
+      p <- p + ggplot2::ggtitle(title[1])
     }
-  }
-
-  # set axis and plot titles
-  if (!is.null(title) && !is.null(terms)) {
-    p <- p + ggplot2::ggtitle(title)
-  } else if (!is.null(title) && is.null(terms)) {
-    p <- if (inherits(p, "ggplot")) {
-      p + ggplot2::ggtitle(title)
-    } else {
-      purrr::map(p, ~ .x + ggplot2::ggtitle(title))
+  } else {
+    n.plots <- length(p)
+    if (!is.null(axis.title)) {
+      if (!is.list(axis.title)) {
+        axis.title <- list(axis.title)
+      }
+      if (!length(axis.title) %in% c(1, n.plots)) {
+        insight::format_error(sprintf(
+          "`axis.title` must be a character vector or a list with 1 or %i elements (one per plot), not %i.",
+          n.plots,
+          length(axis.title)
+        ))
+      }
+      axis.title <- rep_len(axis.title, n.plots)
+      p <- purrr::map2(p, axis.title, ~ .x + .axis_title_labs(.y))
+    }
+    if (!is.null(title)) {
+      if (!length(title) %in% c(1, n.plots)) {
+        insight::format_error(sprintf(
+          "`title` must have 1 or %i elements (one per plot), not %i.",
+          n.plots,
+          length(title)
+        ))
+      }
+      title <- rep_len(title, n.plots)
+      p <- purrr::map2(p, title, ~ .x + ggplot2::ggtitle(.y))
     }
   }
 
@@ -180,5 +183,13 @@ set_marginal_axis_limits <- function(plot, axis.lim) {
     plot + limits
   } else {
     purrr::map(plot, ~ .x + limits)
+  }
+}
+
+.axis_title_labs <- function(axis.title) {
+  if (length(axis.title) > 1) {
+    ggplot2::labs(x = axis.title[1], y = axis.title[2])
+  } else {
+    ggplot2::labs(y = axis.title)
   }
 }
