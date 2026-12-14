@@ -13,8 +13,15 @@
 #'     \item{\code{"first.desc"}}{to order descending by lowest count of first category,}
 #'     \item{\code{"last.asc"}}{to order ascending by lowest count of last category,}
 #'     \item{\code{"last.desc"}}{to order descending by lowest count of last category,}
+#'     \item{\code{"mean.asc"}}{to order ascending by the mean category value of each item,}
+#'     \item{\code{"mean.desc"}}{to order descending by the mean category value of each item,}
 #'     \item{\code{NULL}}{(default) for no sorting.}
 #'   }
+#'   The mean is computed from the category values and their percentages. For
+#'   factors with non-numeric levels, the position of the level is used. With
+#'   \code{"mean.asc"}, the item with the lowest mean is drawn at the top, as
+#'   the item with the most low answers is with \code{"first.asc"} and
+#'   \code{"last.asc"}.
 #' @param show.axis.prc Logical, if \code{TRUE} (default), the percentage values at the x-axis are shown.
 #' @param show.total logical, if \code{TRUE}, adds total number of cases for each
 #'   group or category to the labels.
@@ -208,6 +215,13 @@ plot_stackfrq <- function(items,
     } else if (sort.frq == "last.desc") {
       sort.frq <- "last"
       reverseOrder <- FALSE
+    } else if (sort.frq == "mean.asc") {
+      # lowest mean at the top, like "first.asc" and "last.asc"
+      sort.frq <- "mean"
+      reverseOrder <- TRUE
+    } else if (sort.frq == "mean.desc") {
+      sort.frq <- "mean"
+      reverseOrder <- FALSE
     } else {
       sort.frq <- NULL
       reverseOrder <- FALSE
@@ -329,12 +343,27 @@ plot_stackfrq <- function(items,
     # categories. items that lack this category have a percentage of zero
     item.idx <- as.integer(as.character(mydat$grp))
     all.cats <- sort(unique(mydat$val))
-    sort.cat <- if (sort.frq == "first") all.cats[1] else all.cats[length(all.cats)]
-    cat.prc <- vapply(
-      seq_along(dummy),
-      function(.i) sum(mydat$prc[item.idx == .i & mydat$val == sort.cat], na.rm = TRUE),
-      numeric(1)
-    )
+    if (sort.frq == "mean") {
+      # numeric category values, or the level position for text levels
+      cat.values <- suppressWarnings(as.numeric(as.character(mydat$val)))
+      if (anyNA(cat.values) && !anyNA(mydat$val)) cat.values <- as.numeric(as.integer(as.factor(mydat$val)))
+      # mean category value of each item, weighted by the category percentages
+      cat.prc <- vapply(
+        seq_along(dummy),
+        function(.i) {
+          rows <- item.idx == .i
+          stats::weighted.mean(cat.values[rows], mydat$prc[rows], na.rm = TRUE)
+        },
+        numeric(1)
+      )
+    } else {
+      sort.cat <- if (sort.frq == "first") all.cats[1] else all.cats[length(all.cats)]
+      cat.prc <- vapply(
+        seq_along(dummy),
+        function(.i) sum(mydat$prc[item.idx == .i & mydat$val == sort.cat], na.rm = TRUE),
+        numeric(1)
+      )
+    }
     facord <- order(cat.prc)
 
     # create dummy vectors from 1 to itemlength

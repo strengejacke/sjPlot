@@ -70,6 +70,8 @@
 
 * `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels as reference rows when `show.reflvl = TRUE` (#654).
 
+* `plot_stackfrq()` can sort items by their mean category value with `sort.frq = "mean.asc"` or `"mean.desc"` (#533).
+
 # sjPlot 2.8.17
 
 ## Bug fixes
