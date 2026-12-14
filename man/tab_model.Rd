@@ -41,6 +41,7 @@ tab_model(
   bootstrap = FALSE,
   iterations = 1000,
   seed = NULL,
+  avg.component = c("conditional", "full"),
   vcov.fun = NULL,
   vcov.args = NULL,
   string.pred = "Predictors",
@@ -147,6 +148,13 @@ for mixed models. See \code{\link[insight]{get_variance}} for details.}
 
 \item{show.ngroups}{Logical, if \code{TRUE}, shows number of random effects groups
 for mixed models.}
+
+\item{avg.component}{Character, for model-averaged models from
+\code{MuMIn::model.avg()} (class \code{averaging}), selects which
+coefficients are shown. \code{"conditional"} (default) shows the
+conditional (subset) average, \code{"full"} shows the full average, in
+which a coefficient is set to zero in models that do not contain it. See
+\code{\link[parameters]{model_parameters}} for details.}
 
 \item{show.fstat}{Logical, if \code{TRUE}, the F-statistic and its degrees of
 freedom for each model are printed in the table summary. This option is

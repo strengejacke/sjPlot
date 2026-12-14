@@ -1,7 +1,8 @@
 tidy_model <- function(
   model, ci.lvl, tf, type, bpe, robust, facets, show.zeroinf, p.val = NULL,
   standardize = FALSE, bootstrap = FALSE, iterations = 1000, seed = NULL,
-  p_adjust = NULL, keep = NULL, drop = NULL, std.response = TRUE, ...) {
+  p_adjust = NULL, keep = NULL, drop = NULL, std.response = TRUE,
+  avg.component = "conditional", ...) {
 
   if (!is.logical(standardize) && standardize == "") standardize <- NULL
   if (is.logical(standardize) && standardize == FALSE) standardize <- NULL
@@ -26,6 +27,9 @@ tidy_model <- function(
       component <- "all"
     } else {
       component <- "conditional"
+    }
+    if (inherits(model, "averaging")) {
+      component <- avg.component
     }
 
     has_robust <- !insight::is_empty_object(insight::compact_list(robust))
