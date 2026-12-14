@@ -112,6 +112,12 @@
 #' @param minus.sign string, indicating the minus sign for negative numbers.
 #'    May be an HTML entity. See 'Examples'.
 #' @param emph.p Logical, if \code{TRUE}, significant p-values are shown bold faced.
+#' @param emph.ci Logical, if \code{TRUE}, estimates of Bayesian models are
+#'    shown bold faced when their credible interval (the outer interval set by
+#'    \code{ci.lvl}) excludes the null value. The null value is 0, or the
+#'    transformed zero if \code{transform} is set (1 for \code{"exp"}, 0.5 for
+#'    \code{"plogis"}). This is the counterpart of \code{emph.p} for models without
+#'    p-values. Has no effect on other models.
 #' @param digits Amount of decimals for estimates
 #' @param digits.p Amount of decimals for p-values
 #' @param digits.rsq Amount of decimals for r-squared values
@@ -325,6 +331,7 @@ tab_model <- function(
   digits.rsq = 3,
   digits.re = 2,
   emph.p = TRUE,
+  emph.ci = FALSE,
   p.val = NULL,
   df.method = NULL,
   p.style = c("numeric", "stars", "numeric_stars", "scientific", "scientific_stars"),
@@ -347,6 +354,9 @@ tab_model <- function(
 
   if (!is.null(p.val)) {
     p.val <- match.arg(p.val, choices = c("wald", "profile", "kenward", "kr", "satterthwaite", "ml1", "betwithin", "residual", "normal"))
+  }
+  if (!is.logical(emph.ci) || length(emph.ci) != 1L || is.na(emph.ci)) {
+    insight::format_error("`emph.ci` must be `TRUE` or `FALSE`.")
   }
   p.style <- match.arg(p.style)
   prefix.labels <- match.arg(prefix.labels)
@@ -491,6 +501,15 @@ tab_model <- function(
       }
 
 
+      # Bayesian estimates whose credible interval excludes the null value.
+      # The null value is the transformed zero (1 for "exp", 0.5 for "plogis").
+
+      emph.rows <- NULL
+      if (isTRUE(emph.ci) && is.stan(model) && all(c("conf.low", "conf.high") %in% names(dat))) {
+        null.value <- if (is.null(transform)) 0 else match.fun(transform)(0)
+        emph.rows <- !is.na(dat$conf.low) & (dat$conf.low > null.value | dat$conf.high < null.value)
+      }
+
       # merge CI columns
 
       if (all(c("conf.low", "conf.high") %in% names(dat))) {
@@ -600,6 +619,13 @@ tab_model <- function(
       dat <- dat |>
         purrr::map_if(is.numeric, format_number) |>
         as.data.frame(stringsAsFactors = FALSE)
+
+      # bold face estimates, see emph.rows above
+
+      est.col <- string_starts_with("estimate", x = colnames(dat))
+      if (!is.null(emph.rows) && length(est.col) == 1L) {
+        dat[[est.col]][emph.rows] <- sprintf("<strong>%s</strong>", dat[[est.col]][emph.rows])
+      }
 
 
       # remove 2nd HDI if requested ----
