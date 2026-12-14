@@ -55,6 +55,9 @@
 #' @param show.est Logical, if \code{TRUE}, the estimates are printed.
 #' @param show.zeroinf Logical, if \code{TRUE} and model has a zero-inflated
 #'    model part, this is also printed to the table.
+#' @param show.simplex Logical, if \code{TRUE} (default), the simplex parameters
+#'    of monotonic effects of \code{brms} models (\code{brms::mo()}) are printed.
+#'    Use \code{show.simplex = FALSE} to remove them from the table.
 #' @param show.re.var Logical, if \code{TRUE}, prints the random effect variances
 #'    for mixed models. See \code{\link[insight]{get_variance}} for details.
 #' @param show.icc Logical, if \code{TRUE}, prints the intraclass correlation
@@ -249,6 +252,7 @@ tab_model <- function(
   show.df = FALSE,
 
   show.zeroinf = TRUE,
+  show.simplex = TRUE,
   show.r2 = TRUE,
   show.icc = TRUE,
   show.re.var = TRUE,
@@ -810,6 +814,12 @@ tab_model <- function(
       if (inherits(model, "brmsfit")) {
         dat$term <- gsub("^b_", "", dat$term)
         if (!is.null(zidat)) zidat$term <- gsub("^b_", "", zidat$term)
+      }
+
+      # remove simplex parameters of monotonic effects, if requested
+
+      if (!isTRUE(show.simplex)) {
+        dat <- dat[!startsWith(as.character(dat$term), "simo_"), , drop = FALSE]
       }
 
 

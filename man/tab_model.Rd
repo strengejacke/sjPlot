@@ -18,6 +18,7 @@ tab_model(
   show.stat = FALSE,
   show.df = FALSE,
   show.zeroinf = TRUE,
+  show.simplex = TRUE,
   show.r2 = TRUE,
   show.icc = TRUE,
   show.re.var = TRUE,
@@ -134,6 +135,10 @@ These df-values are printed. See \code{\link[parameters]{p_value}} for details.}
 
 \item{show.zeroinf}{Logical, if \code{TRUE} and model has a zero-inflated
 model part, this is also printed to the table.}
+
+\item{show.simplex}{Logical, if \code{TRUE} (default), the simplex parameters
+of monotonic effects of \code{brms} models (\code{brms::mo()}) are printed.
+Use \code{show.simplex = FALSE} to remove them from the table.}
 
 \item{show.r2}{Logical, if \code{TRUE}, the r-squared value is also printed.
 Depending on the model, these might be pseudo-r-squared values, or Bayesian
