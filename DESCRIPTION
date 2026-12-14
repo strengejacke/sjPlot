@@ -50,6 +50,7 @@ Suggests:
     cluster,
     cowplot,
     effects,
+    marginaleffects,
     haven,
     GPArotation,
     ggrepel,

@@ -18,6 +18,7 @@ tab_model(
   show.stat = FALSE,
   show.df = FALSE,
   show.zeroinf = TRUE,
+  show.ame = FALSE,
   show.r2 = TRUE,
   show.icc = TRUE,
   show.re.var = TRUE,
@@ -122,6 +123,15 @@ See 'Details'.}
 standardized if standardized coefficients are requested. Setting both
 \code{std.response = TRUE} and \code{show.std = TRUE} will behave as if
 the complete data was standardized before fitting the model.}
+
+\item{show.ame}{Logical, if \code{TRUE}, adds a column with average marginal
+effects (AME) and their confidence intervals, computed with
+\code{marginaleffects::avg_slopes()}. For logistic models, AMEs are
+average changes in predicted probability. For categorical predictors, the
+AME is the average difference to the reference level. For mixed models,
+random effects are set to zero (\code{re.form = NA}). Terms without a
+matching coefficient, e.g. interaction terms, have no AME. Requires the
+\pkg{marginaleffects} package. Not available for Bayesian models.}
 
 \item{show.p}{Logical, if \code{TRUE}, p-values are also printed.}
 

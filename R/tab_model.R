@@ -70,6 +70,14 @@
 #' @param show.std Indicates whether standardized beta-coefficients should
 #'    also printed, and if yes, which type of standardization is done.
 #'    See 'Details'.
+#' @param show.ame Logical, if \code{TRUE}, adds a column with average marginal
+#'    effects (AME) and their confidence intervals, computed with
+#'    \code{marginaleffects::avg_slopes()}. For logistic models, AMEs are
+#'    average changes in predicted probability. For categorical predictors, the
+#'    AME is the average difference to the reference level. For mixed models,
+#'    random effects are set to zero (\code{re.form = NA}). Terms without a
+#'    matching coefficient, e.g. interaction terms, have no AME. Requires the
+#'    \pkg{marginaleffects} package. Not available for Bayesian models.
 #' @param show.p Logical, if \code{TRUE}, p-values are also printed.
 #' @param show.se Logical, if \code{TRUE}, the standard errors are
 #'   also printed. If robust standard errors are required, use arguments
@@ -249,6 +257,7 @@ tab_model <- function(
   show.df = FALSE,
 
   show.zeroinf = TRUE,
+  show.ame = FALSE,
   show.r2 = TRUE,
   show.icc = TRUE,
   show.re.var = TRUE,
@@ -405,6 +414,11 @@ tab_model <- function(
 
   copos <- which("std.ci" == col.order)
   if (!sjmisc::is_empty(copos)) col.order[copos] <- "std.conf.int"
+
+  # columns with average marginal effects
+  if (isTRUE(show.ame) && !("ame" %in% col.order)) {
+    col.order <- append(col.order, c("ame", "ame.conf.int"), after = max(match("std.p", col.order, nomatch = 0), match("p", col.order, nomatch = 0)))
+  }
 
   copos <- which("p" == col.order)
   if (!sjmisc::is_empty(copos)) col.order[copos] <- "p.value"
@@ -563,6 +577,17 @@ tab_model <- function(
           dat <- dat |>
             dplyr::select(-.data$std.statistic, -.data$std.p.value)
         }
+      }
+
+      # average marginal effects ----
+
+      if (isTRUE(show.ame) && !is.stan(model)) {
+        ame <- ame_table(model, ci.lvl)
+        pos <- match(dat$term, ame$term)
+        dat$ame <- format_number(ame$estimate[pos])
+        dat$ame.conf.int <- format_ci(ame$conf.low[pos], ame$conf.high[pos])
+        dat$ame[is.na(pos)] <- NA_character_
+        dat$ame.conf.int[is.na(pos)] <- NA_character_
       }
 
       # format p values for unstandardized model
@@ -1194,6 +1219,12 @@ tab_model <- function(
     pos <- grep("^std.conf.int", x)
     if (!sjmisc::is_empty(pos)) x <- string.std_ci
 
+    pos <- grep("^ame_", x)
+    if (!sjmisc::is_empty(pos)) x <- "AME"
+
+    pos <- grep("^ame.conf.int", x)
+    if (!sjmisc::is_empty(pos)) x <- "AME CI"
+
     pos <- grep("^p.value", x)
     if (!sjmisc::is_empty(pos)) x <- string.p
 
@@ -1277,6 +1308,8 @@ sort_columns <- function(x, is.stan, col.order) {
     "std.se",
     "conf.int",
     "std.conf.int",
+    "ame",
+    "ame.conf.int",
     "ci.inner",
     "ci.outer",
     "statistic",
@@ -1485,4 +1518,24 @@ format_p_values <- function(dat, p.style, digits.p, emph.p, p.threshold) {
     sep = ""
   )
   dat
+}
+
+
+# average marginal effects of the model, with one row per coefficient name
+ame_table <- function(model, ci.lvl = 0.95) {
+  if (!requireNamespace("marginaleffects", quietly = TRUE)) {
+    insight::format_error("Package `marginaleffects` is required for `show.ame = TRUE`. Please install it.")
+  }
+  args <- list(model, conf_level = if (is.numeric(ci.lvl) && !is.na(ci.lvl)) ci.lvl else 0.95)
+  if (isTRUE(insight::model_info(model)$is_mixed)) args$re.form <- NA
+  ame <- as.data.frame(do.call(marginaleffects::avg_slopes, args))
+  # coefficient names: variable name for numeric predictors, variable name and
+  # level for factor contrasts, e.g. "6 - 4" for variable "cyl" is "cyl6"
+  level <- ifelse(
+    ame$contrast %in% c("dY/dX", "mean(dY/dX)"),
+    "",
+    sub("^(mean\\()?(.*?)\\)? - .*$", "\\2", ame$contrast, perl = TRUE)
+  )
+  ame$term <- paste0(ame$term, level)
+  ame[, c("term", "estimate", "conf.low", "conf.high")]
 }
