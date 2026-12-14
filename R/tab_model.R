@@ -70,6 +70,23 @@
 #' @param show.std Indicates whether standardized beta-coefficients should
 #'    also printed, and if yes, which type of standardization is done.
 #'    See 'Details'.
+#' @param show.ame Logical, if \code{TRUE}, adds a column with average marginal
+#'    effects (AME) and their confidence intervals, computed with
+#'    \code{marginaleffects::avg_slopes()}. For logistic models, AMEs are
+#'    average changes in predicted probability. For categorical predictors, the
+#'    AME is the average difference to the reference level. Terms without a
+#'    matching coefficient, e.g. interaction terms, have no AME. If
+#'    \code{vcov.fun} is set, the same robust covariance matrix is used for the
+#'    confidence intervals of the AME. Bootstrapping is not applied to AMEs.
+#'    Requires the \pkg{marginaleffects} package. AMEs are available for
+#'    linear models, generalized linear models, and mixed models fitted with
+#'    \pkg{lme4} or \pkg{glmmTMB} that have one response and no zero-inflation
+#'    or hurdle part. For all other models (e.g., ordinal, multinomial,
+#'    zero-inflated, or Bayesian models), a warning is given and the AME
+#'    columns are empty. For mixed models, the AME is computed with the default
+#'    of \code{marginaleffects::avg_slopes()}, i.e., with the predicted random
+#'    effects of the observed groups. It is the average effect in the sample,
+#'    and not a population-averaged (marginal) effect.
 #' @param show.p Logical, if \code{TRUE}, p-values are also printed.
 #' @param show.se Logical, if \code{TRUE}, the standard errors are
 #'   also printed. If robust standard errors are required, use arguments
@@ -249,6 +266,7 @@ tab_model <- function(
   show.df = FALSE,
 
   show.zeroinf = TRUE,
+  show.ame = FALSE,
   show.r2 = TRUE,
   show.icc = TRUE,
   show.re.var = TRUE,
@@ -405,6 +423,12 @@ tab_model <- function(
 
   copos <- which("std.ci" == col.order)
   if (!sjmisc::is_empty(copos)) col.order[copos] <- "std.conf.int"
+
+  # columns with average marginal effects
+  if (isTRUE(show.ame) && !("ame" %in% col.order)) {
+    ame.pos <- max(match(c("std.p", "p"), col.order, nomatch = 0))
+    col.order <- append(col.order, c("ame", "ame.conf.int"), after = ame.pos)
+  }
 
   copos <- which("p" == col.order)
   if (!sjmisc::is_empty(copos)) col.order[copos] <- "p.value"
@@ -563,6 +587,17 @@ tab_model <- function(
           dat <- dat |>
             dplyr::select(-.data$std.statistic, -.data$std.p.value)
         }
+      }
+
+      # average marginal effects ----
+
+      if (isTRUE(show.ame)) {
+        ame <- ame_table(model, ci.lvl, vcov.fun, vcov.args)
+        pos <- match(dat$term, ame$term)
+        dat$ame <- format_number(ame$estimate[pos])
+        dat$ame.conf.int <- format_ci(ame$conf.low[pos], ame$conf.high[pos])
+        dat$ame[is.na(pos)] <- NA_character_
+        dat$ame.conf.int[is.na(pos)] <- NA_character_
       }
 
       # format p values for unstandardized model
@@ -1194,6 +1229,12 @@ tab_model <- function(
     pos <- grep("^std.conf.int", x)
     if (!sjmisc::is_empty(pos)) x <- string.std_ci
 
+    pos <- grep("^ame_", x)
+    if (!sjmisc::is_empty(pos)) x <- "AME"
+
+    pos <- grep("^ame.conf.int", x)
+    if (!sjmisc::is_empty(pos)) x <- "AME CI"
+
     pos <- grep("^p.value", x)
     if (!sjmisc::is_empty(pos)) x <- string.p
 
@@ -1277,6 +1318,8 @@ sort_columns <- function(x, is.stan, col.order) {
     "std.se",
     "conf.int",
     "std.conf.int",
+    "ame",
+    "ame.conf.int",
     "ci.inner",
     "ci.outer",
     "statistic",
@@ -1485,4 +1528,61 @@ format_p_values <- function(dat, p.style, digits.p, emph.p, p.threshold) {
     sep = ""
   )
   dat
+}
+
+
+# checks if the average marginal effects of a model are computed correctly:
+# lm, glm, and lme4 / glmmTMB mixed models with one response and without
+# zero-inflation or hurdle part
+ame_supported <- function(model) {
+  if (is.stan(model) || !inherits(model, c("lm", "glm", "merMod", "glmmTMB"))) {
+    return(FALSE)
+  }
+  if (insight::is_multivariate(model)) {
+    return(FALSE)
+  }
+  info <- insight::model_info(model)
+  !any(vapply(
+    c("is_zero_inflated", "is_hurdle", "is_ordinal", "is_categorical", "is_multinomial"),
+    function(i) isTRUE(info[[i]]),
+    logical(1)
+  ))
+}
+
+
+# average marginal effects of the model, with one row per coefficient name.
+# Returns an empty table (with a warning) for unsupported models.
+ame_table <- function(model, ci.lvl = 0.95, vcov.fun = NULL, vcov.args = NULL) {
+  if (!requireNamespace("marginaleffects", quietly = TRUE)) {
+    insight::format_error("Package `marginaleffects` is required for `show.ame = TRUE`. Please install it.")
+  }
+  empty <- data.frame(
+    term = character(), estimate = numeric(), conf.low = numeric(), conf.high = numeric(),
+    stringsAsFactors = FALSE
+  )
+  if (!ame_supported(model)) {
+    insight::format_warning(sprintf(
+      paste(
+        "`show.ame = TRUE` is not available for models of class `%s`.",
+        "AMEs are computed for linear models, generalized linear models and mixed models",
+        "with one response and without zero-inflation or hurdle part."
+      ),
+      class(model)[1]
+    ))
+    return(empty)
+  }
+  ame.args <- list(model, conf_level = if (is.numeric(ci.lvl) && !is.na(ci.lvl)) ci.lvl else 0.95)
+  if (!is.null(vcov.fun)) {
+    ame.args$vcov <- insight::get_varcov(model, vcov = vcov.fun, vcov_args = vcov.args)
+  }
+  ame <- as.data.frame(do.call(marginaleffects::avg_slopes, ame.args))
+  # coefficient names: variable name for numeric predictors, variable name and
+  # level for factor contrasts, e.g. "6 - 4" for variable "cyl" is "cyl6"
+  level <- ifelse(
+    ame$contrast %in% c("dY/dX", "mean(dY/dX)"),
+    "",
+    sub("^(mean\\()?(.*?)\\)? - .*$", "\\2", ame$contrast, perl = TRUE)
+  )
+  ame$term <- paste0(ame$term, level)
+  ame[, c("term", "estimate", "conf.low", "conf.high")]
 }

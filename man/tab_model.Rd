@@ -18,6 +18,7 @@ tab_model(
   show.stat = FALSE,
   show.df = FALSE,
   show.zeroinf = TRUE,
+  show.ame = FALSE,
   show.r2 = TRUE,
   show.icc = TRUE,
   show.re.var = TRUE,
@@ -122,6 +123,24 @@ See 'Details'.}
 standardized if standardized coefficients are requested. Setting both
 \code{std.response = TRUE} and \code{show.std = TRUE} will behave as if
 the complete data was standardized before fitting the model.}
+
+\item{show.ame}{Logical, if \code{TRUE}, adds a column with average marginal
+effects (AME) and their confidence intervals, computed with
+\code{marginaleffects::avg_slopes()}. For logistic models, AMEs are
+average changes in predicted probability. For categorical predictors, the
+AME is the average difference to the reference level. Terms without a
+matching coefficient, e.g. interaction terms, have no AME. If
+\code{vcov.fun} is set, the same robust covariance matrix is used for the
+confidence intervals of the AME. Bootstrapping is not applied to AMEs.
+Requires the \pkg{marginaleffects} package. AMEs are available for
+linear models, generalized linear models, and mixed models fitted with
+\pkg{lme4} or \pkg{glmmTMB} that have one response and no zero-inflation
+or hurdle part. For all other models (e.g., ordinal, multinomial,
+zero-inflated, or Bayesian models), a warning is given and the AME
+columns are empty. For mixed models, the AME is computed with the default
+of \code{marginaleffects::avg_slopes()}, i.e., with the predicted random
+effects of the observed groups. It is the average effect in the sample,
+and not a population-averaged (marginal) effect.}
 
 \item{show.p}{Logical, if \code{TRUE}, p-values are also printed.}
 
