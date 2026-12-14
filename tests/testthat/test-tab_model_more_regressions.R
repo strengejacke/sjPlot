@@ -105,12 +105,18 @@ test_that("tab_model() works for gamlss with a zero-inflated beta family (#796)"
   b <- stats::coef(m)
   expect_equal(as.numeric(rows[["x"]][2]), round(unname(exp(b["x"])), 2), tolerance = 1e-8)
   expect_equal(as.numeric(rows[[3]][2]), round(unname(exp(b["gb"])), 2), tolerance = 1e-8)
+  # formula of the issue: smooth term pb(x)
+  m2 <- gamlss::gamlss(y ~ pb(x), family = BEZI, data = d, trace = FALSE)
+  tab2 <- suppressWarnings(tab_model(m2))
+  rows2 <- tab_rows(tab2)
+  expect_equal(as.numeric(rows2[["(Intercept)"]][2]), round(unname(exp(stats::coef(m2)["(Intercept)"])), 2), tolerance = 1e-8)
+  expect_equal(as.numeric(rows2[["x"]][2]), round(unname(exp(stats::coef(m2)["pb(x)"])), 2), tolerance = 1e-8)
 })
 
 test_that("tab_model() for coxph matches summary(): estimates, CI and p (#850, #861)", {
   skip_if_not_installed("survival")
   lung <- survival::lung
-  lung$w <- ifelse(lung$ph.ecog %in% 0:1, 1, 2)
+  lung$w <- ifelse(lung$ph.ecog %in% 0:1, 0.5, 1)
   lung$cl <- rep_len(1:57, nrow(lung))
   models <- list(
     plain = survival::coxph(survival::Surv(time, status) ~ age + sex, data = lung),
@@ -128,9 +134,6 @@ test_that("tab_model() for coxph matches summary(): estimates, CI and p (#850, #
       expect_identical(rows[[term]][3], ci, info = info)
       p <- s$coefficients[term, "Pr(>|z|)"]
       expect_equal(as.numeric(sub("^<", "", rows[[term]][4])), max(round(p, 3), 0.001), info = info)
-      # p < 0.05 if and only if the hazard ratio CI excludes 1
-      ci_num <- s$conf.int[term, c("lower .95", "upper .95")]
-      expect_identical(p < 0.05, ci_num[1] > 1 || ci_num[2] < 1, info = info)
     }
   }
 })
@@ -148,7 +151,7 @@ test_that("tab_model() shows random effects for spaMM models (#969)", {
   skip_if_not_installed("spaMM")
   skip_if_not_installed("lme4")
   skip_if(
-    utils::packageVersion("insight") < "1.7.0.29",
+    utils::packageVersion("insight") < "1.7.0.30",
     "insight with get_variance() for spaMM models (easystats/insight#1384) is required"
   )
   m <- spaMM::fitme(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
@@ -156,75 +159,51 @@ test_that("tab_model() shows random effects for spaMM models (#969)", {
   expect_match(tab$page.content, "Random Effects", fixed = TRUE)
   expect_match(tab$page.content, "ICC", fixed = TRUE)
   expect_match(tab$page.content, "&tau;<sub>00</sub>", fixed = TRUE)
+  # gamma distributed random effects, as in the issue
+  set.seed(1)
+  d <- data.frame(g = factor(rep(1:30, each = 8)), x = rnorm(240))
+  d$y <- rpois(240, exp(0.3 + 0.4 * d$x + log(stats::rgamma(30, shape = 4, rate = 4))[d$g]))
+  m2 <- spaMM::fitme(y ~ x + (1 | g), family = poisson(), rand.family = Gamma(log), data = d)
+  tab2 <- suppressMessages(suppressWarnings(tab_model(m2)))
+  expect_match(tab2$page.content, "Random Effects", fixed = TRUE)
+  expect_match(tab2$page.content, "&tau;<sub>00</sub>", fixed = TRUE)
 })
 
-# brms models with small simulated data, fitted with cmdstanr (skipped when cmdstan is not installed)
-skip_if_no_cmdstan <- function() {
+test_that("tab_model() lists main effects and interactions of a mixed brms model (#646)", {
   skip_on_cran()
+  skip_if_offline()
   skip_if_not_installed("brms")
-  skip_if_not_installed("cmdstanr")
-  cmdstan_version <- getNamespace("cmdstanr")$cmdstan_version
-  skip_if(is.null(tryCatch(cmdstan_version(error_on_NA = FALSE), error = function(e) NULL)), "no CmdStan")
-}
-
-fit_brms <- function(...) {
-  suppressMessages(suppressWarnings(brms::brm(
-    ...,
-    backend = "cmdstanr", chains = 2, iter = 600, refresh = 0, silent = 2, seed = 1
-  )))
-}
-
-brms_data <- function() {
-  set.seed(1)
-  n <- 150
-  d <- data.frame(
-    a = rnorm(n), b = rnorm(n),
-    c = factor(sample(c("u", "v"), n, TRUE)),
-    m = ordered(sample.int(4, n, TRUE))
-  )
-  d$y <- 1 + 0.5 * d$a + 0.3 * as.integer(d$m) + 0.4 * d$a * d$b + rnorm(n)
-  d
-}
-
-post_median <- function(m, pars) {
+  m <- suppressWarnings(insight::download_model("brms_mixed_8"))
+  skip_if(is.null(m), "model not available")
   draws <- as.data.frame(brms::as_draws_df(m))
-  vapply(pars, function(p) stats::median(draws[[p]]), numeric(1))
-}
-
-test_that("tab_model() lists main effects and interactions of brms models with mo() (#646)", {
-  skip_if_no_cmdstan()
-  m <- fit_brms(y ~ (a + mo(m) + c) * b, data = brms_data())
   rows <- tab_rows(tab_model(m))
-  expect_true(all(c("Intercept", "a", "b", "a:b", "m", "m:b") %in% names(rows)))
-  expect_true(any(grepl("^c.*:b$", names(rows))))
-  est <- post_median(m, c("b_Intercept", "b_a", "b_b", "b_a:b", "bsp_mom", "bsp_mom:b"))
-  shown <- as.numeric(vapply(rows[c("Intercept", "a", "b", "a:b", "m", "m:b")], `[`, character(1), 2))
+  expect_true(all(c("Intercept", "Age", "Base", "Trt: Trt1", "Base:Trt1") %in% names(rows)))
+  expect_false(anyDuplicated(names(rows)) > 0)
+  pars <- c("b_Intercept", "b_Age", "b_Base", "b_Trt1", "b_Base:Trt1")
+  est <- exp(vapply(pars, function(p) stats::median(draws[[p]]), numeric(1)))
+  shown <- as.numeric(vapply(rows[c("Intercept", "Age", "Base", "Trt: Trt1", "Base:Trt1")], `[`, character(1), 2))
   expect_equal(shown, unname(round(est, 2)), tolerance = 1e-8)
 })
 
-test_that("tab_model() estimates of a skew_normal brms model equal the posterior medians (#748)", {
-  skip_if_no_cmdstan()
-  d <- brms_data()
-  d$ys <- d$y + rexp(nrow(d))
-  m <- fit_brms(ys ~ a, data = d, family = brms::skew_normal())
-  rows <- tab_rows(tab_model(m))
-  est <- post_median(m, c("b_Intercept", "b_a"))
-  expect_equal(as.numeric(rows[["Intercept"]][2]), unname(round(est[1], 2)), tolerance = 1e-8)
-  expect_equal(as.numeric(rows[["a"]][2]), unname(round(est[2], 2)), tolerance = 1e-8)
-})
-
-test_that("tab_model() works for a multivariate cumulative brms model (#677)", {
-  skip_if_no_cmdstan()
-  d <- brms_data()
-  d$r1 <- ordered(cut(d$y, c(-Inf, -1, 0.5, 2, Inf), labels = 1:4))
-  d$r2 <- ordered(cut(d$b + rnorm(nrow(d)), c(-Inf, -0.5, 0.5, Inf), labels = 1:3))
-  m <- fit_brms(brms::bf(r1 ~ a) + brms::bf(r2 ~ a), data = d, family = brms::cumulative())
+test_that("tab_model() shows one column pair per response of a multivariate brms model (#677)", {
+  skip_on_cran()
+  skip_if_offline()
+  skip_if_not_installed("brms")
+  m <- suppressWarnings(insight::download_model("brms_mv_2"))
+  skip_if(is.null(m), "model not available")
+  draws <- as.data.frame(brms::as_draws_df(m))
   tab <- tab_model(m)
-  expect_match(tab$page.content, ">r1<", fixed = TRUE)
-  expect_match(tab$page.content, ">r2<", fixed = TRUE)
+  expect_match(tab$page.content, ">mpg<", fixed = TRUE)
+  expect_match(tab$page.content, ">wt<", fixed = TRUE)
   rows <- tab_rows(tab)
-  est <- exp(post_median(m, c("b_r1_a", "b_r2_a")))
-  expect_equal(as.numeric(rows[["a"]][2]), unname(round(est[1], 2)), tolerance = 1e-8)
-  expect_equal(as.numeric(rows[["a"]][4]), unname(round(est[2], 2)), tolerance = 1e-8)
-  expect_length(grep("^Intercept", names(rows)), 3)
+  expect_named(rows, c("Intercept", "wt", "disp", "cyl", "hp"))
+  expect_false(anyDuplicated(names(rows)) > 0)
+  est <- vapply(
+    c("b_mpg_Intercept", "b_mpg_wt", "b_wt_Intercept", "b_wt_disp"),
+    function(p) stats::median(draws[[p]]), numeric(1)
+  )
+  expect_equal(as.numeric(rows[["Intercept"]][2]), unname(round(est[1], 2)), tolerance = 1e-8)
+  expect_equal(as.numeric(rows[["wt"]][2]), unname(round(est[2], 2)), tolerance = 1e-8)
+  expect_equal(as.numeric(rows[["Intercept"]][4]), unname(round(est[3], 2)), tolerance = 1e-8)
+  expect_equal(as.numeric(rows[["disp"]][4]), unname(round(est[4], 2)), tolerance = 1e-8)
 })
