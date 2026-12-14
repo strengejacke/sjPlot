@@ -355,7 +355,11 @@ passed as additional arguments to \code{marginal_coefs()}, for example
 \code{list(M = 1000, K = 5, cores = 2)}. By default, \code{std_errors = TRUE},
 \code{cores = 1} and \code{seed = seed} (or 1234 if \code{seed} is
 \code{NULL}). Computing the standard errors uses Monte Carlo sampling and
-can take minutes for large models. Other model classes are not affected.}
+can take minutes for large models. Other model classes show their usual
+coefficients and give a warning. \code{p.adjust}, \code{vcov.fun},
+\code{bootstrap}, \code{p.val} and \code{show.std} are ignored for the
+marginal coefficients and give a warning. For zero-inflated or hurdle
+models, only the coefficients of the conditional (count) part are replaced.}
 
 \item{case}{Desired target case. Labels will automatically converted into the
 specified character case. See \code{snakecase::to_any_case()} for more

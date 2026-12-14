@@ -141,7 +141,11 @@
 #'   \code{list(M = 1000, K = 5, cores = 2)}. By default, \code{std_errors = TRUE},
 #'   \code{cores = 1} and \code{seed = seed} (or 1234 if \code{seed} is
 #'   \code{NULL}). Computing the standard errors uses Monte Carlo sampling and
-#'   can take minutes for large models. Other model classes are not affected.
+#'   can take minutes for large models. Other model classes show their usual
+#'   coefficients and give a warning. \code{p.adjust}, \code{vcov.fun},
+#'   \code{bootstrap}, \code{p.val} and \code{show.std} are ignored for the
+#'   marginal coefficients and give a warning. For zero-inflated or hurdle
+#'   models, only the coefficients of the conditional (count) part are replaced.
 #' @param show.fstat Logical, if \code{TRUE}, the F-statistic and its degrees of
 #'    freedom for each model are printed in the table summary. This option is
 #'    only supported for linear models (\code{lm}).
@@ -448,6 +452,13 @@ tab_model <- function(
     if ("resp" %in% s.names) string.resp <- strings[["resp"]]
     if ("intercept" %in% s.names) string.intercept <- strings[["intercept"]]
     if ("re" %in% s.names) string.re <- strings[["re"]]
+  }
+
+  # marginal.coefs only works for GLMMadaptive models and ignores some options
+  if (!isFALSE(marginal.coefs)) {
+    check_marginal_coefs_args(
+      models, p.adjust, vcov.fun, bootstrap, p.val, show.std
+    )
   }
 
   model.list <- purrr::map2(
@@ -1509,20 +1520,36 @@ format_p_values <- function(dat, p.style, digits.p, emph.p, p.threshold) {
 # marginal (population-averaged) coefficients from GLMMadaptive::marginal_coefs()
 tidy_marginal_coefs <- function(dat, model, ci.lvl, marginal.coefs, seed) {
   insight::check_if_installed("GLMMadaptive")
-  args <- list(
+  mc_args <- list(
     object = model,
     std_errors = TRUE,
     cores = 1,
-    seed = if (is.null(seed)) 1234 else seed
+    seed = ifelse(is.null(seed), 1234, seed)
   )
   if (is.list(marginal.coefs)) {
-    args[names(marginal.coefs)] <- marginal.coefs
+    mc_args[names(marginal.coefs)] <- marginal.coefs
   }
-  mc <- do.call(GLMMadaptive::marginal_coefs, args)$coef_table
+  mc <- do.call(GLMMadaptive::marginal_coefs, mc_args)$coef_table
 
+  # replace only the rows of the conditional (count) component: marginal
+  # coefficients of zero-inflated or hurdle models describe the overall mean,
+  # the zero-inflation rows keep their conditional values
+  is_cond <- if ("wrap.facet" %in% colnames(dat)) {
+    dat$wrap.facet == "conditional"
+  } else {
+    rep(TRUE, nrow(dat))
+  }
   idx <- match(dat$term, rownames(mc))
-  rows <- which(!is.na(idx))
+  rows <- which(!is.na(idx) & is_cond)
   idx <- idx[rows]
+  info <- insight::model_info(model)
+  if (isTRUE(info$is_zero_inflated) || isTRUE(info$is_hurdle)) {
+    insight::format_alert(paste(
+      "`marginal.coefs`: for zero-inflated or hurdle models, the marginal coefficients",
+      "describe the overall mean and replace the conditional (count) coefficients.",
+      "The zero-inflation coefficients remain conditional."
+    ))
+  }
   crit <- stats::qnorm(1 - (1 - ci.lvl) / 2)
   dat$estimate[rows] <- mc[idx, "Estimate"]
   dat$std.error[rows] <- mc[idx, "Std.Err"]
@@ -1531,4 +1558,33 @@ tidy_marginal_coefs <- function(dat, model, ci.lvl, marginal.coefs, seed) {
   dat$statistic[rows] <- mc[idx, "z-value"]
   dat$p.value[rows] <- mc[idx, "p-value"]
   dat
+}
+
+
+# warn about models and arguments that `marginal.coefs` cannot handle
+check_marginal_coefs_args <- function(models, p.adjust, vcov.fun, bootstrap, p.val, show.std) {
+  other <- !vapply(models, inherits, logical(1), what = "MixMod")
+  if (any(other)) {
+    classes <- unique(vapply(models[other], function(x) class(x)[1], character(1)))
+    insight::format_warning(paste0(
+      "`marginal.coefs` is only available for models fitted with `GLMMadaptive::mixed_model()`. ",
+      "Models of class ", toString(paste0("`", classes, "`")),
+      " show their usual (conditional) coefficients."
+    ))
+  }
+  ignored <- c(
+    if (!is.null(p.adjust)) "p.adjust",
+    if (!is.null(vcov.fun)) "vcov.fun",
+    if (isTRUE(bootstrap)) "bootstrap",
+    if (!is.null(p.val)) "p.val",
+    if (!is.null(show.std)) "show.std"
+  )
+  if (!all(other) && length(ignored) > 0) {
+    insight::format_warning(paste0(
+      "`marginal.coefs` ignores ", toString(paste0("`", ignored, "`")),
+      " for `GLMMadaptive::mixed_model()` models. The marginal p-values are not adjusted, ",
+      "and standard errors, confidence intervals and p-values come from `marginal_coefs()`."
+    ))
+  }
+  invisible(NULL)
 }
