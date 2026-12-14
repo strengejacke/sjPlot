@@ -384,10 +384,8 @@ tab_model <- function(
   )
 
   auto.transform <- missing(transform)
-  if (!auto.transform && (is.list(transform) || length(transform) > 1L)) {
-    if (length(transform) != length(models)) {
-      insight::format_error("`transform` must have length 1 or one element per model.")
-    }
+  if (!auto.transform && (is.list(transform) || length(transform) > 1L) && length(transform) != length(models)) {
+    insight::format_error("`transform` must have length 1 or one element per model.")
   }
   ci.lvl <- ifelse(is.null(show.ci), .95, show.ci)
 
