@@ -446,6 +446,13 @@ of supported arguments and their description in detail.
     down to \code{\link[ggeffects]{plot.ggeffects}} for \emph{Marginal Effects}
     plots.
   }
+  \item{\code{discrete_x}}{Logical, for \code{type = "pred"}, \code{"eff"},
+    \code{"emm"} and \code{"int"}. If \code{TRUE}, a numeric first focal term
+    with few values (for example \code{terms = "x [-0.5, 0.5]"}) is drawn as
+    points with error bars instead of a line. Passed down to
+    \code{\link[ggeffects]{plot.ggeffects}}, which needs a version of
+    \pkg{ggeffects} that has this argument.
+  }
   \item{\code{show.loess}}{Logical, for diagnostic plot-types \code{"slope"}
     and \code{"resid"}, adds (or hides) a loess-smoothed line to the plot.
   }
