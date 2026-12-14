@@ -49,6 +49,7 @@ Suggests:
     clubSandwich,
     cluster,
     cowplot,
+    fixest,
     effects,
     haven,
     GPArotation,
@@ -58,7 +59,10 @@ Suggests:
     ggridges,
     httr,
     lme4,
+    mmrm,
     MASS,
+    mgcv,
+    nlme,
     nFactors,
     ordinal,
     pscl,
@@ -69,12 +73,6 @@ Suggests:
     splines,
     survey,
     TMB,
-    fixest,
-    gamlss,
-    geepack,
-    mgcv,
-    mmrm,
-    nlme,
     testthat
 URL: https://strengejacke.github.io/sjPlot/
 BugReports: https://github.com/strengejacke/sjPlot/issues

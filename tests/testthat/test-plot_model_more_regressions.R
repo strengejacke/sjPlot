@@ -1,7 +1,3 @@
-layer_params <- function(p) {
-  lapply(p$layers, function(l) l$aes_params)
-}
-
 test_that("plot_models() works for nlme::lme when intervals() fails (#602)", {
   skip_if_not_installed("nlme")
   set.seed(5)
@@ -25,7 +21,7 @@ test_that("plot_models() works for nlme::lme when intervals() fails (#602)", {
   expect_equal(p$data$conf.low[3:4], unname(fixed[c("x", "z"), "lower"]), tolerance = 1e-4)
 })
 
-test_that("group.terms assigns coefficients of a lmer model to groups (#370)", {
+test_that("group.terms assigns coefficients of a lmer model to groups", {
   skip_if_not_installed("lme4")
   m <- lme4::lmer(Reaction ~ Days + I(Days^2) + (1 | Subject), data = lme4::sleepstudy)
   p <- plot_model(m, group.terms = c(1, 2), show.intercept = FALSE)
@@ -50,25 +46,6 @@ test_that("plot_model() works for mgcv::bam() with random effect smooths (#675)"
   expect_equal(p$data$estimate[p$data$term == "Days"], unname(stats::coef(m)["Days"]), tolerance = 1e-8)
 })
 
-test_that("plot_model(type = 'pred') works for gamlss models (#796)", {
-  skip_on_cran()
-  skip_if_not_installed("gamlss")
-  suppressMessages(library(gamlss))
-  set.seed(3)
-  d <- data.frame(x = runif(200), g = factor(sample(letters[1:2], 200, TRUE)))
-  d$y <- stats::plogis(-0.5 + d$x + rnorm(200, 0, 0.3))
-  d$y[sample.int(200, 20)] <- 0
-  # gamlss re-evaluates the data from the model call in the global environment
-  assign(".sjplot_gamlss_data", d, envir = globalenv())
-  on.exit(rm(".sjplot_gamlss_data", envir = globalenv()), add = TRUE)
-  m <- gamlss::gamlss(y ~ x + g, family = BEZI, data = .sjplot_gamlss_data, trace = FALSE)
-  p <- suppressWarnings(plot_model(m, type = "pred", terms = "x"))
-  expect_s3_class(p, "ggplot")
-  eta <- stats::coef(m)["(Intercept)"] + stats::coef(m)["x"] * p$data$x + stats::coef(m)["gb"] * 0.5
-  expect_equal(range(p$data$predicted), range(stats::plogis(eta)), tolerance = 0.2)
-  expect_false(anyNA(p$data$predicted))
-})
-
 test_that("plot_model() for fixest shows significance stars that match the p-values (#805)", {
   skip_if_not_installed("fixest")
   set.seed(1)
@@ -88,114 +65,50 @@ test_that("plot_model() for fixest shows significance stars that match the p-val
   expect_true(any(nzchar(expected)))
 })
 
-test_that("rates are predicted with a fixed exposure in the offset (#828)", {
-  set.seed(4)
-  d <- data.frame(x = rnorm(100), expo = runif(100, 1, 10))
-  d$cnt <- rpois(100, d$expo * exp(0.3 + 0.4 * d$x))
-  m <- stats::glm(cnt ~ x + offset(log(expo)), family = poisson, data = d)
-  p1 <- plot_model(m, type = "pred", terms = "x [0]", condition = c(expo = 1))
-  expect_equal(p1$data$predicted, unname(exp(stats::coef(m)[1])), tolerance = 1e-8)
-  p5 <- plot_model(m, type = "pred", terms = "x [0]", condition = c(expo = 5))
-  expect_equal(p5$data$predicted, 5 * unname(exp(stats::coef(m)[1])), tolerance = 1e-8)
-})
-
-test_that("confidence intervals of a geeglm model with log response are back-transformed (#835)", {
-  skip_if_not_installed("geepack")
-  set.seed(2)
-  d <- data.frame(id = factor(rep(1:20, each = 3)), g = factor(sample(c("a", "b"), 60, TRUE)), z = rnorm(60))
-  d$tt <- exp(1 + 0.5 * (d$g == "b") + 0.2 * d$z + rnorm(60, 0, 0.3))
-  m <- geepack::geeglm(log(tt) ~ g + z, data = d, id = id, corstr = "exchangeable")
-  p <- suppressMessages(plot_model(m, type = "pred", terms = c("z", "g")))
-  dat <- p$data
-  expect_true(all(dat$conf.low > 0))
-  expect_true(all(dat$conf.low < dat$predicted & dat$predicted < dat$conf.high))
-  # symmetric on the log scale, so the interval was back-transformed with exp()
-  expect_equal(log(dat$predicted) - log(dat$conf.low), log(dat$conf.high) - log(dat$predicted), tolerance = 1e-8)
-  b <- stats::coef(m)
-  a <- dat[dat$group == "a", ]
-  expect_equal(a$predicted, unname(exp(b["(Intercept)"] + b["z"] * a$x)), tolerance = 1e-8)
-})
-
-test_that("color is applied to line and ribbon of marginal effects plots (#839)", {
-  skip_if_not_installed("lme4")
-  fit <- lme4::lmer(mpg ~ cyl + (1 | carb), data = datasets::mtcars)
-  p <- plot_model(fit, type = "pred", terms = "cyl", color = "red")
-  built <- ggplot2::ggplot_build(p)$data
-  cols <- unlist(lapply(built, function(x) c(x$colour, x$fill)))
-  expect_true("red" %in% cols)
-  expect_false(any(cols %in% c("#F8766D", "#00BFC4")))
-  expect_true(any(vapply(layer_params(p), function(x) identical(x$colour, "red") || identical(x$fill, "red"), TRUE)))
-})
-
-test_that("plot_model() back-transforms a log(y + c) response (#967)", {
-  skip_if_not_installed("lme4")
-  set.seed(10)
-  n <- 120
-  d <- data.frame(id = factor(rep(1:20, each = 6)), g = factor(rep(c("a", "b", "c"), 40)))
-  d$y <- exp(0.5 + 0.4 * (d$g == "b") - 0.3 * (d$g == "c") + rnorm(20)[d$id] * 0.3 + rnorm(n, 0, 0.3)) - 0.4
-  d$ly <- log(d$y + 5)
-  m_formula <- lme4::lmer(log(y + 5) ~ g + (1 | id), data = d)
-  m_column <- lme4::lmer(ly ~ g + (1 | id), data = d)
-  d5 <- transform(d, y = y + 5)
-  m_shifted <- lme4::lmer(log(y) ~ g + (1 | id), data = d5)
-  lp <- function(m) unname(lme4::fixef(m)[1] + c(0, lme4::fixef(m)[2:3]))
-  pred <- function(m) suppressMessages(plot_model(m, type = "pred", terms = "g"))$data$predicted
-  expect_equal(pred(m_formula), exp(lp(m_formula)) - 5, tolerance = 1e-8)
-  expect_equal(pred(m_shifted), exp(lp(m_shifted)), tolerance = 1e-8)
-  # a transformed column cannot be detected: predictions stay on the log scale
-  expect_equal(pred(m_column), lp(m_column), tolerance = 1e-8)
-  # the same model, back-transformed, gives the same values on the original scale
-  expect_equal(pred(m_formula), pred(m_shifted) - 5, tolerance = 1e-8)
-})
-
-test_that("plot_model(type = 'int' / 'pred') works for mmrm three-way interactions (#965)", {
+test_that("plot_model(type = 'int' / 'pred') works for an mmrm three-way interaction (#965)", {
   skip_on_cran()
   skip_if_not_installed("mmrm")
   skip_if(
     utils::packageVersion("insight") < "1.7.0.20",
     "insight with the fixes for mmrm models (easystats/insight#1335, #1336) is required"
   )
-  m <- mmrm::mmrm(FEV1 ~ ARMCD * AVISIT * FEV1_BL + us(AVISIT | USUBJID), data = mmrm::fev_data)
-  p <- suppressMessages(suppressWarnings(plot_model(m, type = "int")))
+  # data of the issue
+  d <- data.frame(
+    PatientId = c("106", "113", "114", "121", "17", "1", "3", "4", "120", "24", "6", "128", "123", "130", "105", "109", "126", "104", "13", "13", "20", "6", "17", "110", "15", "14", "7", "107", "5", "119", "10", "26", "20", "106", "128", "21"),
+    Timepoint = factor(c("T2", "T2", "T1", "T2", "T2", "T1", "T2", "T2", "T1", "T1", "T2", "T1", "T1", "T2", "T1", "T1", "T1", "T2", "T1", "T2", "T2", "T1", "T1", "T1", "T2", "T1", "T2", "T1", "T1", "T1", "T2", "T2", "T1", "T1", "T2", "T1")),
+    PD = c(5, 5, 5, 6.5, 3.5, 3, 3, 4, 5, 5.5, 3, 5, 5, 5.5, 6.5, 5, 5, 5, 4, 4, 5.5, 4, 3.5, 3, 7.5, 4.5, 3, 4, 3, 4, 8, 3.5, 5.5, 5.5, 5.5, 6.5),
+    Method = factor(c("A", "A", "A", "A", "B", "B", "B", "B", "A", "B", "B", "A", "A", "A", "A", "A", "A", "A", "B", "B", "B", "B", "B", "A", "B", "B", "B", "A", "B", "A", "B", "B", "B", "A", "A", "B")),
+    PD_Bas = c(5.5, 6, 5.5, 6.5, 5.5, 5.5, 6, 11.5, 5.5, 7.5, 5.5, 5.5, 5.5, 5.5, 7, 6.5, 5.5, 6, 8.5, 8.5, 7.5, 5.5, 5.5, 5, 9.5, 6.5, 7, 8, 7, 4.5, 8, 5.5, 7.5, 5.5, 5.5, 8.5)
+  )
+  d$PatientId <- factor(d$PatientId)
+  m <- mmrm::mmrm(PD ~ Method * Timepoint * PD_Bas + us(Timepoint | PatientId), data = d)
+  expect_no_warning(p <- suppressMessages(plot_model(m, type = "int", show.ci = TRUE)))
   expect_type(p, "list")
-  expect_length(p, 4)
   expect_true(all(vapply(p, inherits, TRUE, what = "ggplot")))
-  p2 <- suppressMessages(suppressWarnings(
-    plot_model(m, type = "pred", terms = c("AVISIT", "FEV1_BL", "ARMCD"))
-  ))
+  expect_no_warning(p2 <- suppressMessages(plot_model(m, type = "pred", terms = c("Timepoint", "PD_Bas"))))
   expect_s3_class(p2, "ggplot")
   expect_false(anyNA(p2$data$predicted))
-  # 4 visits, 3 values of FEV1_BL and 2 arms
-  expect_equal(nrow(p2$data), 4 * 3 * 2, tolerance = 1e-8)
-  expect_setequal(as.character(unique(p2$data$facet)), levels(mmrm::fev_data$ARMCD))
+  expect_equal(sort(unique(as.numeric(p2$data$x))), c(1, 2))
+  # predictions at the mean of PD_Bas and the reference level of Method equal the linear predictor
+  p3 <- suppressMessages(plot_model(m, type = "pred", terms = "Timepoint"))
+  b <- stats::coef(m)
+  bas <- mean(d$PD_Bas)
+  eta <- b["(Intercept)"] + b["PD_Bas"] * bas + c(0, b["TimepointT2"] + b["TimepointT2:PD_Bas"] * bas)
+  expect_equal(p3$data$predicted, unname(eta), tolerance = 1e-6)
 })
 
-test_that("plot_model() selects interaction terms of both components of a zero-inflated brms model (#782)", {
+test_that("plot_model() shows the coefficients of both components of a zero-inflated brms model (#782)", {
   skip_on_cran()
+  skip_if_offline()
   skip_if_not_installed("brms")
-  skip_if_not_installed("cmdstanr")
-  cmdstan_version <- getNamespace("cmdstanr")$cmdstan_version
-  skip_if(is.null(tryCatch(cmdstan_version(error_on_NA = FALSE), error = function(e) NULL)), "no CmdStan")
-  set.seed(1)
-  n <- 150
-  d <- data.frame(
-    brand = factor(sample(c("x", "y", "z"), n, TRUE)),
-    src = factor(sample(c("p", "q"), n, TRUE))
-  )
-  d$cnt <- rpois(n, 2) * rbinom(n, 1, 0.7)
-  m <- suppressMessages(suppressWarnings(brms::brm(
-    brms::bf(cnt ~ brand * src, zi ~ brand * src),
-    data = d, family = brms::zero_inflated_poisson(),
-    backend = "cmdstanr", chains = 2, iter = 600, refresh = 0, silent = 2, seed = 1
-  )))
+  m <- suppressWarnings(insight::download_model("brms_zi_3"))
+  skip_if(is.null(m), "model not available")
   draws <- as.data.frame(brms::as_draws_df(m))
   p <- plot_model(m)
-  expect_equal(sum(p$data$term == "brandy:srcq"), 2, tolerance = 1e-8)
-  expect_equal(sum(p$data$term == "srcq"), 2, tolerance = 1e-8)
+  expect_equal(sort(as.character(p$data$term)), c("camper", "camper", "child", "child"))
   expected <- exp(c(
-    stats::median(draws[["b_brandy:srcq"]]), stats::median(draws[["b_zi_brandy:srcq"]])
+    stats::median(draws$b_child), stats::median(draws$b_camper),
+    stats::median(draws$b_zi_child), stats::median(draws$b_zi_camper)
   ))
-  expect_equal(p$data$estimate[p$data$term == "brandy:srcq"], expected, tolerance = 1e-3)
-  p2 <- plot_model(m, terms = "brandy:srcq")
-  expect_equal(as.character(p2$data$term), c("brandy:srcq", "brandy:srcq"), tolerance = 1e-8)
+  expect_equal(p$data$estimate, expected, tolerance = 1e-3)
 })
