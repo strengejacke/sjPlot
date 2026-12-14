@@ -50,7 +50,8 @@ or axis labels are displayed in one line and when a line break is inserted.}
 \item{show.p}{Logical, if \code{TRUE}, p-values are also printed.}
 
 \item{p.numeric}{Logical, if \code{TRUE}, the p-values are printed
-as numbers. If \code{FALSE} (default), asterisks are used.}
+as numbers. If \code{FALSE} (default), asterisks are used:
+\code{*} for p < 0.05, \code{**} for p < 0.01, and \code{***} for p < 0.001.}
 
 \item{fade.ns}{Logical, if \code{TRUE} (default), non-significant correlation-values
 appear faded (by using a lighter grey text color). See 'Note'.}
