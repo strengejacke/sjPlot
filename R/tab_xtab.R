@@ -10,7 +10,7 @@
 #' @param weight.by Numeric vector of non-negative weights without missing values,
 #'          with the same length as \code{var.row}. Note that \code{tab_xtab()}
 #'          creates two-way tables only. A third variable passed as third
-#'          argument is interpreted as weights. Default is de{NULL}.
+#'          argument is interpreted as weights. Default is \code{NULL}.
 #' @param string.total Character label for the total column / row header
 #' @param show.cell.prc Logical, if \code{TRUE}, cell percentage values are shown
 #' @param show.row.prc Logical, if \code{TRUE}, row percentage values are shown
@@ -41,7 +41,7 @@
 #' @param ... Other arguments, currently passed down to the test statistics functions
 #'        \code{chisq.test()} or \code{fisher.test()}.
 #' @param encoding String, indicating the charset encoding used for variable and
-#'          value labels. Default is \code{NULL}, so encoding will be auto-detected
+#'          value labels. Default is \co\code{NULL}, so encoding will be auto-detected
 #'          depending on your platform (e.g., \code{"UTF-8"} for Unix and \code{"Windows-1252"} for
 #'          Windows OS). Change encoding if specific chars are not properly displayed (e.g. German umlauts).
 #' @param remove.spaces Logical, if \code{TRUE}, leading spaces are removed from all lines in the final string
