@@ -41,7 +41,8 @@ plot_likert(
   legend.pos = "bottom",
   rel_heights = 1,
   group.legend.options = list(nrow = NULL, byrow = TRUE),
-  cowplot.options = list(label_x = 0.01, hjust = 0, align = "v")
+  cowplot.options = list(label_x = 0.01, hjust = 0, align = "v"),
+  neutral.left = FALSE
 )
 }
 \arguments{
@@ -160,6 +161,11 @@ axes and plotting region. Default is \code{FALSE}.}
 estimates or values.}
 
 \item{reverse.scale}{logical, if \code{TRUE}, the ordering of the categories is reversed, so positive and negative values switch position.}
+
+\item{neutral.left}{Logical, if \code{TRUE} and \code{reverse.scale = TRUE}, the
+neutral category (see \code{cat.neutral}) stays at the left side of the plot.
+By default (\code{FALSE}), reversing the scale moves the neutral category to
+the right side.}
 
 \item{coord.flip}{logical, if \code{TRUE}, the x and y axis are swapped.}
 
