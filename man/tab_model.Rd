@@ -71,6 +71,7 @@ tab_model(
   digits.rsq = 3,
   digits.re = 2,
   emph.p = TRUE,
+  emph.ci = FALSE,
   p.val = NULL,
   df.method = NULL,
   p.style = c("numeric", "stars", "numeric_stars", "scientific", "scientific_stars"),
@@ -310,6 +311,12 @@ are not shown in the table output. However, column names that are included,
 are only shown in the table when the related argument (like \code{show.est}
 for \code{"estimate"}) is set to \code{TRUE} or another valid value.
 Table columns are printed in the order as they appear in \code{col.order}.}
+
+\item{emph.ci}{Logical, if \code{TRUE}, estimates of Bayesian models are
+shown bold faced when their credible interval (the outer interval set by
+\code{ci.lvl}) excludes the null value (0, or 1 for transformed
+estimates). This is the counterpart of \code{emph.p} for models without
+p-values. Has no effect on other models.}
 
 \item{digits}{Amount of decimals for estimates}
 

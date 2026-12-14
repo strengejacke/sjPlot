@@ -70,6 +70,8 @@
 
 * `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels as reference rows when `show.reflvl = TRUE` (#654).
 
+* Added `emph.ci` to `tab_model()` to show Bayesian estimates in bold when their credible interval excludes the null value (#643).
+
 # sjPlot 2.8.17
 
 ## Bug fixes
