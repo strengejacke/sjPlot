@@ -208,11 +208,16 @@
 #' @param show.p Logical, adds asterisks that indicate the significance level of
 #'   estimates to the value labels.
 #' @param show.data Logical, for \emph{Marginal Effects} plots, also plots the
-#'   raw data points. For count models with an offset such as
-#'   \code{offset(log(exposure))}, fix the offset variable with
+#'   raw data points. For count models with an offset written as
+#'   \code{offset(log(<variable>))} in the model formula, fix the variable with
 #'   \code{condition = c(exposure = 1)} to show predicted rates per unit of
 #'   exposure. The raw data are then divided by the exposure as well, so that
-#'   points and line show rates (see \code{\link[ggeffects]{plot.ggeffects}}).
+#'   points and line show rates (ggeffects >= 1.3.1, see
+#'   \code{\link[ggeffects]{plot.ggeffects}}). This works only for that form.
+#'   With the \code{offset} argument of the model function (for example
+#'   \code{glm(y ~ x, offset = log(exposure))}) or a pre-logged offset variable
+#'   (\code{offset(log_exposure)}), the predictions are correct, but the raw
+#'   data are rescaled incorrectly.
 #' @param show.legend For \emph{Marginal Effects} plots, shows or hides the
 #'   legend.
 #' @param show.zeroinf Logical, if \code{TRUE}, shows the zero-inflation part of
@@ -242,7 +247,6 @@
 #'     \item There are some pre-defined color palettes in this package, see \code{\link{sjPlot-themes}} for details.
 #'     \item Else specify own color values or names as vector (e.g. \code{colors = "#00ff00"} or \code{colors = c("firebrick", "blue")}).
 #'   }
-#'   \code{color} and \code{colour} are accepted as aliases of \code{colors}.
 #' @param grid Logical, if \code{TRUE}, multiple plots are plotted as grid
 #'   layout.
 #' @param p.threshold Numeric vector of length 3, indicating the treshold for
@@ -327,6 +331,9 @@
 #'     \item{\code{width}, \code{alpha}, \code{dot.alpha}, \code{dodge} and \code{log.y}}{Passed
 #'       down to \code{\link[ggeffects]{plot.ggeffects}} for \emph{Marginal Effects}
 #'       plots.
+#'     }
+#'     \item{\code{colour}}{Alias of \code{colors}. \code{color} is matched
+#'       partially to \code{colors}.
 #'     }
 #'     \item{\code{fill}}{For \emph{Marginal Effects} plots (\code{type = "pred"},
 #'       \code{"eff"}, \code{"emm"} and \code{"int"}), a character vector with the

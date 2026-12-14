@@ -57,14 +57,50 @@ test_that("fill sets the fill of the confidence band separately from colors, #83
 
   # a fill vector of the wrong length is ignored with a warning
   expect_warning(
-    p <- plot_model(m, type = "pred", terms = c("wt", "am"), fill = c("a", "b", "c")),
+    plot_model(m, type = "pred", terms = c("wt", "am"), fill = c("a", "b", "c")),
     "fill"
   )
+  p <- suppressWarnings(plot_model(m, type = "pred", terms = c("wt", "am"), fill = c("a", "b", "c")))
   expect_s3_class(p, "ggplot")
 
   # also for interaction plots
   info <- layer_info(plot_model(m, type = "int", fill = c("pink", "lightblue")))
   expect_identical(info$fill[[which(info$geoms == "GeomRibbon")]], c("pink", "lightblue"))
+})
+
+test_that("fill works for terms = NULL and keeps the legend merged, #839", {
+  d <- transform(mtcars, am = factor(am))
+  m <- lm(mpg ~ wt * am + hp, data = d)
+  plots <- plot_model(m, type = "pred", fill = "blue")
+  expect_type(plots, "list")
+  for (p in plots) {
+    info <- layer_info(p)
+    expect_true(all(unlist(info$fill[info$geoms == "GeomRibbon"]) == "blue"))
+  }
+
+  # legend: one guide with title and labels of the colour scale
+  p <- plot_model(m, type = "pred", terms = c("wt", "am"), fill = c("pink", "lightblue"), colors = c("red", "green"))
+  b <- ggplot2::ggplot_build(p)
+  guides <- b$plot$guides$guides
+  expect_length(guides, 1L)
+})
+
+test_that("fill and colour are not passed on to predict(), #839", {
+  skip_if_not_installed("glmmTMB")
+  d <- transform(mtcars, cyl_f = factor(cyl))
+  m <- suppressWarnings(glmmTMB::glmmTMB(mpg ~ wt + (1 | cyl_f), data = d))
+  for (args in list(list(fill = "blue"), list(colour = "red"), list(alpha = 0.3))) {
+    w <- character(0)
+    p <- withCallingHandlers(
+      do.call(plot_model, c(list(m, type = "pred", terms = "wt"), args)),
+      warning = function(x) {
+        w <<- c(w, conditionMessage(x))
+        invokeRestart("muffleWarning")
+      }
+    )
+    expect_s3_class(p, "ggplot")
+    expect_false(any(grepl("unknown arguments", w, fixed = TRUE)), info = names(args))
+  }
 })
 
 test_that("show.data shows rates for models with offset if the exposure is fixed, #828", {
@@ -85,7 +121,7 @@ test_that("show.data shows rates for models with offset if the exposure is fixed
       mod, type = "pred", terms = "x [0, 5, 10]", show.data = TRUE, condition = c(expo = 1)
     ))
     # raw data are counts divided by exposure
-    expect_equal(sort(layer_y(p_rate, "GeomPoint")), sort(d$y / d$expo))
+    expect_equal(sort(layer_y(p_rate, "GeomPoint")), sort(d$y / d$expo), tolerance = 1e-8)
     # predictions are rates per unit of exposure: exp(b0 + b1 * x)
     expect_equal(
       layer_y(p_rate, "GeomLine"),
@@ -96,5 +132,5 @@ test_that("show.data shows rates for models with offset if the exposure is fixed
 
   # without a fixed exposure, the raw data are counts
   p_counts <- suppressMessages(plot_model(m, type = "pred", terms = "x", show.data = TRUE))
-  expect_equal(sort(layer_y(p_counts, "GeomPoint")), sort(d$y))
+  expect_equal(sort(layer_y(p_counts, "GeomPoint")), sort(as.numeric(d$y)), tolerance = 1e-8)
 })

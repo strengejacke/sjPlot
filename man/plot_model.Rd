@@ -315,8 +315,7 @@ color palette. Following options are valid for the \code{colors} argument:
   \item If \code{colors} is any valid color brewer palette name, the related palette will be used. Use \code{RColorBrewer::display.brewer.all()} to view all available palette names.
   \item There are some pre-defined color palettes in this package, see \code{\link{sjPlot-themes}} for details.
   \item Else specify own color values or names as vector (e.g. \code{colors = "#00ff00"} or \code{colors = c("firebrick", "blue")}).
-}
-\code{color} and \code{colour} are accepted as aliases of \code{colors}.}
+}}
 
 \item{show.intercept}{Logical, if \code{TRUE}, the intercept of the fitted
 model is also plotted. Default is \code{FALSE}. If \code{transform =
@@ -331,11 +330,16 @@ controls the threshold coefficients (e.g. \code{"3|4"}).}
 estimates to the value labels.}
 
 \item{show.data}{Logical, for \emph{Marginal Effects} plots, also plots the
-raw data points. For count models with an offset such as
-\code{offset(log(exposure))}, fix the offset variable with
+raw data points. For count models with an offset written as
+\code{offset(log(<variable>))} in the model formula, fix the variable with
 \code{condition = c(exposure = 1)} to show predicted rates per unit of
 exposure. The raw data are then divided by the exposure as well, so that
-points and line show rates (see \code{\link[ggeffects]{plot.ggeffects}}).}
+points and line show rates (ggeffects >= 1.3.1, see
+\code{\link[ggeffects]{plot.ggeffects}}). This works only for that form.
+With the \code{offset} argument of the model function (for example
+\code{glm(y ~ x, offset = log(exposure))}) or a pre-logged offset variable
+(\code{offset(log_exposure)}), the predictions are correct, but the raw
+data are rescaled incorrectly.}
 
 \item{show.legend}{For \emph{Marginal Effects} plots, shows or hides the
 legend.}
@@ -450,6 +454,9 @@ of supported arguments and their description in detail.
   \item{\code{width}, \code{alpha}, \code{dot.alpha}, \code{dodge} and \code{log.y}}{Passed
     down to \code{\link[ggeffects]{plot.ggeffects}} for \emph{Marginal Effects}
     plots.
+  }
+  \item{\code{colour}}{Alias of \code{colors}. \code{color} is matched
+    partially to \code{colors}.
   }
   \item{\code{fill}}{For \emph{Marginal Effects} plots (\code{type = "pred"},
     \code{"eff"}, \code{"emm"} and \code{"int"}), a character vector with the
