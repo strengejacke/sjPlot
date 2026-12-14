@@ -381,7 +381,11 @@ See 'Details' or \href{https://strengejacke.github.io/sjPlot/articles/table_css.
 
 \item{file}{Destination file, if the output should be saved as file.
 If \code{NULL} (default), the output will be saved as temporary file and
-opened either in the IDE's viewer pane or the default web browser.}
+opened either in the IDE's viewer pane or the default web browser.
+The output is HTML only. It cannot be knitted to Word or PDF documents
+(the HTML table is dropped by Pandoc). To use a table in Word, save it
+with \code{file} and open or copy it from the saved file, see
+\code{vignette("table_css")}.}
 
 \item{use.viewer}{Logical, if \code{TRUE}, the HTML table is shown in the IDE's
 viewer pane. If \code{FALSE} or no viewer available, the HTML table is

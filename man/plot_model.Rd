@@ -241,7 +241,11 @@ specified, a default labelling  is chosen. \strong{Note:} Some plot types
 may not support this argument sufficiently. In such cases, use the returned
 ggplot-object and add axis titles manually with
 \code{\link[ggplot2]{labs}}. Use \code{axis.title = ""} to remove axis
-titles.}
+titles.
+For \code{type = "pred"} without \code{terms}, \code{axis.title} is applied
+to all plots. Use \code{grid = FALSE} to get a list of ggplot-objects
+and set the titles of a single plot with, e.g.,
+\code{plots[[1]] + ggplot2::labs(x = "Title")}.}
 
 \item{axis.labels}{Character vector with labels for the model terms, used as
 axis labels. By default, \code{\link[sjlabelled]{term_labels}} is
