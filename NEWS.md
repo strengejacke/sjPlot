@@ -1,6 +1,6 @@
 # sjPlot 2.9.0
 
-* Added `show.ame` to `tab_model()`, which adds average marginal effects computed with *marginaleffects* (#909).
+* Added `show.ame` to `tab_model()`, which adds average marginal effects computed with *marginaleffects* for linear, generalized linear and mixed models, using the robust covariance matrix of `vcov.fun` if set (#909).
 
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
