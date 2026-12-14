@@ -109,8 +109,14 @@ test_that("tab_model() works for gamlss with a zero-inflated beta family (#796)"
   m2 <- gamlss::gamlss(y ~ pb(x), family = BEZI, data = d, trace = FALSE)
   tab2 <- suppressWarnings(tab_model(m2))
   rows2 <- tab_rows(tab2)
-  expect_equal(as.numeric(rows2[["(Intercept)"]][2]), round(unname(exp(stats::coef(m2)["(Intercept)"])), 2), tolerance = 1e-8)
-  expect_equal(as.numeric(rows2[["x"]][2]), round(unname(exp(stats::coef(m2)["pb(x)"])), 2), tolerance = 1e-8)
+  expect_equal(
+    as.numeric(rows2[["(Intercept)"]][2]), round(unname(exp(stats::coef(m2)["(Intercept)"])), 2),
+    tolerance = 1e-8
+  )
+  expect_equal(
+    as.numeric(rows2[["x"]][2]), round(unname(exp(stats::coef(m2)["pb(x)"])), 2),
+    tolerance = 1e-8
+  )
 })
 
 test_that("tab_model() for coxph matches summary(): estimates, CI and p (#850, #861)", {
@@ -173,10 +179,12 @@ test_that("tab_model() lists main effects and interactions of a mixed brms model
   skip_on_cran()
   skip_if_offline()
   skip_if_not_installed("brms")
+  skip_if_not_installed("httr2")
   m <- suppressWarnings(insight::download_model("brms_mixed_8"))
   skip_if(is.null(m), "model not available")
   draws <- as.data.frame(brms::as_draws_df(m))
-  rows <- tab_rows(tab_model(m))
+  # R2, ICC and random effect variances would refit a null model with Stan
+  rows <- tab_rows(tab_model(m, show.icc = FALSE, show.r2 = FALSE, show.re.var = FALSE))
   expect_true(all(c("Intercept", "Age", "Base", "Trt: Trt1", "Base:Trt1") %in% names(rows)))
   expect_false(anyDuplicated(names(rows)) > 0)
   pars <- c("b_Intercept", "b_Age", "b_Base", "b_Trt1", "b_Base:Trt1")
@@ -189,6 +197,7 @@ test_that("tab_model() shows one column pair per response of a multivariate brms
   skip_on_cran()
   skip_if_offline()
   skip_if_not_installed("brms")
+  skip_if_not_installed("httr2")
   m <- suppressWarnings(insight::download_model("brms_mv_2"))
   skip_if(is.null(m), "model not available")
   draws <- as.data.frame(brms::as_draws_df(m))
