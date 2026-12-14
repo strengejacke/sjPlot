@@ -438,6 +438,7 @@ Invisibly returns
      \item \code{css.colnames = '+color:green'} to add green color formatting to column names.
      \item \code{css.arc = 'color:blue;'} for a blue text color each 2nd row.
      \item \code{css.caption = '+color:red;'} to add red font-color to the default table caption style.
+     \item \code{css.rvlabel = 'padding-left:1em;'} to add space between the value and the grouping label (e.g. \code{Subject}) of random effect variances, when several models are shown side by side.
    }
 }
 }
