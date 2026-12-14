@@ -180,7 +180,9 @@
 #'   non-transformed estimates. To use a different transformation for each model,
 #'   for instance to show odds ratios and log-odds side by side, pass a list or
 #'   character vector with one element per model, e.g.
-#'   \code{transform = list("exp", NULL)}.
+#'   \code{transform = list("exp", NULL)}. \code{"identity"} is treated like
+#'   \code{NULL}. Standard errors of transformed estimates are computed with
+#'   the delta method, which assumes \code{"exp"}.
 #' @inheritParams plot_models
 #' @inheritParams plot_model
 #' @inheritParams tab_df
@@ -466,6 +468,13 @@ tab_model <- function(
 
       if (!auto.transform && (is.list(transform) || length(transform) > 1L)) {
         transform <- transform[[i]]
+      }
+
+      # "identity" means no transformation. Treat it like NULL, because
+      # the delta method for standard errors applies to real transformations
+
+      if (!auto.transform && identical(transform, "identity")) {
+        transform <- NULL
       }
 
       # check whether estimates should be transformed or not
