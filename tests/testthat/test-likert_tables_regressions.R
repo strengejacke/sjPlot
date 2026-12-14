@@ -15,7 +15,7 @@ test_that("plot_likert() assigns the palette in category order for 10 categories
   segments <- do.call(rbind, lapply(bars, function(l) l[, c("fill", "ymin", "ymax")]))
   segments$share <- segments$ymax - segments$ymin
   segments <- segments[order(abs(segments$share)), ]
-  expect_equal(nrow(segments), 10)
+  expect_identical(nrow(segments), 10L)
   # category 1 is the smallest share, category 10 the largest
   expect_equal(abs(segments$share), counts / sum(counts), tolerance = 1e-3)
   expect_identical(
@@ -29,7 +29,7 @@ test_that("plot_likert() assigns the palette in category order for 10 categories
 
 test_that("plot_likert(legend.labels) shows the supplied labels (#773)", {
   set.seed(2)
-  d <- data.frame(q1 = sample(1:4, 100, TRUE), q2 = sample(1:4, 100, TRUE))
+  d <- data.frame(q1 = sample.int(4, 100, TRUE), q2 = sample.int(4, 100, TRUE))
   labs <- c("Strongly Disagree", "Disagree", "Agree", "Strongly Agree")
   p <- plot_likert(d, legend.labels = labs)
   fill_scale <- ggplot2::ggplot_build(p)$plot$scales$get_scales("fill")
@@ -39,11 +39,28 @@ test_that("plot_likert(legend.labels) shows the supplied labels (#773)", {
 
 test_that("plot_likert label size follows set_theme(geom.label.size) (#831)", {
   skip_if_not_installed("ggrepel")
-  text_geom <- ggplot2::GeomText
-  text_defaults <- text_geom$default_aes
+  # set_theme() changes the default aesthetics of many geoms: restore all of them
+  geom_names <- c(
+    "Abline", "Area", "Bar", "Boxplot", "Density", "Dotplot", "Errorbar",
+    "Errorbarh", "Hline", "Line", "Point", "Text", "Tile"
+  )
+  geoms <- mget(paste0("Geom", geom_names), asNamespace("ggplot2"))
+  if (!inherits(ggplot2::GeomCol, "GeomBar")) {
+    geoms$col <- ggplot2::GeomCol
+  }
+  defaults <- lapply(geoms, function(geom) get0("default_aes", geom, inherits = FALSE))
   theme <- ggplot2::theme_get()
   on.exit({
-    text_geom$default_aes <- text_defaults
+    for (i in seq_along(geoms)) {
+      geom <- geoms[[i]]
+      if (is.null(defaults[[i]])) {
+        if (exists("default_aes", geom, inherits = FALSE)) {
+          rm(list = "default_aes", envir = geom)
+        }
+      } else {
+        geom$default_aes <- defaults[[i]]
+      }
+    }
     ggplot2::theme_set(theme)
   }, add = TRUE)
 
@@ -60,10 +77,10 @@ test_that("plot_likert label size follows set_theme(geom.label.size) (#831)", {
 test_that("tab_itemscale shows the item names (#813)", {
   set.seed(3)
   d <- data.frame(
-    item_a = sample(1:4, 50, TRUE),
-    item_b = sample(1:4, 50, TRUE),
-    item_c = sample(1:4, 50, TRUE),
-    item_d = sample(1:4, 50, TRUE)
+    item_a = sample.int(4, 50, TRUE),
+    item_b = sample.int(4, 50, TRUE),
+    item_c = sample.int(4, 50, TRUE),
+    item_d = sample.int(4, 50, TRUE)
   )
   tab <- suppressMessages(tab_itemscale(d))
   cells <- table_cells(tab)
