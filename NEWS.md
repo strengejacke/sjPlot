@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Added `correct.aic` to `tab_model()`. With `correct.aic = FALSE`, `show.aic` and `show.aicc` report the criteria of the model as fitted, without the correction for transformed responses (#931).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).

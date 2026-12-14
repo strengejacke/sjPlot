@@ -25,6 +25,7 @@ tab_model(
   show.fstat = FALSE,
   show.aic = FALSE,
   show.aicc = FALSE,
+  correct.aic = TRUE,
   show.dev = FALSE,
   show.loglik = FALSE,
   show.obs = TRUE,
@@ -161,6 +162,15 @@ is printed in the table summary.}
 \item{show.dev}{Logical, if \code{TRUE}, shows the deviance of the model.}
 
 \item{show.loglik}{Logical, if \code{TRUE}, shows the log-Likelihood of the model.}
+
+\item{correct.aic}{Logical, if \code{TRUE} (default), \code{show.aic} and
+\code{show.aicc} use \code{performance::performance_aic()} and
+\code{performance::performance_aicc()}. For models with a transformed
+response, e.g. \code{lm(log(y) ~ x)}, these functions return the criteria on
+the scale of the original response, so they are comparable to models of the
+untransformed response. If \code{FALSE}, the criteria are computed from the
+log-likelihood of the model as fitted (\code{stats::AIC()}), which are not
+comparable between models with and without transformed response.}
 
 \item{show.obs}{Logical, if \code{TRUE}, the number of observations per model is
 printed in the table summary.}

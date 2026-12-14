@@ -326,15 +326,27 @@ model_deviance <- function(x) {
 }
 
 
-model_aic <- function(x) {
-  performance::performance_aic(x)
+model_aic <- function(x, correct = TRUE) {
+  if (correct) {
+    performance::performance_aic(x)
+  } else {
+    tryCatch(stats::AIC(x), error = function(e) NULL)
+  }
 }
 
 
-model_aicc <- function(x) {
+model_aicc <- function(x, correct = TRUE) {
   tryCatch(
     {
-      performance::performance_aicc(x)
+      if (correct) {
+        performance::performance_aicc(x)
+      } else {
+        # second-order criterion from the likelihood of the model as fitted
+        ll <- stats::logLik(x)
+        k <- attr(ll, "df")
+        n <- insight::n_obs(x)
+        stats::AIC(x) + (2 * k * (k + 1)) / (n - k - 1)
+      }
     },
     error = function(x) { NULL }
   )

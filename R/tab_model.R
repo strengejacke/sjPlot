@@ -139,6 +139,14 @@
 #'    in the table summary.
 #' @param show.aicc Logical, if \code{TRUE}, the second-order AIC value for each model
 #'    is printed in the table summary.
+#' @param correct.aic Logical, if \code{TRUE} (default), \code{show.aic} and
+#'    \code{show.aicc} use \code{performance::performance_aic()} and
+#'    \code{performance::performance_aicc()}. For models with a transformed
+#'    response, e.g. \code{lm(log(y) ~ x)}, these functions return the criteria on
+#'    the scale of the original response, so they are comparable to models of the
+#'    untransformed response. If \code{FALSE}, the criteria are computed from the
+#'    log-likelihood of the model as fitted (\code{stats::AIC()}), which are not
+#'    comparable between models with and without transformed response.
 #' @param show.obs Logical, if \code{TRUE}, the number of observations per model is
 #'    printed in the table summary.
 #' @param col.order Character vector, indicating which columns should be printed
@@ -256,6 +264,7 @@ tab_model <- function(
   show.fstat = FALSE,
   show.aic = FALSE,
   show.aicc = FALSE,
+  correct.aic = TRUE,
   show.dev = FALSE,
   show.loglik = FALSE,
   show.obs = TRUE,
@@ -792,10 +801,10 @@ tab_model <- function(
       if (show.dev) dev <- model_deviance(model)
 
       aic <- NULL
-      if (show.aic) aic <- model_aic(model)
+      if (show.aic) aic <- model_aic(model, correct = correct.aic)
 
       aicc <- NULL
-      if (show.aicc) aicc <- model_aicc(model)
+      if (show.aicc) aicc <- model_aicc(model, correct = correct.aic)
 
       loglik <- NULL
       if (show.loglik) loglik <- model_loglik(model)
