@@ -531,7 +531,7 @@ plotmath_num <- function(x) {
   if (!inherits(p, "ggplot")) {
     return(purrr::map(p, .relabel_plot_facets, dat = dat, labels = labels, quiet = quiet))
   }
-  if (!obj_has_name(dat, "facet") || !inherits(p$facet, "FacetWrap")) {
+  if (!obj_has_name(dat, "facet") || !inherits(p$facet, c("FacetWrap", "FacetGrid"))) {
     if (!quiet) {
       insight::format_alert("`facet.labels` is ignored, because the plot has no facets.", type = "warning")
     }
@@ -557,7 +557,8 @@ plotmath_num <- function(x) {
   p$facet$params$labeller <- structure(
     function(x) {
       out <- default(x)
-      for (i in seq_along(x)) {
+      # in a facet grid, only the strips of the `facet` column are relabelled
+      for (i in which(names(x) == "facet")) {
         hit <- match(as.character(x[[i]]), names(labels))
         out[[i]][!is.na(hit)] <- unname(labels[hit[!is.na(hit)]])
       }
