@@ -314,8 +314,9 @@ Table columns are printed in the order as they appear in \code{col.order}.}
 
 \item{emph.ci}{Logical, if \code{TRUE}, estimates of Bayesian models are
 shown bold faced when their credible interval (the outer interval set by
-\code{ci.lvl}) excludes the null value (0, or 1 for transformed
-estimates). This is the counterpart of \code{emph.p} for models without
+\code{ci.lvl}) excludes the null value. The null value is 0, or the
+transformed zero if \code{transform} is set (1 for \code{"exp"}, 0.5 for
+\code{"plogis"}). This is the counterpart of \code{emph.p} for models without
 p-values. Has no effect on other models.}
 
 \item{digits}{Amount of decimals for estimates}

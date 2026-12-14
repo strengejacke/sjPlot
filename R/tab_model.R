@@ -114,8 +114,9 @@
 #' @param emph.p Logical, if \code{TRUE}, significant p-values are shown bold faced.
 #' @param emph.ci Logical, if \code{TRUE}, estimates of Bayesian models are
 #'    shown bold faced when their credible interval (the outer interval set by
-#'    \code{ci.lvl}) excludes the null value (0, or 1 for transformed
-#'    estimates). This is the counterpart of \code{emph.p} for models without
+#'    \code{ci.lvl}) excludes the null value. The null value is 0, or the
+#'    transformed zero if \code{transform} is set (1 for \code{"exp"}, 0.5 for
+#'    \code{"plogis"}). This is the counterpart of \code{emph.p} for models without
 #'    p-values. Has no effect on other models.
 #' @param digits Amount of decimals for estimates
 #' @param digits.p Amount of decimals for p-values
@@ -500,13 +501,13 @@ tab_model <- function(
       }
 
 
-      # emphasize Bayesian estimates with credible interval excluding the null value
+      # Bayesian estimates whose credible interval excludes the null value.
+      # The null value is the transformed zero (1 for "exp", 0.5 for "plogis").
 
+      emph.rows <- NULL
       if (isTRUE(emph.ci) && is.stan(model) && all(c("conf.low", "conf.high") %in% names(dat))) {
-        null.value <- if (identical(transform, "exp")) 1 else 0
-        excl <- !is.na(dat$conf.low) & (dat$conf.low > null.value | dat$conf.high < null.value)
-        dat$estimate <- format_number(dat$estimate)
-        dat$estimate[excl] <- sprintf("<strong>%s</strong>", dat$estimate[excl])
+        null.value <- if (is.null(transform)) 0 else match.fun(transform)(0)
+        emph.rows <- !is.na(dat$conf.low) & (dat$conf.low > null.value | dat$conf.high < null.value)
       }
 
       # merge CI columns
@@ -618,6 +619,13 @@ tab_model <- function(
       dat <- dat |>
         purrr::map_if(is.numeric, format_number) |>
         as.data.frame(stringsAsFactors = FALSE)
+
+      # bold face estimates, see emph.rows above
+
+      est.col <- string_starts_with("estimate", x = colnames(dat))
+      if (!is.null(emph.rows) && length(est.col) == 1L) {
+        dat[[est.col]][emph.rows] <- sprintf("<strong>%s</strong>", dat[[est.col]][emph.rows])
+      }
 
 
       # remove 2nd HDI if requested ----
