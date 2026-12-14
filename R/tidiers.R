@@ -393,6 +393,14 @@ tidy_stan_model <- function(model, ci.lvl, tf, type, bpe, show.zeroinf, facets, 
       dat$response.level[intersect(which(dat$response.level == ""), m)] <- i
       dat$term <- gsub(sprintf("b_%s_", i), "", dat$term, fixed = TRUE)
       dat$term <- gsub(sprintf("s_%s_", i), "", dat$term, fixed = TRUE)
+
+      # monotonic effects: "bsp_y1_mom" and "simo_y1_mom1[1]" become
+      # "bsp_mom" and "simo_mom1[1]", like in univariate models
+      for (prefix in c("bsp", "simo")) {
+        resp.prefix <- sprintf("%s_%s_", prefix, i)
+        mo <- startsWith(dat$term, resp.prefix)
+        dat$term[mo] <- paste0(prefix, "_", substring(dat$term[mo], nchar(resp.prefix) + 1))
+      }
     }
 
 

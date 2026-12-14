@@ -1,6 +1,6 @@
 # sjPlot 2.9.0
 
-* Added `show.simplex` to `plot_model()` to remove the simplex parameters of `brms::mo()` terms from coefficient plots (#702). Simplex parameters of multivariate brms models (`simo_<response>_mo<term>`) are recognised as well: `plot_model()` puts them in the simplex facet and does not exponentiate them.
+* Added `show.simplex` to `plot_model()` to remove the simplex parameters of `brms::mo()` terms from coefficient plots (#702). The response is removed from the names of monotonic effects of multivariate brms models (`simo_y1_mom1[1]` becomes `simo_mom1[1]`), so `show.simplex`, the simplex facet and the "Monotonic Effects" section of `tab_model()` work for them as for univariate models (#746).
 
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 

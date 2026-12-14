@@ -15,18 +15,41 @@ test_that("show.simplex = FALSE removes simplex parameters of monotonic effects"
   expect_gt(nrow(p$data), 0)
 })
 
+test_that("simplex parameters of multivariate models lose the response prefix", {
+  skip_if_not_installed("brms")
+  model <- readRDS(testthat::test_path("fixtures", "brms_mv_mo.rds"))
+
+  # brms names them e.g. "simo_y1_mom1[1]" and "bsp_y1_mom"
+  p <- plot_model(model)
+  terms <- as.character(p$data$term)
+  expect_true(any(startsWith(terms, "simo_mom1")))
+  expect_false(any(grepl("^(simo|bsp)_y[12]_", terms)))
+  expect_true("Simplex Parameters" %in% p$data$wrap.facet)
+  expect_identical(sort(unique(as.character(p$data$facet))), c("y1", "y2"))
+})
+
 test_that("show.simplex = FALSE removes simplex parameters of multivariate models", {
   skip_if_not_installed("brms")
   model <- readRDS(testthat::test_path("fixtures", "brms_mv_mo.rds"))
 
-  # the response is part of the parameter names, e.g. "simo_y1_mom1[1]"
-  p <- plot_model(model)
-  expect_true(any(startsWith(as.character(p$data$term), "simo_y1_mom1")))
-  expect_true(any(startsWith(as.character(p$data$term), "simo_y2_mom1")))
-
   p <- plot_model(model, show.simplex = FALSE)
-  expect_false(any(startsWith(as.character(p$data$term), "simo_")))
-  expect_true(any(startsWith(as.character(p$data$term), "bsp_y1_mom")))
-  expect_true(any(as.character(p$data$term) == "x"))
+  terms <- as.character(p$data$term)
+  expect_false(any(startsWith(terms, "simo_")))
+  expect_true(any(terms == "bsp_mom"))
+  expect_true(any(terms == "x"))
+  expect_false("wrap.facet" %in% colnames(p$data))
   expect_s3_class(ggplot2::ggplot_build(p), "ggplot_built")
+})
+
+test_that("tab_model() puts simplex parameters of multivariate models in one section (#746)", {
+  skip_if_not_installed("brms")
+  model <- readRDS(testthat::test_path("fixtures", "brms_mv_mo.rds"))
+
+  out <- tab_model(model, use.viewer = FALSE)$knitr
+  expect_identical(lengths(regmatches(out, gregexpr("Monotonic Effects", out, fixed = TRUE))), 1L)
+  expect_false(grepl("simo_y", out, fixed = TRUE))
+  expect_false(grepl("bsp_", out, fixed = TRUE))
+
+  # one row per simplex parameter, shared by both responses
+  expect_identical(lengths(regmatches(out, gregexpr("simo_mom1[1]", out, fixed = TRUE))), 1L)
 })

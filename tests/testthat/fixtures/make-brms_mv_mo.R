@@ -5,7 +5,7 @@ library(brms)
 set.seed(746)
 d <- data.frame(
   x = rnorm(120),
-  m = ordered(sample(1:4, 120, replace = TRUE))
+  m = ordered(sample.int(4, 120, replace = TRUE))
 )
 d$y1 <- 0.5 * d$x + 0.3 * as.numeric(d$m) + rnorm(120)
 d$y2 <- 0.2 * as.numeric(d$m) + rnorm(120)
