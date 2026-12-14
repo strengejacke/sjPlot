@@ -327,7 +327,8 @@ controls the threshold coefficients (e.g. \code{"3|4"}).}
 \item{show.values}{Logical, whether values should be plotted or not.}
 
 \item{show.p}{Logical, adds asterisks that indicate the significance level of
-estimates to the value labels.}
+estimates to the value labels. If \code{show.p = TRUE} is set explicitly and
+\code{show.values = FALSE}, the labels contain the asterisks only.}
 
 \item{show.data}{Logical, for \emph{Marginal Effects} plots, also plots the
 raw data points.}
