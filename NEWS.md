@@ -70,6 +70,8 @@
 
 * `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels as reference rows when `show.reflvl = TRUE` (#654).
 
+* Added `avg.component` to `tab_model()` to show the full average of `MuMIn::model.avg()` models instead of the conditional average (#692).
+
 # sjPlot 2.8.17
 
 ## Bug fixes

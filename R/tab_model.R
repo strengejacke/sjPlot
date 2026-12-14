@@ -132,6 +132,12 @@
 #' @param bootstrap Logical, if \code{TRUE}, returns bootstrapped estimates..
 #' @param iterations Numeric, number of bootstrap iterations (default is 1000).
 #' @param seed Numeric, the number of the seed to replicate bootstrapped estimates. If \code{NULL}, uses random seed.
+#' @param avg.component Character, for model-averaged models from
+#'    \code{MuMIn::model.avg()} (class \code{averaging}), selects which
+#'    coefficients are shown. \code{"conditional"} (default) shows the
+#'    conditional (subset) average, \code{"full"} shows the full average, in
+#'    which a coefficient is set to zero in models that do not contain it. See
+#'    \code{\link[parameters]{model_parameters}} for details.
 #' @param show.fstat Logical, if \code{TRUE}, the F-statistic and its degrees of
 #'    freedom for each model are printed in the table summary. This option is
 #'    only supported for linear models (\code{lm}).
@@ -275,6 +281,7 @@ tab_model <- function(
   bootstrap = FALSE,
   iterations = 1000,
   seed = NULL,
+  avg.component = c("conditional", "full"),
 
   vcov.fun = NULL,
   vcov.args = NULL,
@@ -348,6 +355,7 @@ tab_model <- function(
   if (!is.null(p.val)) {
     p.val <- match.arg(p.val, choices = c("wald", "profile", "kenward", "kr", "satterthwaite", "ml1", "betwithin", "residual", "normal"))
   }
+  avg.component <- match.arg(avg.component)
   p.style <- match.arg(p.style)
   prefix.labels <- match.arg(prefix.labels)
 
@@ -474,6 +482,7 @@ tab_model <- function(
         bootstrap = bootstrap,
         iterations = iterations,
         seed = seed,
+        avg.component = avg.component,
         p_adjust = p.adjust,
         keep = keep,
         drop = drop
@@ -527,6 +536,7 @@ tab_model <- function(
           bootstrap = bootstrap,
           iterations = iterations,
           seed = seed,
+          avg.component = avg.component,
           keep = keep,
           drop = drop,
           std.response = std.response
