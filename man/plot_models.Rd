@@ -24,6 +24,8 @@ plot_models(
   dot.size = 3,
   line.size = NULL,
   value.size = NULL,
+  value.hjust = 0.1,
+  value.vjust = spacing * 1.5,
   spacing = 0.4,
   colors = "Set1",
   show.values = FALSE,
@@ -137,6 +139,16 @@ axis positions of the major grid lines.}
 \item{value.size}{Numeric, indicates the size of value labels. Can be used
 for all plot types where the argument \code{show.values} is applicable,
 e.g. \code{value.size = 4}.}
+
+\item{value.hjust, value.vjust}{Numeric, used to adjust the position of the
+value labels when \code{show.values = TRUE}. \code{value.hjust} shifts the
+labels to the right and \code{value.vjust} shifts them upwards of the dots,
+as displayed (after the axes are flipped), in multiples of the label width
+and height, respectively (see the \code{hjust} and \code{vjust}
+aesthetics of \code{\link[ggplot2]{geom_text}}, with the sign reversed).
+Defaults are \code{0.1} and \code{spacing * 1.5}. These arguments are
+independent of \code{value.offset} in \code{\link{plot_model}}, which
+is a shift in axis units.}
 
 \item{spacing}{Numeric, spacing between the dots and error bars of the
 plotted fitted models. Default is 0.3.}

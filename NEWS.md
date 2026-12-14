@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `plot_models()` gets the arguments `value.hjust` and `value.vjust` to adjust the position of value labels (#744).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
