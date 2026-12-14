@@ -143,7 +143,11 @@ r-squared etc. See \code{\link[performance]{r2}} for details.}
 coefficient for mixed models. See \code{\link[performance]{icc}} for details.}
 
 \item{show.re.var}{Logical, if \code{TRUE}, prints the random effect variances
-for mixed models. See \code{\link[insight]{get_variance}} for details.}
+for mixed models. See \code{\link[insight]{get_variance}} for details.
+If \code{show.icc = FALSE} and \code{show.r2 = FALSE}, the null model that
+\code{get_variance()} fits for non-Gaussian models is skipped when the
+shown variances do not depend on it (for example for binomial models).
+Count models with log link still need the null model for \eqn{\sigma^2}.}
 
 \item{show.ngroups}{Logical, if \code{TRUE}, shows number of random effects groups
 for mixed models.}

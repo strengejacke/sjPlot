@@ -1,5 +1,38 @@
 # Help-functions
 
+# Returns the model variances from insight::get_variance(). For non-Gaussian
+# models, insight refits a null model on every call. The null model is only
+# used for the residual variance of some families (e.g. count models with log
+# link) and for the observation-level approximation. If it is not needed for
+# the requested rows, the model itself is passed as dummy null model, so that
+# no refit takes place. The variance components that are shown are identical.
+get_re_variances <- function(model, skip_null_model = FALSE) {
+  # classes whose get_variance() method has a `null_model` argument
+  supported <- c(
+    "merMod", "glmmTMB", "lme", "MixMod", "rlmerMod", "cpglmm", "glmmadmb",
+    "mixed", "clmm", "coxme", "wbm"
+  )
+  if (skip_null_model && inherits(model, supported) && !needs_null_model(model)) {
+    return(insight::get_variance(model, null_model = model))
+  }
+  insight::get_variance(model)
+}
+
+
+# TRUE if the residual variance of the model depends on the null model, using
+# the default (log-normal) approximation of insight::get_variance(). Only
+# families with a known closed form return FALSE.
+needs_null_model <- function(model) {
+  info <- tryCatch(insight::model_info(model, verbose = FALSE), error = function(e) NULL)
+  if (is.null(info)) return(TRUE)
+  if (!is.null(info$family)) info <- list(info) else info <- info
+  !all(vapply(info, function(i) {
+    isTRUE(i$is_linear && !i$is_tweedie && !identical(i$family, "lognormal")) ||
+      isTRUE(i$is_binomial && !i$is_betabinomial) ||
+      isTRUE(i$family %in% c("Gamma", "gamma"))
+  }, logical(1)))
+}
+
 # evaluates arguments
 get_dot_data <- function(data, dots) {
   # any dots?

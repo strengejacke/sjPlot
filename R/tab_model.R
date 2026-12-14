@@ -57,6 +57,10 @@
 #'    model part, this is also printed to the table.
 #' @param show.re.var Logical, if \code{TRUE}, prints the random effect variances
 #'    for mixed models. See \code{\link[insight]{get_variance}} for details.
+#'    If \code{show.icc = FALSE} and \code{show.r2 = FALSE}, the null model that
+#'    \code{get_variance()} fits for non-Gaussian models is skipped when the
+#'    shown variances do not depend on it (for example for binomial models).
+#'    Count models with log link still need the null model for \eqn{\sigma^2}.
 #' @param show.icc Logical, if \code{TRUE}, prints the intraclass correlation
 #'    coefficient for mixed models. See \code{\link[performance]{icc}} for details.
 #' @param show.ngroups Logical, if \code{TRUE}, shows number of random effects groups
@@ -709,7 +713,9 @@ tab_model <- function(
             }
           }
         } else {
-          vars <- suppressWarnings(insight::get_variance(model))
+          # the null model is only needed for ICC and R2, and for the
+          # residual variance of some families. Skip refitting it otherwise
+          vars <- suppressWarnings(get_re_variances(model, skip_null_model = !show.icc && !show.r2))
         }
       } else {
         vars <- NULL
