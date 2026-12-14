@@ -178,7 +178,7 @@ sjtab <- function(data, ..., fun = c("xtab", "stackfrq")) {
       tabs.list[[length(tabs.list) + 1]] <- tl
     }
 
-    return(combine_sjtabs(tabs.list, args))
+    combine_sjtabs(tabs.list, args)
   } else {
     # plot
     tab_sj(x, fun, args)
@@ -340,28 +340,19 @@ combine_sjtabs <- function(tabs.list, args) {
   final.table <- paste0(
     tl$header,
     tl$page.style,
-    "
-</head>
-<body>
-"
+    "\n</head>\n<body>\n"
   )
 
   final.knitr <- ""
 
   # iterate table list
-  for (i in seq_len(length(tabs.list))) {
-    final.table <- paste0(final.table, tabs.list[[i]]$page.content, sep = "
-<p>&nbsp;</p>
-")
-    final.knitr <- paste0(final.knitr, tabs.list[[i]]$knitr, sep = "
-<p>&nbsp;</p>
-")
+  for (i in seq_along(tabs.list)) {
+    final.table <- paste0(final.table, tabs.list[[i]]$page.content, "\n<p>&nbsp;</p>\n")
+    final.knitr <- paste0(final.knitr, tabs.list[[i]]$knitr, "\n<p>&nbsp;</p>\n")
   }
 
   # close html tags
-  final.table <- paste0(final.table, "
-</body>
-</html>")
+  final.table <- paste0(final.table, "\n</body>\n</html>")
 
   # return all tables
   structure(

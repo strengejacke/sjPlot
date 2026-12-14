@@ -43,7 +43,8 @@ test_that("sjtab uses column names as headers for unlabelled data", {
   dat <- data.frame(
     x = rep(1:5, 4),
     y = rep(c("a", "b", "c", "d"), 5),
-    f = factor(rep(1:2, 10))
+    f = factor(rep(1:2, 10)),
+    stringsAsFactors = FALSE
   )
   tab <- sjtab(dplyr::group_by(dat, f), fun = "xtab", file = tempfile(fileext = ".html"))
   expect_false(grepl("c(1L", tab$knitr, fixed = TRUE))
@@ -56,7 +57,7 @@ test_that("sjtab uses column names as headers for unlabelled data", {
 })
 
 test_that("sjtab keeps variable labels and var.labels", {
-  dat <- data.frame(x = rep(1:2, 4), y = rep(c("a", "b"), each = 4))
+  dat <- data.frame(x = rep(1:2, 4), y = rep(c("a", "b"), each = 4), stringsAsFactors = FALSE)
   dat$x <- sjlabelled::set_label(dat$x, "Label of x")
   tab <- sjtab(dat, fun = "xtab", file = tempfile(fileext = ".html"))
   expect_true(grepl("Label of x", tab$knitr, fixed = TRUE))
@@ -67,10 +68,10 @@ test_that("sjtab keeps variable labels and var.labels", {
 test_that("sjtab creates one xtab for each variable crossed with by", {
   set.seed(1)
   dat <- data.frame(
-    q1 = sample(1:2, 40, TRUE),
-    q2 = sample(1:3, 40, TRUE),
-    q3 = sample(1:2, 40, TRUE),
-    g = sample(c("m", "f"), 40, TRUE)
+    q1 = sample.int(2, 40, TRUE),
+    q2 = sample.int(3, 40, TRUE),
+    q3 = sample.int(2, 40, TRUE),
+    g = c("m", "f")[sample.int(2, 40, TRUE)]
   )
   tab <- sjtab(dat, fun = "xtab", by = "g", file = tempfile(fileext = ".html"))
   expect_s3_class(tab, "sjtab")
