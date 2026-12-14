@@ -292,6 +292,7 @@ tab_model_df <- function(x,
                          col.header = NULL,
                          show.re.var = FALSE,
                          show.re.sd = FALSE,
+                         show.re.resid = TRUE,
                          show.icc = FALSE,
                          string.re = "Random Effects",
                          digits.rsq = 3,
@@ -503,43 +504,45 @@ tab_model_df <- function(x,
     page.content <- paste0(page.content, "  </tr>\n")
 
 
-    ## random effects: within-group-variance: sigma ----
+    if (isTRUE(show.re.resid)) {
 
-    s_css <- "tdata leftalign summary"
-    page.content <- paste0(page.content, sprintf("\n  <tr>\n    <td class=\"%s\">%s</td>\n", s_css, sigma.string))
-    s_css <- summary.css
+      ## random effects: within-group-variance: sigma ----
 
-    for (i in 1:length(variance.list)) {
+      s_css <- "tdata leftalign summary"
+      page.content <- paste0(page.content, sprintf("\n  <tr>\n    <td class=\"%s\">%s</td>\n", s_css, sigma.string))
+      s_css <- summary.css
 
-      if (length(variance.list) == 1)
-        colspan <- ncol(x) - 1
-      else
-        colspan <- length(string_ends_with(sprintf("_%i", i), x = colnames(x)))
+      for (i in 1:length(variance.list)) {
 
-      if (is.null(variance.list[[i]])) {
+        if (length(variance.list) == 1)
+          colspan <- ncol(x) - 1
+        else
+          colspan <- length(string_ends_with(sprintf("_%i", i), x = colnames(x)))
 
-        page.content <- paste0(
-          page.content,
-          sprintf("    <td class=\"%s\" colspan=\"%i\">&nbsp;</td>\n", s_css, as.integer(colspan))
-        )
+        if (is.null(variance.list[[i]])) {
 
-      } else {
-
-        page.content <- paste0(
-          page.content,
-          sprintf(
-            "    <td class=\"%s\" colspan=\"%i\">%.*f</td>\n",
-            s_css,
-            as.integer(colspan),
-            digits.re,
-            variance.list[[i]]$var.residual
+          page.content <- paste0(
+            page.content,
+            sprintf("    <td class=\"%s\" colspan=\"%i\">&nbsp;</td>\n", s_css, as.integer(colspan))
           )
-        )
 
+        } else {
+
+          page.content <- paste0(
+            page.content,
+            sprintf(
+              "    <td class=\"%s\" colspan=\"%i\">%.*f</td>\n",
+              s_css,
+              as.integer(colspan),
+              digits.re,
+              variance.list[[i]]$var.residual
+            )
+          )
+
+        }
       }
+      page.content <- paste0(page.content, "  </tr>\n")
     }
-    page.content <- paste0(page.content, "  </tr>\n")
-
 
 
     # random effects: Between-group-variance: tau.00 ----

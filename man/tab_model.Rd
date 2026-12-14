@@ -22,6 +22,7 @@ tab_model(
   show.icc = TRUE,
   show.re.var = TRUE,
   show.re.sd = FALSE,
+  show.re.resid = TRUE,
   show.ngroups = TRUE,
   show.fstat = FALSE,
   show.aic = FALSE,
@@ -139,6 +140,12 @@ model part, this is also printed to the table.}
 \item{show.r2}{Logical, if \code{TRUE}, the r-squared value is also printed.
 Depending on the model, these might be pseudo-r-squared values, or Bayesian
 r-squared etc. See \code{\link[performance]{r2}} for details.}
+
+\item{show.re.resid}{Logical, if \code{FALSE} and \code{show.re.var = TRUE},
+the residual variance (or residual standard deviation, see \code{show.re.sd})
+is omitted from the random effects section. This is useful for models
+where the residual variance is fixed by the distribution, for example
+binomial or Poisson models.}
 
 \item{show.icc}{Logical, if \code{TRUE}, prints the intraclass correlation
 coefficient for mixed models. See \code{\link[performance]{icc}} for details.}
