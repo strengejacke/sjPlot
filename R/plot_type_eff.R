@@ -59,6 +59,8 @@ plot_type_eff <- function(
   dodge <- .1
   dot.alpha <- .5
   log.y <- FALSE
+  discrete_x <- FALSE
+  x_distribution_args <- NULL
 
   # save number of terms, needed later
   n.terms <- length(insight::find_predictors(
@@ -80,6 +82,12 @@ plot_type_eff <- function(
   if ("log.y" %in% names(add.args)) {
     log.y <- eval(add.args[["log.y"]])
   }
+  if ("discrete_x" %in% names(add.args)) {
+    discrete_x <- eval(add.args[["discrete_x"]])
+  }
+  if ("x_distribution_args" %in% names(add.args)) {
+    x_distribution_args <- eval(add.args[["x_distribution_args"]])
+  }
 
   # select color palette
   if (geom.colors[1] != "bw") {
@@ -96,23 +104,32 @@ plot_type_eff <- function(
     geom.colors <- col_check2(geom.colors, .ngrp)
   }
 
-  p <- plot_ggeffects(
-    dat,
-    show.x.distribution = show.x.distribution,
-    show_ci = !is.na(ci.lvl),
-    facets = facets,
-    show_data = show.data,
-    colors = geom.colors,
-    use_theme = FALSE,
-    jitter = jitter,
-    case = case,
-    show_legend = show.legend,
-    dot_alpha = dot.alpha,
-    alpha = alpha,
-    dodge = dodge,
-    log_y = log.y,
-    dot_size = dot.size,
-    line_size = line.size
+  p <- do.call(
+    graphics::plot,
+    c(
+      list(
+        dat,
+        show_ci = !is.na(ci.lvl),
+        facets = facets,
+        show_data = show.data,
+        colors = geom.colors,
+        use_theme = FALSE,
+        jitter = jitter,
+        case = case,
+        show_legend = show.legend,
+        dot_alpha = dot.alpha,
+        alpha = alpha,
+        dodge = dodge,
+        log_y = log.y,
+        dot_size = dot.size,
+        line_size = line.size
+      ),
+      .optional_plot_args(list(
+        discrete_x = discrete_x,
+        show_x_distribution = show.x.distribution,
+        x_distribution_args = x_distribution_args
+      ))
+    )
   )
 
   # set axis and plot titles
@@ -183,4 +200,27 @@ set_marginal_axis_limits <- function(plot, axis.lim) {
   } else {
     purrr::map(plot, ~ .x + limits)
   }
+}
+
+
+# Optional arguments of the `plot()` method of ggeffects are only passed on when
+# they are requested (not `NULL` or `FALSE`), because they need a version of
+# ggeffects that supports them. `args` is a named list; an informative error is
+# raised for a requested argument that the installed `plot()` method lacks.
+.optional_plot_args <- function(args) {
+  args <- Filter(function(i) !is.null(i) && !isFALSE(i), args)
+  if (length(args) == 0) {
+    return(NULL)
+  }
+  plot_method <- utils::getS3method("plot", "ggeffects", envir = asNamespace("ggeffects"))
+  missing_args <- setdiff(names(args), names(formals(plot_method)))
+  if (length(missing_args) > 0) {
+    insight::format_error(
+      paste0(
+        "The argument ", toString(paste0("`", missing_args, "`")),
+        " requires a newer version of the {.pkg ggeffects} package."
+      )
+    )
+  }
+  args
 }

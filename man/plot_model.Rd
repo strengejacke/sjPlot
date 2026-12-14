@@ -333,13 +333,15 @@ estimates to the value labels.}
 \item{show.data}{Logical, for \emph{Marginal Effects} plots, also plots the
 raw data points.}
 
-\item{show.x.distribution}{Logical, for \emph{Marginal Effects} plots
-(\code{type = "pred"}, \code{"eff"}, \code{"emm"} and \code{"int"}),
-also draws a histogram of the numeric predictor on the x-axis in a band
-at the bottom of each panel, per group if there is a grouping variable.
-It shows where the data support the predictions. Requires a version of
-\pkg{ggeffects} whose \code{plot()} method has the argument
-\code{show_x_distribution}. See there for details.}
+\item{show.x.distribution}{Logical or character, for \emph{Marginal Effects}
+plots (\code{type = "pred"}, \code{"eff"}, \code{"emm"} and \code{"int"}).
+If \code{TRUE} or \code{"histogram"}, draws a histogram of the numeric
+predictor on the x-axis in a band below the predictions, per group if
+there is a grouping variable. \code{"density"} draws a density instead.
+It shows where the data support the predictions. The number of bins and
+the height of the band can be set with \code{x_distribution_args}
+(see below). Requires a version of \pkg{ggeffects} whose \code{plot()}
+method has the argument \code{show_x_distribution}. See there for details.}
 
 \item{show.legend}{For \emph{Marginal Effects} plots, shows or hides the
 legend.}
@@ -454,6 +456,17 @@ of supported arguments and their description in detail.
   \item{\code{width}, \code{alpha}, \code{dot.alpha}, \code{dodge} and \code{log.y}}{Passed
     down to \code{\link[ggeffects]{plot.ggeffects}} for \emph{Marginal Effects}
     plots.
+  }
+  \item{\code{discrete_x}}{Logical, for \code{type = "pred"}, \code{"eff"},
+    \code{"emm"} and \code{"int"}. If \code{TRUE}, a numeric first focal term
+    with few values (for example \code{terms = "x [-0.5, 0.5]"}) is drawn as
+    points with error bars instead of a line. Passed down to
+    \code{\link[ggeffects]{plot.ggeffects}}, which needs a version of
+    \pkg{ggeffects} that has this argument.
+  }
+  \item{\code{x_distribution_args}}{A list with \code{bins} and
+    \code{height}, for \code{show.x.distribution}. Passed down to
+    \code{\link[ggeffects]{plot.ggeffects}}.
   }
   \item{\code{show.loess}}{Logical, for diagnostic plot-types \code{"slope"}
     and \code{"resid"}, adds (or hides) a loess-smoothed line to the plot.
