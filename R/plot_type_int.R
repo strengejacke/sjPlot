@@ -114,8 +114,8 @@ plot_type_int <- function(
       ...
     )
 
-    dat <- adjust_marginal_scale(dat, model, se, pred.scale)
-    show.data.int <- show.data && pred.scale != "link"
+    dat <- adjust_marginal_scale(dat, model, se, pred.scale, pred.type)
+    show.data.int <- show.data && !isTRUE(attr(dat, "sj_link"))
 
     # evaluate dots-arguments
 

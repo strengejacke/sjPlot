@@ -200,13 +200,18 @@
 #'   will be ignored. For \emph{Marginal Effects} plots (\code{type = "pred"},
 #'   \code{"eff"}, \code{"emm"}, \code{"int"}), \code{se = TRUE} draws error
 #'   bars of plus/minus one standard error of the prediction, computed on the
-#'   link scale and back-transformed, instead of confidence intervals.
+#'   link scale (or the transformed scale of a transformed response) and
+#'   back-transformed, instead of confidence intervals.
 #'   Other plot types ignore \code{se}.
 #' @param pred.scale Character, only applies to \emph{Marginal Effects} plots.
 #'   \code{"response"} (the default) shows predictions on the response scale.
 #'   \code{"link"} shows predictions and intervals on the link scale of the
-#'   model, e.g. log-odds for logistic regression. Raw data are not shown on the
-#'   link scale.
+#'   model, e.g. log-odds for logistic regression. For a transformed response such
+#'   as \code{log(y)}, the transformed scale is shown. Raw data are not shown on
+#'   the link scale. Ordinal, multinomial, categorical and zero-inflated predictions
+#'   have no single link scale: there, \code{pred.scale = "link"} and
+#'   \code{se = TRUE} give a warning and confidence intervals on the response scale
+#'   are shown.
 #' @param show.intercept Logical, if \code{TRUE}, the intercept of the fitted
 #'   model is also plotted. Default is \code{FALSE}. If \code{transform =
 #'   "exp"}, please note that due to exponential transformation of estimates,
