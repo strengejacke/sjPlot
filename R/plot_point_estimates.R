@@ -230,6 +230,15 @@ plot_point_estimates <- function(
           linewidth = line.size
         )
     }
+
+    # optional inner interval, drawn as a thicker line
+    if (obj_has_name(dat, "conf.low.inner") && !multinomial) {
+      p <- p +
+        ggplot2::geom_linerange(
+          ggplot2::aes(ymin = .data$conf.low.inner, ymax = .data$conf.high.inner),
+          linewidth = line.size * 2.5
+        )
+    }
   }
 
   # set up base aes, either with or w/o groups
