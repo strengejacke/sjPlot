@@ -113,7 +113,7 @@ test_that("plot_model(type = 'int' / 'pred') works for an mmrm three-way interac
   p2 <- suppressMessages(plot_model(m, type = "pred", terms = c("Timepoint", "PD_Bas")))
   expect_s3_class(p2, "ggplot")
   expect_false(anyNA(p2$data$predicted))
-  expect_equal(sort(unique(as.numeric(p2$data$x))), c(1, 2))
+  expect_identical(sort(unique(as.numeric(p2$data$x))), c(1, 2))
   # predictions at the mean of PD_Bas and the reference level of Method equal the linear predictor
   p3 <- suppressMessages(plot_model(m, type = "pred", terms = "Timepoint"))
   b <- stats::coef(m)
