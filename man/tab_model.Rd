@@ -417,7 +417,12 @@ Invisibly returns
   coefficients are then directly comparable for untransformed binary
   predictors. For backward compatibility reasons, \code{show.std} also may be
   a logical value; if \code{TRUE}, normal standardized estimates are printed
-  (same effect as \code{show.std = "std"}). Use \code{show.std = NULL}
+  (same effect as \code{show.std = "std"}). The methods \code{"posthoc"},
+\code{"smart"}, \code{"basic"} and \code{"pseudo"} do not refit the model.
+They standardize the coefficients with
+\code{\link[effectsize]{standardize_parameters}}, see its \code{method}
+argument. These methods keep the standardized coefficients of models with
+interactions comparable to the raw coefficients. Use \code{show.std = NULL}
   (default) or \code{show.std = FALSE}, if no standardization is required.
 }
 \subsection{How do I use \code{CSS}-argument?}{
