@@ -2,6 +2,8 @@
 
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
+* Added `show.rhat` and `show.ess` to `tab_model()` to print Rhat and the effective sample size of Bayesian models, with headings `string.rhat` and `string.ess` (#814). The values come from `bayestestR::diagnostic_posterior()`, so they are also available for models where `parameters::model_parameters()` fails, such as `rstanarm::stan_glm()` with `neg_binomial_2()` and `brms` models with `se()`. A warning is given if the diagnostics cannot be computed.
+
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
 
 * Added `digits` to `plot_xtab()` and `plot_grpfrq()` for the decimals of percentage labels (#809).

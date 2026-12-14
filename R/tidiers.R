@@ -108,8 +108,40 @@ tidy_model <- function(
 
 
 
+# Adds Rhat and ESS columns (as formatted strings) to the tidy table of a
+# Bayesian model, using bayestestR::diagnostic_posterior(). This function is
+# also used by parameters::model_parameters(), but does not depend on the
+# model-specific code paths of the latter (priors, meta-analysis models).
+add_stan_diagnostics <- function(dat, model, diagnostics) {
+  dp <- tryCatch(
+    as.data.frame(bayestestR::diagnostic_posterior(
+      model,
+      diagnostic = c("ESS", "Rhat"),
+      effects = "fixed",
+      component = "all"
+    )),
+    error = function(e) NULL
+  )
+  if (is.null(dp) || !"Parameter" %in% colnames(dp)) {
+    insight::format_warning(
+      "Could not compute convergence diagnostics (Rhat, ESS) for this model. The columns are not shown."
+    )
+    return(dat)
+  }
+  idx <- match(dat$term, dp$Parameter)
+  if ("rhat" %in% diagnostics && "Rhat" %in% colnames(dp)) {
+    dat$rhat <- ifelse(is.na(idx), NA_character_, sprintf("%.3f", dp$Rhat[idx]))
+  }
+  ess <- intersect(c("ESS", "ESS_bulk", "ESS_tail"), colnames(dp))[1]
+  if ("ess" %in% diagnostics && !is.na(ess)) {
+    dat$ess <- ifelse(is.na(idx), NA_character_, sprintf("%.0f", dp[[ess]][idx]))
+  }
+  dat
+}
+
+
 #' @importFrom rlang .data
-tidy_stan_model <- function(model, ci.lvl, tf, type, bpe, show.zeroinf, facets, ...) {
+tidy_stan_model <- function(model, ci.lvl, tf, type, bpe, show.zeroinf, facets, diagnostics = NULL, ...) {
 
   # set defaults
 
@@ -214,9 +246,14 @@ tidy_stan_model <- function(model, ci.lvl, tf, type, bpe, show.zeroinf, facets, 
       by = "term"
     )
 
+  # convergence diagnostics (Rhat, ESS), matched by parameter name
+  if (length(diagnostics)) {
+    dat <- add_stan_diagnostics(dat, model, diagnostics)
+  }
+
   # sort columns, for tab_model()
   sorted_columns <- intersect(
-    c("term", "estimate", "std.error", "conf.low", "conf.high", "conf.low50", "conf.high50", "p.value"),
+    c("term", "estimate", "std.error", "conf.low", "conf.high", "conf.low50", "conf.high50", "p.value", "rhat", "ess"),
     colnames(dat)
   )
   dat <- dat[, sorted_columns]
