@@ -241,6 +241,8 @@ tab_fa <- function(data,
       maxload <- max(rowval)
       # retrieve 2. highest loading
       max2load <- sort(rowval, TRUE)[2]
+      # a one-factor solution has no second loading to compare
+      if (is.na(max2load)) next
       # check difference between both
       if (abs(maxload - max2load) < fctr.load.tlrn) {
         # if difference is below the tolerance,
