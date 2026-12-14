@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Documented that `jitter` of `plot_model()` marginal effects plots can have separate horizontal and vertical amounts, and how to extend the regression line beyond jittered data (#727).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
