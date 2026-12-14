@@ -130,11 +130,25 @@ plot_type_eff <- function(
       if (!is.list(axis.title)) {
         axis.title <- list(axis.title)
       }
+      if (!length(axis.title) %in% c(1, n.plots)) {
+        insight::format_error(sprintf(
+          "`axis.title` must be a character vector or a list with 1 or %i elements (one per plot), not %i.",
+          n.plots,
+          length(axis.title)
+        ))
+      }
       axis.title <- rep_len(axis.title, n.plots)
       p <- purrr::map2(p, axis.title, ~ .x + .axis_title_labs(.y))
     }
     if (!is.null(title)) {
-      title <- if (length(title) == n.plots) title else rep_len(title[1], n.plots)
+      if (!length(title) %in% c(1, n.plots)) {
+        insight::format_error(sprintf(
+          "`title` must have 1 or %i elements (one per plot), not %i.",
+          n.plots,
+          length(title)
+        ))
+      }
+      title <- rep_len(title, n.plots)
       p <- purrr::map2(p, title, ~ .x + ggplot2::ggtitle(.y))
     }
   }

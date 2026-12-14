@@ -39,3 +39,12 @@ test_that("title and axis.title can be set per plot for several predictions", {
   expect_s3_class(p, "ggplot")
   expect_identical(p$labels$title, "T")
 })
+
+test_that("title and axis.title of the wrong length for several plots give an error", {
+  m <- lm(mpg ~ wt + hp + qsec, data = mtcars)
+  expect_error(plot_model(m, type = "pred", title = c("A", "B")), regexp = "`title` must have")
+  expect_error(
+    plot_model(m, type = "pred", axis.title = list("a", "b")),
+    regexp = "`axis.title` must be"
+  )
+})

@@ -233,9 +233,9 @@ random effects will be plotted.}
 \item{title}{Character vector, used as plot title. By default,
 \code{\link[sjlabelled]{response_labels}} is called to retrieve the label of
 the dependent variable, which will be used as title. Use \code{title = ""}
-to remove title. For \code{type = "pred"}, \code{"eff"} or \code{"emm"}
-with several plots (no \code{terms}, \code{grid = FALSE}), \code{title}
-can have one element per plot.}
+to remove title. For \code{type = "pred"} with several plots (no
+\code{terms}, \code{grid = FALSE}), \code{title} can have one element per
+plot.}
 
 \item{axis.title}{Character vector of length one or two (depending on the
 plot function and type), used as title(s) for the x and y axis. If not
@@ -243,10 +243,9 @@ specified, a default labelling  is chosen. \strong{Note:} Some plot types
 may not support this argument sufficiently. In such cases, use the returned
 ggplot-object and add axis titles manually with
 \code{\link[ggplot2]{labs}}. Use \code{axis.title = ""} to remove axis
-titles. For \code{type = "pred"}, \code{"eff"} or \code{"emm"} with
-several plots (no \code{terms}, \code{grid = FALSE}), \code{axis.title}
-can be a list with one element per plot, each of length one (y axis) or
-two (x and y axis).}
+titles. For \code{type = "pred"} with several plots (no
+\code{terms}, \code{grid = FALSE}), \code{axis.title} can be a list with
+one element per plot, each of length one (y axis) or two (x and y axis).}
 
 \item{axis.labels}{Character vector with labels for the model terms, used as
 axis labels. By default, \code{\link[sjlabelled]{term_labels}} is
