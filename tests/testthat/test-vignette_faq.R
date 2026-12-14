@@ -29,12 +29,18 @@ faq_env <- function(vignette, ...) {
   env
 }
 
+reset_plot_state <- function(old_theme) {
+  ggplot2::theme_set(old_theme)
+  if (utils::packageVersion("ggplot2") >= "4.0.0") ggplot2::reset_geom_defaults()
+}
+
 test_that("custplot vignette: coefficient labels, limits, saving, ribbons (#745, #735, #843, #893)", {
   skip_on_cran()
   skip_if_not_installed("patchwork")
   skip_if_not_installed("ggeffects")
+  old_theme <- ggplot2::theme_get()
+  on.exit(reset_plot_state(old_theme), add = TRUE)
   env <- suppressWarnings(suppressMessages(faq_env("custplot.Rmd")))
-  on.exit(sjPlot::set_theme(base = ggplot2::theme_grey()), add = TRUE)
 
   # #745
   labels <- ggplot2::ggplot_build(env$p_labels)$layout$panel_params[[1]]$y$get_labels()
@@ -64,8 +70,9 @@ test_that("custplot vignette: coefficient labels, limits, saving, ribbons (#745,
 test_that("custplot vignette: three-way, overlay, breaks, slim plot data (#932, #662, #763, #761)", {
   skip_on_cran()
   skip_if_not_installed("ggeffects")
+  old_theme <- ggplot2::theme_get()
+  on.exit(reset_plot_state(old_theme), add = TRUE)
   env <- suppressWarnings(suppressMessages(faq_env("custplot.Rmd")))
-  on.exit(sjPlot::set_theme(base = ggplot2::theme_grey()), add = TRUE)
 
   # #932: four combinations in one panel, no facets
   expect_identical(sort(unique(env$pred3$combination)), sort(c(
@@ -127,17 +134,69 @@ test_that("plot_model_estimates vignette: p-values of rlm models (#942)", {
 })
 
 
+test_that("plot_marginal_effects vignette: log-transformed outcomes (#835, #967)", {
+  skip_on_cran()
+  skip_if_not_installed("ggeffects")
+  env <- suppressWarnings(suppressMessages(faq_env("plot_marginal_effects.Rmd")))
+  d <- env$d_log
+
+  # #835: back-transformed intervals, own colors, level order of the factor
+  pg <- env$p_log_group$data
+  expected <- predict(env$m_log, data.frame(group = levels(d$group), x = mean(d$x)), interval = "confidence")
+  expect_equal(unname(pg$predicted), unname(exp(expected[, "fit"])), tolerance = 1e-6)
+  expect_equal(unname(pg$conf.low), unname(exp(expected[, "lwr"])), tolerance = 1e-6)
+  expect_equal(unname(pg$conf.high), unname(exp(expected[, "upr"])), tolerance = 1e-6)
+  expect_identical(
+    ggplot2::ggplot_build(env$p_log_group)$layout$panel_params[[1]]$x$get_labels(),
+    c("c", "b", "a")
+  )
+  expect_setequal(unique(ggplot2::layer_data(env$p_log, 1)$colour), c("red", "blue", "darkgreen"))
+
+  # #967: transformation in a data column versus in the formula
+  expect_equal(env$pred_col$predicted_original, env$p_log_group$data$predicted, tolerance = 1e-6)
+  expect_equal(env$pred_col$conf.low_original, env$p_log_group$data$conf.low, tolerance = 1e-6)
+  expect_equal(env$pred_col$conf.high_original, env$p_log_group$data$conf.high, tolerance = 1e-6)
+  expect_false(isTRUE(all.equal(env$pred_col$predicted, env$p_log_group$data$predicted)))
+  expect_equal(env$pred_off$predicted_original, env$pred_off_formula$predicted, tolerance = 1e-6)
+})
+
+
+test_that("log-transformed geeglm models back-transform the intervals (#835)", {
+  skip_on_cran()
+  skip_if_not_installed("geepack")
+  skip_if_not_installed("ggeffects")
+  set.seed(1)
+  d <- data.frame(
+    id = factor(rep(1:30, each = 4)),
+    presa = factor(sample(c("a", "b", "c"), 120, replace = TRUE)),
+    x = rnorm(120)
+  )
+  d$y <- exp(1 + 0.4 * (d$presa == "b") + 0.2 * d$x + rnorm(30)[d$id] * 0.3 + rnorm(120, sd = 0.3))
+  m <- geepack::geeglm(log(y) ~ presa + x, data = d, id = id, corstr = "exchangeable")
+  p <- suppressMessages(plot_model(m, type = "pred", terms = c("x [-1, 1]", "presa"), colors = c("red", "blue", "green")))
+  expect_setequal(unique(ggplot2::layer_data(p, 1)$colour), c("red", "blue", "green"))
+  pd <- p$data
+  est <- coef(m)
+  expect_equal(pd$predicted[pd$group == "a" & pd$x == 1], unname(exp(est["(Intercept)"] + est["x"])), tolerance = 1e-6)
+  expect_true(all(pd$conf.low < pd$predicted & pd$predicted < pd$conf.high))
+  expect_true(all(pd$conf.low > 0))
+})
+
+
 test_that("tab_bayes vignette: tab_model() reports variances for brms models (#935)", {
   skip_on_cran()
   skip_if_offline()
   skip_if_not_installed("brms")
-  skip_if_not_installed("httr")
+  skip_if_not_installed("httr2")
   m3 <- tryCatch(insight::download_model("brms_mixed_1"), error = function(e) NULL)
   skip_if(is.null(m3), "model could not be downloaded")
   tab <- tab_model(m3, file = tempfile(fileext = ".html"))
   expect_match(tab$knitr, "&sigma;", fixed = TRUE)
   expect_match(tab$knitr, "&tau;", fixed = TRUE)
   expect_no_match(tab$knitr, "SD (Intercept", fixed = TRUE)
+  # #935: bpe = "mean" shows the posterior means of summary()
+  tab_mean <- tab_model(m3, bpe = "mean", file = tempfile(fileext = ".html"))
+  expect_match(tab_mean$knitr, sprintf("%.2f", brms::fixef(m3)["Intercept", "Estimate"]), fixed = TRUE)
   mp <- parameters::model_parameters(m3, effects = "all")
   expect_true("sd_cyl__Intercept" %in% mp$Parameter)
 })

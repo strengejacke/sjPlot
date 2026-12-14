@@ -104,7 +104,7 @@ tab_model(m1, m2)
 
 ## Random effects: variances instead of standard deviations
 
-`summary()` of a brms model reports the standard deviations of the group-level effects. `tab_model()` reports variance components that it computes with `insight::get_variance()`: the residual variance (sigma^2), the random intercept variance (tau00), random slope variances (tau11), their correlations (rho01) and the ICC. These are not posterior summaries of the model parameters, and `tab_model()` has no argument to switch to standard deviations. The standard deviations and correlations with their intervals come from `parameters::model_parameters()`.
+`summary()` of a brms model reports the standard deviations of the group-level effects. `tab_model()` reports variance components that it computes with `insight::get_variance()`: the residual variance (sigma^2), the random intercept variance (tau00), random slope variances (tau11), their correlations (rho01) and the ICC. sigma^2 is the residual variance for Gaussian models. For other families, `insight::get_variance()` returns the distribution-specific variance, for example pi^2 / 3 for a logit link, because no residual variance exists. These values are not posterior summaries of the model parameters, and `tab_model()` has no argument to switch to standard deviations. `tab_model()` reports posterior medians, and `summary()` reports posterior means. Use `bpe = "mean"` in `tab_model()` to reproduce the estimates of `summary()`. The standard deviations and correlations with their intervals come from `parameters::model_parameters()`.
 
 ```{r faq-brms-variances}
 tab_model(m3)
