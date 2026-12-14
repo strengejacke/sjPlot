@@ -41,7 +41,8 @@ plot_likert(
   legend.pos = "bottom",
   rel_heights = 1,
   group.legend.options = list(nrow = NULL, byrow = TRUE),
-  cowplot.options = list(label_x = 0.01, hjust = 0, align = "v")
+  cowplot.options = list(label_x = 0.01, hjust = 0, align = "v"),
+  neutral.center = FALSE
 )
 }
 \arguments{
@@ -177,6 +178,13 @@ The most notable options are \code{byrow=T} (default), this will order the categ
 And with \code{group.legend.options = list(nrow = 1)} all categories can be forced to be on a single row.}
 
 \item{cowplot.options}{(optional, only used if groups are supplied) List of label options to be passed to \code{\link[cowplot]{plot_grid}}.}
+
+\item{neutral.center}{Logical, if \code{TRUE} and a neutral category is
+defined (see \code{cat.neutral}), the neutral category is drawn around the
+zero line instead of at the left side, with half of its proportion on each
+side. The positive and negative bars start at the edges of the neutral bar.
+Hence, axis values for these bars are shifted by half of the neutral
+proportion of the respective item.}
 }
 \value{
 A ggplot-object.

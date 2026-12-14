@@ -82,3 +82,56 @@ test_that("Likert labels share the configured text color and alpha (#775)", {
   expect_identical(unlist(lapply(labels, function(layer) unique(layer$colour))), rep("red", 3L))
   expect_identical(unlist(lapply(labels, function(layer) unique(layer$alpha))), rep(0.5, 3L))
 })
+
+test_that("neutral.center draws the neutral category around zero (#869)", {
+  skip_if_not_installed("ggrepel")
+
+  items <- data.frame(
+    a = rep(1:5, times = c(15, 20, 25, 25, 15)),
+    b = rep(1:5, times = c(30, 10, 10, 20, 30))
+  )
+  share <- c(a = 0.25, b = 0.1)
+
+  # default: neutral bar at the left side
+  layers <- ggplot2::ggplot_build(
+    plot_likert(items, cat.neutral = 3, catcount = 4, values = "hide")
+  )$data
+  neutral <- Filter(function(layer) all(c("xmin", "ymin") %in% names(layer)), layers)[[3]]
+  expect_equal(min(neutral$ymin), -1, tolerance = 1e-8)
+
+  plot <- plot_likert(items, cat.neutral = 3, catcount = 4, neutral.center = TRUE, values = "hide")
+  layers <- ggplot2::ggplot_build(plot)$data
+  layers <- Filter(function(layer) all(c("xmin", "ymin") %in% names(layer)), layers)
+  expect_length(layers, 3L)
+  pos <- layers[[1]]
+  neg <- layers[[2]]
+  neutral <- layers[[3]]
+
+  # items are plotted bottom to top, i.e. b is at x = 1
+  expect_equal(neutral$ymax - neutral$ymin, unname(share[c("b", "a")]), tolerance = 1e-8)
+  expect_equal(neutral$ymax, -neutral$ymin, tolerance = 1e-8)
+
+  # bars start at the edge of the neutral bar and keep their proportions
+  expect_equal(as.vector(tapply(pos$ymin, pos$xmin, min)), neutral$ymax, tolerance = 1e-8)
+  expect_equal(as.vector(tapply(neg$ymax, neg$xmin, max)), neutral$ymin, tolerance = 1e-8)
+  expect_equal(as.vector(tapply(pos$ymax - pos$ymin, pos$xmin, sum)), c(0.4, 0.35), tolerance = 1e-8)
+  expect_equal(as.vector(tapply(neg$ymax - neg$ymin, neg$xmin, sum)), c(0.5, 0.4), tolerance = 1e-8)
+
+  # the zero line is drawn below the bars and labels, and only once
+  geoms <- unname(vapply(plot$layers, function(layer) class(layer$geom)[1], character(1)))
+  expect_identical(geoms[1], "GeomHline")
+  expect_identical(sum(geoms == "GeomHline"), 1L)
+
+  # default plot: zero line is drawn on top
+  default <- plot_likert(items, cat.neutral = 3, catcount = 4, values = "hide")
+  geoms <- unname(vapply(default$layers, function(layer) class(layer$geom)[1], character(1)))
+  expect_identical(geoms[length(geoms)], "GeomHline")
+
+  # all label styles are drawn
+  for (values in c("show", "sum.inside", "sum.outside")) {
+    expect_s3_class(
+      plot_likert(items, cat.neutral = 3, catcount = 4, neutral.center = TRUE, values = values),
+      "ggplot"
+    )
+  }
+})
