@@ -107,6 +107,14 @@
 #'    the aforementioned arguments, while the value (rhs) is the string that is used
 #'    as column heading. E.g., \code{strings = c(ci = "Conf.Int.", se = "std. Err")}
 #'    would be equivalent to setting \code{string.ci = "Conf.Int.", string.se = "std. Err"}.
+#'    Defaults for these strings can be set globally with
+#'    \code{options(sjPlot.tab_model.strings = c(ci = "KI", p = "p-Wert"))}, which
+#'    is useful to translate the table headings once per session. Arguments
+#'    passed to \code{tab_model()} take precedence over the option. An \code{est}
+#'    entry in the option replaces only the generic heading "Estimates". Headings
+#'    that name the scale ("Odds Ratios", "Incidence Rate Ratios", "Log-Odds")
+#'    are kept, unlike an explicit \code{string.est} or \code{strings = c(est = ...)},
+#'    which replaces all of them.
 #' @param ci.hyphen Character vector, indicating the hyphen for confidence interval range.
 #'    May be an HTML entity. See 'Examples'.
 #' @param minus.sign string, indicating the minus sign for negative numbers.
@@ -418,12 +426,29 @@ tab_model <- function(
   copos <- which("std.stat" == col.order)
   if (!sjmisc::is_empty(copos)) col.order[copos] <- "std.statistic"
 
+  # defaults from options(sjPlot.tab_model.strings), e.g. for translated
+  # headings. Explicit `strings` and `string.*` arguments take precedence.
+  opt.strings <- getOption("sjPlot.tab_model.strings")
+  opt.est <- NULL
+  if (!sjmisc::is_empty(opt.strings) && !is.null(names(opt.strings))) {
+    called <- names(match.call(expand.dots = FALSE))
+    explicit <- paste0("string.", names(opt.strings)) %in% called | names(opt.strings) %in% names(strings)
+    opt.strings <- opt.strings[!explicit]
+    # an `est` default replaces only the generic heading "Estimates", not the
+    # model-specific headings ("Odds Ratios", "Log-Odds", ...)
+    if ("est" %in% names(opt.strings)) opt.est <- unname(opt.strings[["est"]])
+    strings <- c(strings, opt.strings[names(opt.strings) != "est"])
+  }
+
   # match strings, to label the default strings in the table,
   # like "Estimate", "CI" etc.
   if (!sjmisc::is_empty(strings) && !is.null(names(strings))) {
     s.names <- names(strings)
     if ("pred" %in% s.names) string.pred <- strings[["pred"]]
-    if ("est" %in% s.names) string.est <- strings[["est"]]
+    if ("est" %in% s.names) {
+      string.est <- strings[["est"]]
+      change_string_est <- TRUE
+    }
     if ("std" %in% s.names) string.std <- strings[["std"]]
     if ("ci" %in% s.names) string.ci <- strings[["ci"]]
     if ("se" %in% s.names) string.se <- strings[["se"]]
@@ -1173,6 +1198,8 @@ tab_model <- function(
       } else {
         x <- string.est
       }
+
+      if (!is.null(opt.est) && identical(x, "Estimates")) x <- opt.est
     }
 
 
