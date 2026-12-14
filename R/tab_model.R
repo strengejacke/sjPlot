@@ -107,6 +107,10 @@
 #'    the aforementioned arguments, while the value (rhs) is the string that is used
 #'    as column heading. E.g., \code{strings = c(ci = "Conf.Int.", se = "std. Err")}
 #'    would be equivalent to setting \code{string.ci = "Conf.Int.", string.se = "std. Err"}.
+#'    Defaults for these strings can be set globally with
+#'    \code{options(sjPlot.tab_model.strings = c(ci = "KI", p = "p-Wert"))}, which
+#'    is useful to translate the table headings once per session. Arguments
+#'    passed to \code{tab_model()} take precedence over the option.
 #' @param ci.hyphen Character vector, indicating the hyphen for confidence interval range.
 #'    May be an HTML entity. See 'Examples'.
 #' @param minus.sign string, indicating the minus sign for negative numbers.
@@ -418,12 +422,24 @@ tab_model <- function(
   copos <- which("std.stat" == col.order)
   if (!sjmisc::is_empty(copos)) col.order[copos] <- "std.statistic"
 
+  # defaults from options(sjPlot.tab_model.strings), e.g. for translated
+  # headings. Explicit `strings` and `string.*` arguments take precedence.
+  opt.strings <- getOption("sjPlot.tab_model.strings")
+  if (!sjmisc::is_empty(opt.strings) && !is.null(names(opt.strings))) {
+    called <- names(match.call(expand.dots = FALSE))
+    explicit <- paste0("string.", names(opt.strings)) %in% called | names(opt.strings) %in% names(strings)
+    strings <- c(strings, opt.strings[!explicit])
+  }
+
   # match strings, to label the default strings in the table,
   # like "Estimate", "CI" etc.
   if (!sjmisc::is_empty(strings) && !is.null(names(strings))) {
     s.names <- names(strings)
     if ("pred" %in% s.names) string.pred <- strings[["pred"]]
-    if ("est" %in% s.names) string.est <- strings[["est"]]
+    if ("est" %in% s.names) {
+      string.est <- strings[["est"]]
+      change_string_est <- TRUE
+    }
     if ("std" %in% s.names) string.std <- strings[["std"]]
     if ("ci" %in% s.names) string.ci <- strings[["ci"]]
     if ("se" %in% s.names) string.se <- strings[["se"]]

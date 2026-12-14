@@ -285,7 +285,11 @@ Default is based on the response scale, e.g. for logistic regression models,
 or \code{string.p} etc. The name (lhs) must be one of the string-indicator from
 the aforementioned arguments, while the value (rhs) is the string that is used
 as column heading. E.g., \code{strings = c(ci = "Conf.Int.", se = "std. Err")}
-would be equivalent to setting \code{string.ci = "Conf.Int.", string.se = "std. Err"}.}
+would be equivalent to setting \code{string.ci = "Conf.Int.", string.se = "std. Err"}.
+Defaults for these strings can be set globally with
+\code{options(sjPlot.tab_model.strings = c(ci = "KI", p = "p-Wert"))}, which
+is useful to translate the table headings once per session. Arguments
+passed to \code{tab_model()} take precedence over the option.}
 
 \item{ci.hyphen}{Character vector, indicating the hyphen for confidence interval range.
 May be an HTML entity. See 'Examples'.}

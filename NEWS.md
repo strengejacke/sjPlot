@@ -70,6 +70,8 @@
 
 * `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels as reference rows when `show.reflvl = TRUE` (#654).
 
+* `tab_model()` reads default column headings from `options(sjPlot.tab_model.strings)`, to translate headings once per session (#434). `strings = c(est = ...)` now changes the estimate heading as `string.est` does.
+
 # sjPlot 2.8.17
 
 ## Bug fixes
