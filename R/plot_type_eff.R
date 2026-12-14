@@ -16,6 +16,8 @@ plot_type_eff <- function(
   show.legend,
   dot.size,
   line.size,
+  se = NULL,
+  pred.scale = "response",
   ...
 ) {
   if (missing(facets) || is.null(facets)) {
@@ -52,6 +54,9 @@ plot_type_eff <- function(
   if (is.null(dat)) {
     return(NULL)
   }
+
+  dat <- adjust_marginal_scale(dat, model, se, pred.scale)
+  if (pred.scale == "link") show.data <- FALSE
 
   # evaluate dots-arguments
   alpha <- .15
@@ -164,6 +169,47 @@ plot_type_eff <- function(
   set_marginal_axis_limits(p, axis.lim)
 }
 
+
+# opt-in modifications of ggeffects results: error bars of +/- 1 standard
+# error (`se = TRUE`) and predictions on the link scale (`pred.scale = "link"`).
+# ggeffects stores standard errors on the link scale, so for non-linear links
+# the bars are computed on that scale and back-transformed.
+adjust_marginal_scale <- function(dat, model, se = NULL, pred.scale = "response") {
+  use_se <- isTRUE(se)
+  use_link <- identical(pred.scale, "link")
+  if (!use_se && !use_link) {
+    return(dat)
+  }
+  link <- insight::link_function(model)
+  linkinv <- insight::link_inverse(model)
+  if (is.null(link) || is.null(linkinv) || is.null(dat$std.error)) {
+    if (use_link) {
+      insight::format_warning("Link scale is not available for this model. Showing the response scale.")
+    }
+    if (!use_se) return(dat)
+    link <- linkinv <- identity
+  }
+  est <- link(dat$predicted)
+  if (use_se) {
+    if (is.null(dat$std.error)) {
+      insight::format_warning("Standard errors are not available. Showing confidence intervals.")
+    } else {
+      dat$conf.low <- est - dat$std.error
+      dat$conf.high <- est + dat$std.error
+    }
+  } else {
+    dat$conf.low <- link(dat$conf.low)
+    dat$conf.high <- link(dat$conf.high)
+  }
+  if (use_link) {
+    dat$predicted <- est
+  } else {
+    dat$predicted <- linkinv(est)
+    dat$conf.low <- linkinv(dat$conf.low)
+    dat$conf.high <- linkinv(dat$conf.high)
+  }
+  dat
+}
 
 set_marginal_axis_limits <- function(plot, axis.lim) {
   if (is.null(axis.lim)) {

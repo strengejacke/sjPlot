@@ -197,7 +197,16 @@
 #'   \code{vcov.fun} and \code{vcov.args} (see
 #'   \code{\link[parameters]{standard_error}} for details). \code{se} overrides
 #'   \code{ci.lvl}: if not \code{NULL}, arguments \code{ci.lvl} and \code{transform}
-#'   will be ignored. Currently, \code{se} only applies to \emph{Coefficients} plots.
+#'   will be ignored. For \emph{Marginal Effects} plots (\code{type = "pred"},
+#'   \code{"eff"}, \code{"emm"}, \code{"int"}), \code{se = TRUE} draws error
+#'   bars of plus/minus one standard error of the prediction, computed on the
+#'   link scale and back-transformed, instead of confidence intervals.
+#'   Other plot types ignore \code{se}.
+#' @param pred.scale Character, only applies to \emph{Marginal Effects} plots.
+#'   \code{"response"} (the default) shows predictions on the response scale.
+#'   \code{"link"} shows predictions and intervals on the link scale of the
+#'   model, e.g. log-odds for logistic regression. Raw data are not shown on the
+#'   link scale.
 #' @param show.intercept Logical, if \code{TRUE}, the intercept of the fitted
 #'   model is also plotted. Default is \code{FALSE}. If \code{transform =
 #'   "exp"}, please note that due to exponential transformation of estimates,
@@ -521,10 +530,12 @@ plot_model <- function(model,
                        bpe.color = "white",
                        ci.style = c("whisker", "bar"),
                        std.response = TRUE,
+                       pred.scale = c("response", "link"),
                        ...
                        ) {
 
   type <- match.arg(type)
+  pred.scale <- match.arg(pred.scale)
   pred.type <- match.arg(pred.type)
   mdrt.values <- match.arg(mdrt.values)
   prefix.labels <- match.arg(prefix.labels)
@@ -710,6 +721,8 @@ plot_model <- function(model,
       show.legend = show.legend,
       dot.size = dot.size,
       line.size = line.size,
+      se = se,
+      pred.scale = pred.scale,
       ...
     )
 
@@ -734,6 +747,8 @@ plot_model <- function(model,
       show.legend = show.legend,
       dot.size = dot.size,
       line.size = line.size,
+      se = se,
+      pred.scale = pred.scale,
       ...
     )
 

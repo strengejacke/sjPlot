@@ -15,6 +15,8 @@ plot_type_int <- function(
   show.legend,
   dot.size,
   line.size,
+  se = NULL,
+  pred.scale = "response",
   ...
 ) {
   # interaction terms are separated with ":"
@@ -112,6 +114,9 @@ plot_type_int <- function(
       ...
     )
 
+    dat <- adjust_marginal_scale(dat, model, se, pred.scale)
+    show.data.int <- show.data && pred.scale != "link"
+
     # evaluate dots-arguments
 
     alpha <- 0.15
@@ -146,7 +151,7 @@ plot_type_int <- function(
       dat,
       show_ci = !is.na(ci.lvl),
       facets = facets,
-      show_data = show.data,
+      show_data = show.data.int,
       colors = pal.colors,
       jitter = jitter,
       use_theme = FALSE,
