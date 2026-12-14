@@ -105,6 +105,9 @@ plot_model_estimates <- function(model,
 
   if (show.p) dat$p.label <- sprintf("%s %s", dat$p.label, dat$p.stars)
 
+  # reference levels have no estimate to show
+  if ("reflvl" %in% names(dat)) dat$p.label[which(dat$reflvl)] <- "ref"
+
 
   # create default grouping, depending on the effect:
   # split positive and negative associations with outcome
@@ -125,6 +128,9 @@ plot_model_estimates <- function(model,
     }
   }
 
+
+  # reference levels get their own group, which is drawn in a neutral color
+  if ("reflvl" %in% names(dat)) dat$group[which(dat$reflvl)] <- "reference"
 
   # make term name categorical, for axis labelling
   dat$term <- as.factor(dat$term)

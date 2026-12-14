@@ -69,8 +69,8 @@ plot_point_estimates <- function(
 
   axis.scaling <- axis_limits_and_ticks(
     axis.lim = axis.lim,
-    min.val = min(dat$conf.low),
-    max.val = max(dat$conf.high),
+    min.val = min(dat$conf.low, na.rm = TRUE),
+    max.val = max(dat$conf.high, na.rm = TRUE),
     grid.breaks = grid.breaks,
     exponentiate = isTRUE(tf == "exp"),
     min.est = min(dat$estimate),
@@ -294,9 +294,22 @@ plot_point_estimates <- function(
 
   # set colors
 
-  p <- p +
-    ggplot2::scale_colour_manual(values = col_check2(geom.colors, col.len)) +
-    ggplot2::scale_fill_manual(values = col_check2(geom.colors, col.len))
+  # reference levels get a neutral color, so they do not look like effects
+  has_ref <- !multinomial && "reflvl" %in% names(dat) && any(dat$reflvl)
+  if (has_ref) {
+    ref.groups <- sort(unique(dat$group[dat$reflvl]))
+    other.groups <- setdiff(sort(unique(dat$group)), ref.groups)
+    group.colors <- col_check2(geom.colors, max(length(other.groups), 1L))[seq_along(other.groups)]
+    names(group.colors) <- other.groups
+    group.colors[ref.groups] <- "grey60"
+    p <- p +
+      ggplot2::scale_colour_manual(values = group.colors) +
+      ggplot2::scale_fill_manual(values = group.colors)
+  } else {
+    p <- p +
+      ggplot2::scale_colour_manual(values = col_check2(geom.colors, col.len)) +
+      ggplot2::scale_fill_manual(values = col_check2(geom.colors, col.len))
+  }
 
   # facets?
 
