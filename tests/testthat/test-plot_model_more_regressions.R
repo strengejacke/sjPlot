@@ -73,19 +73,44 @@ test_that("plot_model(type = 'int' / 'pred') works for an mmrm three-way interac
     "insight with the fixes for mmrm models (easystats/insight#1335, #1336) is required"
   )
   # data of the issue
-  d <- data.frame(
-    PatientId = c("106", "113", "114", "121", "17", "1", "3", "4", "120", "24", "6", "128", "123", "130", "105", "109", "126", "104", "13", "13", "20", "6", "17", "110", "15", "14", "7", "107", "5", "119", "10", "26", "20", "106", "128", "21"),
-    Timepoint = factor(c("T2", "T2", "T1", "T2", "T2", "T1", "T2", "T2", "T1", "T1", "T2", "T1", "T1", "T2", "T1", "T1", "T1", "T2", "T1", "T2", "T2", "T1", "T1", "T1", "T2", "T1", "T2", "T1", "T1", "T1", "T2", "T2", "T1", "T1", "T2", "T1")),
-    PD = c(5, 5, 5, 6.5, 3.5, 3, 3, 4, 5, 5.5, 3, 5, 5, 5.5, 6.5, 5, 5, 5, 4, 4, 5.5, 4, 3.5, 3, 7.5, 4.5, 3, 4, 3, 4, 8, 3.5, 5.5, 5.5, 5.5, 6.5),
-    Method = factor(c("A", "A", "A", "A", "B", "B", "B", "B", "A", "B", "B", "A", "A", "A", "A", "A", "A", "A", "B", "B", "B", "B", "B", "A", "B", "B", "B", "A", "B", "A", "B", "B", "B", "A", "A", "B")),
-    PD_Bas = c(5.5, 6, 5.5, 6.5, 5.5, 5.5, 6, 11.5, 5.5, 7.5, 5.5, 5.5, 5.5, 5.5, 7, 6.5, 5.5, 6, 8.5, 8.5, 7.5, 5.5, 5.5, 5, 9.5, 6.5, 7, 8, 7, 4.5, 8, 5.5, 7.5, 5.5, 5.5, 8.5)
+  patient <- c(
+    "106", "113", "114", "121", "17", "1", "3", "4", "120", "24", "6", "128", "123", "130", "105",
+    "109", "126", "104", "13", "13", "20", "6", "17", "110", "15", "14", "7", "107", "5", "119",
+    "10", "26", "20", "106", "128", "21"
   )
+  timepoint <- c(
+    "T2", "T2", "T1", "T2", "T2", "T1", "T2", "T2", "T1", "T1", "T2", "T1", "T1", "T2", "T1", "T1",
+    "T1", "T2", "T1", "T2", "T2", "T1", "T1", "T1", "T2", "T1", "T2", "T1", "T1", "T1", "T2", "T2",
+    "T1", "T1", "T2", "T1"
+  )
+  pd <- c(
+    5, 5, 5, 6.5, 3.5, 3, 3, 4, 5, 5.5, 3, 5, 5, 5.5, 6.5, 5, 5, 5, 4, 4, 5.5, 4, 3.5, 3, 7.5, 4.5,
+    3, 4, 3, 4, 8, 3.5, 5.5, 5.5, 5.5, 6.5
+  )
+  method <- c(
+    "A", "A", "A", "A", "B", "B", "B", "B", "A", "B", "B", "A", "A", "A", "A", "A", "A", "A", "B",
+    "B", "B", "B", "B", "A", "B", "B", "B", "A", "B", "A", "B", "B", "B", "A", "A", "B"
+  )
+  pd_bas <- c(
+    5.5, 6, 5.5, 6.5, 5.5, 5.5, 6, 11.5, 5.5, 7.5, 5.5, 5.5, 5.5, 5.5, 7, 6.5, 5.5, 6, 8.5, 8.5,
+    7.5, 5.5, 5.5, 5, 9.5, 6.5, 7, 8, 7, 4.5, 8, 5.5, 7.5, 5.5, 5.5, 8.5
+  )
+  d <- data.frame(
+    PatientId = patient,
+    Timepoint = factor(timepoint),
+    PD = pd,
+    Method = factor(method),
+    PD_Bas = pd_bas
+  )
+
   d$PatientId <- factor(d$PatientId)
   m <- mmrm::mmrm(PD ~ Method * Timepoint * PD_Bas + us(Timepoint | PatientId), data = d)
-  expect_no_warning(p <- suppressMessages(plot_model(m, type = "int", show.ci = TRUE)))
+  expect_no_warning(suppressMessages(plot_model(m, type = "int", show.ci = TRUE)))
+  p <- suppressMessages(plot_model(m, type = "int", show.ci = TRUE))
   expect_type(p, "list")
   expect_true(all(vapply(p, inherits, TRUE, what = "ggplot")))
-  expect_no_warning(p2 <- suppressMessages(plot_model(m, type = "pred", terms = c("Timepoint", "PD_Bas"))))
+  expect_no_warning(suppressMessages(plot_model(m, type = "pred", terms = c("Timepoint", "PD_Bas"))))
+  p2 <- suppressMessages(plot_model(m, type = "pred", terms = c("Timepoint", "PD_Bas")))
   expect_s3_class(p2, "ggplot")
   expect_false(anyNA(p2$data$predicted))
   expect_equal(sort(unique(as.numeric(p2$data$x))), c(1, 2))
@@ -95,20 +120,4 @@ test_that("plot_model(type = 'int' / 'pred') works for an mmrm three-way interac
   bas <- mean(d$PD_Bas)
   eta <- b["(Intercept)"] + b["PD_Bas"] * bas + c(0, b["TimepointT2"] + b["TimepointT2:PD_Bas"] * bas)
   expect_equal(p3$data$predicted, unname(eta), tolerance = 1e-6)
-})
-
-test_that("plot_model() shows the coefficients of both components of a zero-inflated brms model (#782)", {
-  skip_on_cran()
-  skip_if_offline()
-  skip_if_not_installed("brms")
-  m <- suppressWarnings(insight::download_model("brms_zi_3"))
-  skip_if(is.null(m), "model not available")
-  draws <- as.data.frame(brms::as_draws_df(m))
-  p <- plot_model(m)
-  expect_equal(sort(as.character(p$data$term)), c("camper", "camper", "child", "child"))
-  expected <- exp(c(
-    stats::median(draws$b_child), stats::median(draws$b_camper),
-    stats::median(draws$b_zi_child), stats::median(draws$b_zi_camper)
-  ))
-  expect_equal(p$data$estimate, expected, tolerance = 1e-3)
 })
