@@ -288,8 +288,9 @@ the terms of the first two models below each other in the columns of the
 first model. Use this to combine univariable models of different
 predictors, or to show univariable models in the same column set. Models
 that are not listed keep their own columns. Only the intercept of the
-first stacked model is shown. Model summaries (R2, number of
-observations, ICC, etc.) are not shown for stacked models.}
+first stacked model is shown. Stacked models must not share terms other
+than the intercept, otherwise an error is returned. Model summaries (R2,
+number of observations, ICC, etc.) are not shown for stacked models.}
 
 \item{strings}{Named character vector, as alternative to arguments like \code{string.ci}
 or \code{string.p} etc. The name (lhs) must be one of the string-indicator from

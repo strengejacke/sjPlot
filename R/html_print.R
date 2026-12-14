@@ -650,7 +650,15 @@ tab_model_df <- function(x,
       else
         colspan <- length(string_ends_with(sprintf("_%i", i), x = colnames(x)))
 
-      if (is.null(n_obs.list[[i]])) {
+      if (identical(n_obs.list[[i]], "")) {
+
+        # stacked models (merge.models) have no summary
+        page.content <- paste0(
+          page.content,
+          sprintf("    <td class=\"%s\" colspan=\"%i\">&nbsp;</td>\n", s_css, as.integer(colspan))
+        )
+
+      } else if (is.null(n_obs.list[[i]])) {
 
         page.content <- paste0(
           page.content,
@@ -684,7 +692,7 @@ tab_model_df <- function(x,
     # find first name occurence
 
     for (i in 1:length(rsq.list)) {
-      if (!is.null(rsq.list[[i]])) {
+      if (!is.null(rsq.list[[i]]) && !identical(rsq.list[[i]], "")) {
         rname <- names(rsq.list[[i]][1])
         if (length(rsq.list[[i]]) > 1)
           rname <- sprintf("%s / %s", rname, names(rsq.list[[i]][2]))
@@ -715,7 +723,19 @@ tab_model_df <- function(x,
       else
         colspan <- length(string_ends_with(sprintf("_%i", i), x = colnames(x)))
 
-      if (is.null(rsq.list[[i]]) || all(is.na(rsq.list[[i]])) || all(sjmisc::is_empty(rsq.list[[i]], first.only = FALSE))) {
+      if (identical(rsq.list[[i]], "")) {
+
+        # stacked models (merge.models) have no summary
+        page.content <- paste0(
+          page.content,
+          sprintf("    <td class=\"%s\" colspan=\"%i\">&nbsp;</td>\n", s_css, as.integer(colspan))
+        )
+
+      } else if (
+        is.null(rsq.list[[i]]) ||
+          all(is.na(rsq.list[[i]])) ||
+          all(sjmisc::is_empty(rsq.list[[i]], first.only = FALSE))
+      ) {
 
         page.content <- paste0(
           page.content,

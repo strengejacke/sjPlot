@@ -108,8 +108,9 @@
 #'    first model. Use this to combine univariable models of different
 #'    predictors, or to show univariable models in the same column set. Models
 #'    that are not listed keep their own columns. Only the intercept of the
-#'    first stacked model is shown. Model summaries (R2, number of
-#'    observations, ICC, etc.) are not shown for stacked models.
+#'    first stacked model is shown. Stacked models must not share terms other
+#'    than the intercept, otherwise an error is returned. Model summaries (R2,
+#'    number of observations, ICC, etc.) are not shown for stacked models.
 #' @param strings Named character vector, as alternative to arguments like \code{string.ci}
 #'    or \code{string.p} etc. The name (lhs) must be one of the string-indicator from
 #'    the aforementioned arguments, while the value (rhs) is the string that is used
@@ -1528,10 +1529,10 @@ merge_model_columns <- function(model.list, merge.models) {
       colnames(d) <- sub(sprintf("_%i$", i), sprintf("_%i", k), colnames(d))
       d
     }
-    el <- model.list[[g[1]]]
+    entry <- model.list[[g[1]]]
     if (length(g) == 1) {
-      el[[1]] <- renumber(el[[1]], g)
-      if (!is.null(el[[3]])) el[[3]] <- renumber(el[[3]], g)
+      entry[[1]] <- renumber(entry[[1]], g)
+      if (!is.null(entry[[3]])) entry[[3]] <- renumber(entry[[3]], g)
     } else {
       # keep the intercept of the first model only, because rows of the same
       # term would be duplicated when joining with other models
@@ -1539,10 +1540,29 @@ merge_model_columns <- function(model.list, merge.models) {
       for (j in seq_along(dats)[-1]) {
         dats[[j]] <- dats[[j]][!grepl("Intercept", dats[[j]]$term, fixed = TRUE), , drop = FALSE]
       }
-      el[[1]] <- dplyr::bind_rows(dats)
-      el[3:length(el)] <- list(NULL)
+      shared <- character(0)
+      seen <- dats[[1]]$term[!grepl("Intercept", dats[[1]]$term, fixed = TRUE)]
+      for (j in seq_along(dats)[-1]) {
+        shared <- c(shared, intersect(seen, dats[[j]]$term))
+        seen <- c(seen, dats[[j]]$term)
+      }
+      if (length(shared) > 0) {
+        insight::format_error(sprintf(
+          paste(
+            "Models %s in `merge.models` share the term(s) %s.",
+            "Stacking them would show one row per model with the same term."
+          ),
+          toString(g),
+          toString(sQuote(unique(shared), FALSE))
+        ))
+      }
+      entry[[1]] <- dplyr::bind_rows(dats)
+      entry[3:length(entry)] <- list(NULL)
+      # empty summary cells instead of "NA"
+      entry[[4]] <- ""
+      entry[[5]] <- ""
     }
-    el
+    entry
   })
   attr(out, "first.model") <- vapply(groups, min, integer(1))
   out
