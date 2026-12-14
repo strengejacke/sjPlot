@@ -244,6 +244,28 @@ check_se_argument <- function(se, type = NULL) {
 }
 
 
+# Select the robust-covariance setting for model `i` of `n` models. A single
+# value is recycled. `vcov.fun` may be a list (or a character vector) with one
+# element per model, `vcov.args` an unnamed list of argument lists, one per model.
+vcov_for_model <- function(x, i, n, arg) {
+  per_model <- if (arg == "vcov.fun") {
+    (is.list(x) && !is.function(x)) || (is.character(x) && length(x) > 1)
+  } else {
+    is.list(x) && is.null(names(x)) && length(x) > 0 &&
+      all(vapply(x, function(.x) is.null(.x) || is.list(.x), logical(1)))
+  }
+  if (!per_model) {
+    return(x)
+  }
+  if (length(x) != n) {
+    insight::format_error(
+      sprintf("`%s` must have length 1 or one element per model (%i), but has length %i.", arg, n, length(x))
+    )
+  }
+  x[[i]]
+}
+
+
 list.depth <- function(this, thisdepth = 0) {
   # http://stackoverflow.com/a/13433689/1270695
   if (!is.list(this)) {
