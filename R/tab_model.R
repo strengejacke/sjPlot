@@ -59,6 +59,11 @@
 #'    for mixed models. See \code{\link[insight]{get_variance}} for details.
 #' @param show.icc Logical, if \code{TRUE}, prints the intraclass correlation
 #'    coefficient for mixed models. See \code{\link[performance]{icc}} for details.
+#' @param icc.latent Logical, if \code{TRUE}, the ICC of binomial mixed models is
+#'    computed on the latent scale, i.e. the residual variance is the variance of
+#'    the link distribution (\eqn{\pi^2 / 3} for logit, 1 for probit and
+#'    \eqn{\pi^2 / 6} for cloglog links) instead of the residual variance from
+#'    \code{\link[insight]{get_variance}}. Other models are not changed.
 #' @param show.ngroups Logical, if \code{TRUE}, shows number of random effects groups
 #'    for mixed models.
 #' @param show.dev Logical, if \code{TRUE}, shows the deviance of the model.
@@ -251,6 +256,7 @@ tab_model <- function(
   show.zeroinf = TRUE,
   show.r2 = TRUE,
   show.icc = TRUE,
+  icc.latent = FALSE,
   show.re.var = TRUE,
   show.ngroups = TRUE,
   show.fstat = FALSE,
@@ -726,7 +732,11 @@ tab_model <- function(
         if (inherits(model, "brmsfit") && !is.null(vars_brms)) {
           icc <- list(icc.adjusted = vars_brms$ICC_decomposed)
         } else {
-          icc <- list(icc.adjusted = vars$var.random / (vars$var.random + vars$var.residual))
+          var.resid <- vars$var.residual
+          if (isTRUE(icc.latent)) {
+            var.resid <- latent_residual_variance(model, var.resid)
+          }
+          icc <- list(icc.adjusted = vars$var.random / (vars$var.random + var.resid))
         }
       }
 
@@ -1485,4 +1495,25 @@ format_p_values <- function(dat, p.style, digits.p, emph.p, p.threshold) {
     sep = ""
   )
   dat
+}
+
+
+# residual variance on the latent scale for binomial models with logit,
+# probit or cloglog link; returns `default` for all other models
+latent_residual_variance <- function(model, default) {
+  link <- tryCatch(stats::family(model)$link, error = function(e) NULL)
+  if (!isTRUE(insight::model_info(model)$is_binomial) || is.null(link)) {
+    insight::format_warning("`icc.latent = TRUE` is only used for binomial models. Using the default residual variance.")
+    return(default)
+  }
+  switch(
+    link,
+    logit = pi^2 / 3,
+    probit = 1,
+    cloglog = pi^2 / 6,
+    {
+      insight::format_warning("`icc.latent = TRUE` requires a logit, probit or cloglog link. Using the default residual variance.")
+      default
+    }
+  )
 }

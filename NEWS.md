@@ -70,6 +70,8 @@
 
 * `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels as reference rows when `show.reflvl = TRUE` (#654).
 
+* Added `icc.latent` to `tab_model()` to compute the ICC of binomial mixed models with the latent-scale residual variance (#798).
+
 # sjPlot 2.8.17
 
 ## Bug fixes
