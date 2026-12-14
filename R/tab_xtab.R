@@ -447,6 +447,9 @@ tab_xtab <- function(var.row,
       )
     }
 
+    # old sjstats versions return "&phi" without the closing semicolon
+    xt_stat$method.html <- sub("&phi$", "&phi;", xt_stat$method.html)
+
     # fisher's exact test?
     if (xt_stat$fisher)
       pstring <- "Fisher's p"
