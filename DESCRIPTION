@@ -44,7 +44,6 @@ Imports:
     sjstats (>= 0.17.8),
     tidyr (>= 1.0.0)
 Suggests:
-    blme,
     brms,
     car,
     clubSandwich,
@@ -59,10 +58,7 @@ Suggests:
     ggridges,
     httr,
     lme4,
-    lmerTest,
     MASS,
-    mgcv,
-    nlme,
     nFactors,
     ordinal,
     pscl,
@@ -72,7 +68,6 @@ Suggests:
     sandwich,
     splines,
     survey,
-    survival,
     TMB,
     testthat
 URL: https://strengejacke.github.io/sjPlot/
