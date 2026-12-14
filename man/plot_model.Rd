@@ -98,7 +98,11 @@ kinds of models are supported, e.g. from packages like \pkg{stats},
 \emph{Marginal Effects}  (\href{https://strengejacke.github.io/sjPlot/articles/plot_marginal_effects.html}{related vignette})
 \describe{
   \item{\code{type = "pred"}}{Predicted values (marginal effects) for
-  specific model terms. See \code{\link[ggeffects]{ggpredict}} for details.}
+  specific model terms. See \code{\link[ggeffects]{ggpredict}} for details.
+  Facet labels of labelled values show the value as prefix, e.g.
+  \code{"[1] Male"}. Use \code{options(ggeffects_facet_prefix = FALSE)}
+  (ggeffects, see \code{\link[ggeffects]{predict_response}}) to show the
+  value label only.}
   \item{\code{type = "eff"}}{Similar to \code{type = "pred"}, however,
   discrete predictors are held constant at their proportions (not reference
   level). See \code{\link[ggeffects]{ggeffect}} for details.}
