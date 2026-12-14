@@ -27,6 +27,7 @@ plot_model_estimates <- function(model,
                                  facets,
                                  p.threshold,
                                  ci.style,
+                                 facet.labels = NULL,
                                  ...) {
 
   # remove intercept(s) from output
@@ -54,6 +55,11 @@ plot_model_estimates <- function(model,
 
   noncoef <- string_contains("Log(theta)", x = dat$term)
   if (!sjmisc::is_empty(noncoef)) dat <- dplyr::slice(dat, !! -noncoef)
+
+
+  # user-defined labels for the facets of model components
+
+  dat <- .relabel_facets(dat, facet.labels)
 
 
   # exponentiation

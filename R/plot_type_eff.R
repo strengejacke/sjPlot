@@ -16,6 +16,7 @@ plot_type_eff <- function(
   show.legend,
   dot.size,
   line.size,
+  facet.labels = NULL,
   ...
 ) {
   if (missing(facets) || is.null(facets)) {
@@ -161,7 +162,8 @@ plot_type_eff <- function(
     }
   }
 
-  set_marginal_axis_limits(p, axis.lim)
+  p <- set_marginal_axis_limits(p, axis.lim)
+  .relabel_plot_facets(p, dat, facet.labels)
 }
 
 

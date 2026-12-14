@@ -493,3 +493,78 @@ plotmath_num <- function(x) {
   }
   paste0("'", dec_mark(as.character(x)), "'")
 }
+
+# replace the facet labels of model components (`wrap.facet`) by user-defined
+# labels. `labels` is either named (old label = new label) or has one entry
+# per facet. The order of the facets is kept.
+.relabel_facets <- function(dat, labels) {
+  if (is.null(labels) || !obj_has_name(dat, "wrap.facet")) {
+    return(dat)
+  }
+  old <- if (is.factor(dat$wrap.facet)) levels(dat$wrap.facet) else sort(unique(dat$wrap.facet))
+  old <- old[old %in% dat$wrap.facet]
+  if (is.null(names(labels))) {
+    if (length(labels) != length(old)) {
+      insight::format_error(sprintf(
+        "`facet.labels` must have one label per facet (%i), or be a named vector.",
+        length(old)
+      ))
+    }
+    names(labels) <- old
+  }
+  new <- ifelse(is.na(match(old, names(labels))), old, labels[match(old, names(labels))])
+  dat$wrap.facet <- factor(
+    unname(new[match(as.character(dat$wrap.facet), old)]),
+    levels = unique(unname(new))
+  )
+  dat
+}
+
+# replace the strip labels of the facets in marginal effects plots by
+# user-defined labels. `labels` is either named (facet value = new label) or has
+# one entry per facet, in the order of the facet values. Facets without a
+# matching label keep their default label.
+.relabel_plot_facets <- function(p, dat, labels, quiet = FALSE) {
+  if (is.null(labels)) {
+    return(p)
+  }
+  if (!inherits(p, "ggplot")) {
+    return(purrr::map(p, .relabel_plot_facets, dat = dat, labels = labels, quiet = quiet))
+  }
+  if (!obj_has_name(dat, "facet") || !inherits(p$facet, c("FacetWrap", "FacetGrid"))) {
+    if (!quiet) {
+      insight::format_alert("`facet.labels` is ignored, because the plot has no facets.", type = "warning")
+    }
+    return(p)
+  }
+  # facet values as used in the plot, and the original levels of the facet term
+  plot_values <- if (is.factor(p$data$facet)) levels(p$data$facet) else sort(unique(as.character(p$data$facet)))
+  term_values <- if (is.factor(dat$facet)) levels(dat$facet) else sort(unique(as.character(dat$facet)))
+  if (is.null(names(labels))) {
+    if (length(labels) != length(plot_values)) {
+      insight::format_error(sprintf(
+        "`facet.labels` must have one label per facet (%i), or be a named vector.",
+        length(plot_values)
+      ))
+    }
+    names(labels) <- plot_values
+  } else if (length(term_values) == length(plot_values)) {
+    # names may be the values of the facet term, or the labels shown in the plot
+    hit <- match(names(labels), term_values)
+    names(labels)[!is.na(hit)] <- plot_values[hit[!is.na(hit)]]
+  }
+  default <- p$facet$params$labeller
+  p$facet$params$labeller <- structure(
+    function(x) {
+      out <- default(x)
+      # in a facet grid, only the strips of the `facet` column are relabelled
+      for (i in which(names(x) == "facet")) {
+        hit <- match(as.character(x[[i]]), names(labels))
+        out[[i]][!is.na(hit)] <- unname(labels[hit[!is.na(hit)]])
+      }
+      out
+    },
+    class = "labeller"
+  )
+  p
+}

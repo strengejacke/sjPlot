@@ -15,6 +15,7 @@ plot_type_int <- function(
   show.legend,
   dot.size,
   line.size,
+  facet.labels = NULL,
   ...
 ) {
   # interaction terms are separated with ":"
@@ -39,6 +40,7 @@ plot_type_int <- function(
   mf <- insight::get_data(model, verbose = FALSE)
 
   pl <- list()
+  any.facets <- FALSE
 
   # intertate interaction terms
 
@@ -180,6 +182,8 @@ plot_type_int <- function(
     }
 
     p <- set_marginal_axis_limits(p, axis.lim)
+    p <- .relabel_plot_facets(p, dat, facet.labels, quiet = length(ia.terms) > 1)
+    if (inherits(p$facet, c("FacetWrap", "FacetGrid"))) any.facets <- TRUE
 
     # add plot result to final return value
 
@@ -188,6 +192,10 @@ plot_type_int <- function(
     } else {
       pl[[length(pl) + 1]] <- p
     }
+  }
+
+  if (!is.null(facet.labels) && length(ia.terms) > 1 && !any.facets) {
+    insight::format_alert("`facet.labels` is ignored, because the plots have no facets.", type = "warning")
   }
 
   pl
