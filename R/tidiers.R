@@ -59,9 +59,18 @@ tidy_model <- function(
 
     model_params <- tryCatch(
       if (has_robust) {
-        parameters::model_parameters(model, ci = ci.lvl, component = component, bootstrap = bootstrap, iterations = iterations, vcov = robust$vcov.fun, vcov_args = robust$vcov.args, ci_method = ci_method, p_adjust = p_adjust, effects = "fixed", keep = keep, drop = drop, verbose = FALSE)
+        parameters::model_parameters(
+          model, ci = ci.lvl, component = component, bootstrap = bootstrap,
+          iterations = iterations, vcov = robust$vcov.fun, vcov_args = robust$vcov.args,
+          ci_method = ci_method, p_adjust = p_adjust, effects = "fixed",
+          keep = keep, drop = drop, verbose = FALSE
+        )
       } else {
-        parameters::model_parameters(model, ci = ci.lvl, component = component, bootstrap = bootstrap, iterations = iterations, ci_method = ci_method, p_adjust = p_adjust, effects = "fixed", keep = keep, drop = drop, verbose = FALSE)
+        parameters::model_parameters(
+          model, ci = ci.lvl, component = component, bootstrap = bootstrap,
+          iterations = iterations, ci_method = ci_method, p_adjust = p_adjust,
+          effects = "fixed", keep = keep, drop = drop, verbose = FALSE
+        )
       },
       error = function(e) {
         # lmerTest::as_lmerModLmerTest() re-evaluates the model call
