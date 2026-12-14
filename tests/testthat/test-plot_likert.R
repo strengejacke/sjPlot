@@ -82,3 +82,33 @@ test_that("Likert labels share the configured text color and alpha (#775)", {
   expect_identical(unlist(lapply(labels, function(layer) unique(layer$colour))), rep("red", 3L))
   expect_identical(unlist(lapply(labels, function(layer) unique(layer$alpha))), rep(0.5, 3L))
 })
+
+test_that("neutral.left keeps the neutral category left with reverse.scale", {
+  skip_if_not_installed("ggrepel")
+  items <- data.frame(q1 = rep(1:5, each = 3), q2 = rep(5:1, times = 3))
+  neutral_center <- function(...) {
+    gp <- plot_likert(items, cat.neutral = 3, ...)
+    built <- ggplot2::ggplot_build(gp)
+    # the neutral bar is the last geom_rect layer. geom_bar() layers inherit from
+    # GeomRect, and scale_y_reverse() negates the values in the built data.
+    is_rect <- vapply(gp$layers, function(.l) inherits(.l$geom, "GeomRect"), logical(1))
+    rect <- built$data[is_rect][[sum(is_rect)]]
+    mean(c(rect$ymin, rect$ymax))
+  }
+  expect_equal(neutral_center(values = "hide"), -0.9)
+  # default: reversing the scale moves the neutral bar to the right side
+  expect_equal(neutral_center(values = "hide", reverse.scale = TRUE), 0.9)
+  # with neutral.left, the neutral bar stays at the left side
+  expect_equal(neutral_center(values = "hide", reverse.scale = TRUE, neutral.left = TRUE), -0.9)
+  expect_equal(
+    neutral_center(values = "hide", reverse.scale = TRUE, neutral.left = TRUE),
+    neutral_center(values = "hide")
+  )
+  # other value label styles are drawn without error
+  for (v in c("show", "sum.inside", "sum.outside")) {
+    expect_s3_class(
+      plot_likert(items, cat.neutral = 3, reverse.scale = TRUE, neutral.left = TRUE, values = v),
+      "ggplot"
+    )
+  }
+})

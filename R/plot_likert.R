@@ -52,6 +52,10 @@
 #'          they exceed the axis range. E.g. \code{grid.range = 1.4} will set the axis from -140 to +140\%, however, only
 #'          (valid) axis labels from -100 to +100\% are printed. Neutral categories are adjusted to the most left limit.
 #' @param reverse.scale logical, if \code{TRUE}, the ordering of the categories is reversed, so positive and negative values switch position.
+#' @param neutral.left Logical, if \code{TRUE} and \code{reverse.scale = TRUE}, the
+#'   neutral category (see \code{cat.neutral}) stays at the left side of the plot.
+#'   By default (\code{FALSE}), reversing the scale moves the neutral category to
+#'   the right side.
 #' @param groups (optional) Must be a vector of same length as \code{ncol(items)},
 #'    where each item in this vector represents the group number
 #'    of the related columns of \code{items}. See 'Examples'.
@@ -178,7 +182,8 @@ plot_likert <- function(
   legend.pos = "bottom",
   rel_heights = 1,
   group.legend.options = list(nrow = NULL, byrow = TRUE), # Add rowwise order of levels and option to force a single rowed legend for 6 or more categories
-  cowplot.options = list(label_x = 0.01, hjust = 0, align = "v") # Fix for label position depending on label length bug in cowplot
+  cowplot.options = list(label_x = 0.01, hjust = 0, align = "v"), # Fix for label position depending on label length bug in cowplot
+  neutral.left = FALSE
 ) {
   # Select options to be passed to .plot_likert()
   .likert_options <- as.list(environment())[5:32]
@@ -222,7 +227,7 @@ plot_likert <- function(
 
     .pl <- do.call(
       ".plot_likert",
-      args = c(list(items[, index], title = title[i]), .likert_options)
+      args = c(list(items[, index], title = title[i]), .likert_options, list(neutral.left = neutral.left))
     )
 
     # If there are 2 or more groups, the legend will be plotted according to legend.pos.
@@ -307,7 +312,8 @@ plot_likert <- function(
   expand.grid = TRUE,
   digits = 1,
   reverse.scale = FALSE,
-  coord.flip = TRUE
+  coord.flip = TRUE,
+  neutral.left = FALSE
 ) {
   # check param. if we have a single vector instead of
   # a data frame with several items, convert vector to data frame
@@ -694,6 +700,16 @@ plot_likert <- function(
     mydat.dk$grp <- as.factor("neutral")
     mydat.dk$geom.size <- geom.size
     mydat.dk$digits <- digits
+    # with a reversed scale, the neutral category can stay at the left side
+    flip.dk <- isTRUE(neutral.left) && reverse.scale
+    if (flip.dk) {
+      mydat.dk$ymax.dk <- grid.range[2]
+      mydat.dk$ymin.dk <- grid.range[2] - (mydat.dk$frq + 1)
+    } else {
+      mydat.dk$ymin.dk <- mydat.dk$offset
+      mydat.dk$ymax.dk <- mydat.dk$frq + mydat.dk$offset + 1
+    }
+    mydat.dk$ymid.dk <- (mydat.dk$ymin.dk + mydat.dk$ymax.dk) / 2
   }
 
   # label digits needed
@@ -773,8 +789,8 @@ plot_likert <- function(
         ggplot2::aes(
           xmin = .data$x - (geom.size / 2),
           xmax = .data$x + (geom.size / 2),
-          ymin = .data$offset,
-          ymax = .data$frq + (.data$offset + 1),
+          ymin = .data$ymin.dk,
+          ymax = .data$ymax.dk,
           fill = "neutral"
         )
       )
@@ -868,7 +884,7 @@ plot_likert <- function(
           data = dplyr::filter(mydat.dk, .data$frq > -1),
           ggplot2::aes(
             x = .data$x,
-            y = .data$ypos + .data$offset + 1,
+            y = .data$ymid.dk,
             label = dec_mark(sprintf("%.*f%s", digits, 100 * (1 + .data$frq), percsign))
           )
         )
@@ -892,6 +908,10 @@ plot_likert <- function(
       hort.neg <- -0.15
       hort.dk <- 1.15
     }
+    # a neutral category kept at the left side behaves as without reversed scale
+    if (!is.null(cat.neutral) && flip.dk) {
+      hort.dk <- ifelse(values == "sum.outside", -0.15, 1.15)
+    }
 
     gp <- gp +
       ggplot2::annotate(
@@ -914,7 +934,7 @@ plot_likert <- function(
         ggplot2::annotate(
           "text",
           x = xpos.sum.dk,
-          y = ypos.sum.dk + 1 - grid.range[1],
+          y = if (flip.dk) grid.range[2] - (ypos.sum.dk + 1) else ypos.sum.dk + 1 - grid.range[1],
           hjust = hort.dk,
           label = ypos.sum.dk.lab
         )
