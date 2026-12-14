@@ -422,13 +422,16 @@ standardized if standardized coefficients are requested. Setting both
 \code{std.response = TRUE} and \code{show.std = TRUE} will behave as if
 the complete data was standardized before fitting the model.}
 
-\item{facet.labels}{Character vector, labels for the facets of the model
-components in coefficient plots (e.g. the conditional and the
-zero-inflation part of a zero-inflated model). Either a named vector,
-where the names are the original facet labels (such as
-\code{"conditional"} and \code{"zero_inflated"}), or an unnamed vector
-with one label per facet, in the order of the facets. By default, the
-labels of the model components are used.}
+\item{facet.labels}{Character vector, labels for the facets of the plot.
+In coefficient plots, these are the model components (e.g. the conditional
+and the zero-inflation part of a zero-inflated model). In marginal effects
+plots (\code{type = "pred"}, \code{"eff"}, \code{"emm"} and
+\code{"int"}), these are the facets of the third (or, for \code{type =
+"int"}, a further) term. Either a named vector, where the names are the
+original facet labels (such as \code{"conditional"} and
+\code{"zero_inflated"}, or the values of the facet term in marginal
+effects plots), or an unnamed vector with one label per facet, in the order
+of the facets. Facets without a matching name keep their default label.}
 
 \item{...}{Other arguments, passed down to various functions. Here is a list
 of supported arguments and their description in detail.

@@ -519,3 +519,51 @@ plotmath_num <- function(x) {
   )
   dat
 }
+
+# replace the strip labels of the facets in marginal effects plots by
+# user-defined labels. `labels` is either named (facet value = new label) or has
+# one entry per facet, in the order of the facet values. Facets without a
+# matching label keep their default label.
+.relabel_plot_facets <- function(p, dat, labels, quiet = FALSE) {
+  if (is.null(labels)) {
+    return(p)
+  }
+  if (!inherits(p, "ggplot")) {
+    return(purrr::map(p, .relabel_plot_facets, dat = dat, labels = labels, quiet = quiet))
+  }
+  if (!obj_has_name(dat, "facet") || !inherits(p$facet, "FacetWrap")) {
+    if (!quiet) {
+      insight::format_alert("`facet.labels` is ignored, because the plot has no facets.", type = "warning")
+    }
+    return(p)
+  }
+  # facet values as used in the plot, and the original levels of the facet term
+  plot_values <- if (is.factor(p$data$facet)) levels(p$data$facet) else sort(unique(as.character(p$data$facet)))
+  term_values <- if (is.factor(dat$facet)) levels(dat$facet) else sort(unique(as.character(dat$facet)))
+  if (is.null(names(labels))) {
+    if (length(labels) != length(plot_values)) {
+      insight::format_error(sprintf(
+        "`facet.labels` must have one label per facet (%i), or be a named vector.",
+        length(plot_values)
+      ))
+    }
+    names(labels) <- plot_values
+  } else if (length(term_values) == length(plot_values)) {
+    # names may be the values of the facet term, or the labels shown in the plot
+    hit <- match(names(labels), term_values)
+    names(labels)[!is.na(hit)] <- plot_values[hit[!is.na(hit)]]
+  }
+  default <- p$facet$params$labeller
+  p$facet$params$labeller <- structure(
+    function(x) {
+      out <- default(x)
+      for (i in seq_along(x)) {
+        hit <- match(as.character(x[[i]]), names(labels))
+        out[[i]][!is.na(hit)] <- unname(labels[hit[!is.na(hit)]])
+      }
+      out
+    },
+    class = "labeller"
+  )
+  p
+}

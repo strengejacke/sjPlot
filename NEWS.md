@@ -1,6 +1,6 @@
 # sjPlot 2.9.0
 
-* Added `facet.labels` to `plot_model()` to relabel the facets of model components, such as the conditional and the zero-inflation part of `pscl::zeroinfl()` models (#700).
+* Added `facet.labels` to `plot_model()` to relabel the facets of model components, such as the conditional and the zero-inflation part of `pscl::zeroinfl()` models (#700). `facet.labels` also relabels the facets of marginal effects plots (`type = "pred"`, `"eff"`, `"emm"`, `"int"`) with three or more terms (#760).
 
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
