@@ -25,7 +25,7 @@ tab_model(
   show.fstat = FALSE,
   show.aic = FALSE,
   show.aicc = FALSE,
-  correct.aic = TRUE,
+  aic.original.scale = TRUE,
   show.dev = FALSE,
   show.loglik = FALSE,
   show.obs = TRUE,
@@ -154,7 +154,9 @@ freedom for each model are printed in the table summary. This option is
 only supported for linear models (\code{lm}).}
 
 \item{show.aic}{Logical, if \code{TRUE}, the AIC value for each model is printed
-in the table summary.}
+in the table summary. By default, this is
+\code{performance::performance_aic()}, which can differ from
+\code{stats::AIC()}, see \code{aic.original.scale}.}
 
 \item{show.aicc}{Logical, if \code{TRUE}, the second-order AIC value for each model
 is printed in the table summary.}
@@ -163,14 +165,18 @@ is printed in the table summary.}
 
 \item{show.loglik}{Logical, if \code{TRUE}, shows the log-Likelihood of the model.}
 
-\item{correct.aic}{Logical, if \code{TRUE} (default), \code{show.aic} and
+\item{aic.original.scale}{Logical, if \code{TRUE} (default), \code{show.aic} and
 \code{show.aicc} use \code{performance::performance_aic()} and
 \code{performance::performance_aicc()}. For models with a transformed
 response, e.g. \code{lm(log(y) ~ x)}, these functions return the criteria on
 the scale of the original response, so they are comparable to models of the
-untransformed response. If \code{FALSE}, the criteria are computed from the
-log-likelihood of the model as fitted (\code{stats::AIC()}), which are not
-comparable between models with and without transformed response.}
+untransformed response. For some model classes they differ from
+\code{stats::AIC()} for other reasons, e.g. \code{nlme::gls()} models are
+refitted with maximum likelihood. If \code{FALSE}, \code{show.aic} returns
+\code{stats::AIC()} of the model as fitted (including REML criteria for REML
+fits), and \code{show.aicc} adds the second-order correction to it. These
+values are not comparable between models with and without a transformed
+response.}
 
 \item{show.obs}{Logical, if \code{TRUE}, the number of observations per model is
 printed in the table summary.}
