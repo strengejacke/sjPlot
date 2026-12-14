@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* Added `show.x.distribution` to `plot_model()` for `type = "pred"`, `"eff"`, `"emm"` and `"int"`. It draws a histogram of the numeric x-axis predictor at the bottom of each panel and needs a version of ggeffects whose `plot()` has `show_x_distribution` (#82 in ggeffects).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).

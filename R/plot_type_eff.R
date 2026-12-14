@@ -6,6 +6,7 @@ plot_type_eff <- function(
   pred.type,
   facets,
   show.data,
+  show.x.distribution = FALSE,
   jitter,
   geom.colors,
   axis.title,
@@ -95,8 +96,9 @@ plot_type_eff <- function(
     geom.colors <- col_check2(geom.colors, .ngrp)
   }
 
-  p <- graphics::plot(
+  p <- plot_ggeffects(
     dat,
+    show.x.distribution = show.x.distribution,
     show_ci = !is.na(ci.lvl),
     facets = facets,
     show_data = show.data,

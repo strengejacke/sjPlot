@@ -5,6 +5,7 @@ plot_type_int <- function(
   pred.type,
   facets,
   show.data,
+  show.x.distribution = FALSE,
   jitter,
   geom.colors,
   axis.title,
@@ -142,8 +143,9 @@ plot_type_int <- function(
 
     # save plot of marginal effects for interaction terms
 
-    p <- graphics::plot(
+    p <- plot_ggeffects(
       dat,
+      show.x.distribution = show.x.distribution,
       show_ci = !is.na(ci.lvl),
       facets = facets,
       show_data = show.data,

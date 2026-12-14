@@ -35,6 +35,7 @@ plot_model(
   show.values = FALSE,
   show.p = TRUE,
   show.data = FALSE,
+  show.x.distribution = FALSE,
   show.legend = TRUE,
   show.zeroinf = TRUE,
   value.offset = NULL,
@@ -331,6 +332,14 @@ estimates to the value labels.}
 
 \item{show.data}{Logical, for \emph{Marginal Effects} plots, also plots the
 raw data points.}
+
+\item{show.x.distribution}{Logical, for \emph{Marginal Effects} plots
+(\code{type = "pred"}, \code{"eff"}, \code{"emm"} and \code{"int"}),
+also draws a histogram of the numeric predictor on the x-axis in a band
+at the bottom of each panel, per group if there is a grouping variable.
+It shows where the data support the predictions. Requires a version of
+\pkg{ggeffects} whose \code{plot()} method has the argument
+\code{show_x_distribution}. See there for details.}
 
 \item{show.legend}{For \emph{Marginal Effects} plots, shows or hides the
 legend.}
