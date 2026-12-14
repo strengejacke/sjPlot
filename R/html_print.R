@@ -293,6 +293,7 @@ tab_model_df <- function(x,
                          show.re.var = FALSE,
                          show.icc = FALSE,
                          string.re = "Random Effects",
+                         re.labels = NULL,
                          digits.rsq = 3,
                          digits.re = 2,
                          encoding = "UTF-8",
@@ -476,6 +477,12 @@ tab_model_df <- function(x,
 
   # add random effects ----
 
+  # labels of the random effects statistics, can be replaced via `re.labels`
+
+  re_label <- function(key, default) {
+    if (!is.null(re.labels) && !is.na(re.labels[key])) re.labels[[key]] else default
+  }
+
   if (!is_empty_list(variance.list) && show.re.var) {
 
     page.content <- paste0(page.content, "  <tr>\n")
@@ -486,7 +493,10 @@ tab_model_df <- function(x,
     ## random effects: within-group-variance: sigma ----
 
     s_css <- "tdata leftalign summary"
-    page.content <- paste0(page.content, sprintf("\n  <tr>\n    <td class=\"%s\">&sigma;<sup>2</sup></td>\n", s_css))
+    page.content <- paste0(
+      page.content,
+      sprintf("\n  <tr>\n    <td class=\"%s\">%s</td>\n", s_css, re_label("sigma2", "&sigma;<sup>2</sup>"))
+    )
     s_css <- summary.css
 
     for (i in 1:length(variance.list)) {
@@ -532,7 +542,7 @@ tab_model_df <- function(x,
       create_random_effects(
         rv.len = tau00.len,
         rv = tau00,
-        rv.string = "&tau;<sub>00</sub>",
+        rv.string = re_label("tau00", "&tau;<sub>00</sub>"),
         clean.rv = "tau.00",
         var.names = colnames(x),
         summary.css = summary.css,
@@ -555,7 +565,7 @@ tab_model_df <- function(x,
         create_random_effects(
           rv.len = tau11.len,
           rv = tau11,
-          rv.string = "&tau;<sub>11</sub>",
+          rv.string = re_label("tau11", "&tau;<sub>11</sub>"),
           clean.rv = "tau.11",
           var.names = colnames(x),
           summary.css = summary.css,
@@ -571,7 +581,7 @@ tab_model_df <- function(x,
         create_random_effects(
           rv.len = rho01.len,
           rv = rho01,
-          rv.string = "&rho;<sub>01</sub>",
+          rv.string = re_label("rho01", "&rho;<sub>01</sub>"),
           clean.rv = "rho.01",
           var.names = colnames(x),
           summary.css = summary.css,
@@ -593,7 +603,7 @@ tab_model_df <- function(x,
       create_random_effects(
         rv.len = 1,
         rv = icc.list,
-        rv.string = "ICC",
+        rv.string = re_label("icc", "ICC"),
         clean.rv = "icc",
         var.names = colnames(x),
         summary.css = summary.css,
@@ -614,7 +624,7 @@ tab_model_df <- function(x,
       create_random_effects(
         rv.len = ngrps.len,
         rv = ngrps.list,
-        rv.string = "N",
+        rv.string = re_label("n", "N"),
         clean.rv = "",
         var.names = colnames(x),
         summary.css = summary.css,

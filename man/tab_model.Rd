@@ -58,6 +58,7 @@ tab_model(
   string.resp = "Response",
   string.intercept = "(Intercept)",
   string.re = "Random Effects",
+  re.labels = NULL,
   strings = NULL,
   ci.hyphen = "&nbsp;&ndash;&nbsp;",
   minus.sign = "&#45;",
@@ -280,6 +281,16 @@ Default is based on the response scale, e.g. for logistic regression models,
 \item{string.intercept}{Character vector, used as name for the intercept parameter. Default is \code{"(Intercept)"}.}
 
 \item{string.re}{Character vector, used as heading of the random effects section. Default is \code{"Random Effects"}.}
+
+\item{re.labels}{Named character vector to change the row labels of the
+random effects statistics. Names can be
+\code{"sigma2"} (residual variance), \code{"tau00"} (random intercept
+variance), \code{"tau11"} (random slope variance), \code{"rho01"}
+(random slope-intercept correlation), \code{"icc"}, \code{"n"} (number of
+groups). Values are inserted as HTML. The name of the grouping factor is
+still appended to the group-specific labels. Labels that are not listed
+keep their defaults, e.g.
+\code{re.labels = c(sigma2 = "Residual variance", icc = "Intraclass correlation")}.}
 
 \item{strings}{Named character vector, as alternative to arguments like \code{string.ci}
 or \code{string.p} etc. The name (lhs) must be one of the string-indicator from
