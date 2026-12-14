@@ -26,3 +26,12 @@ test_that("plot_model(type = 'int') supports a transformed predictor in mixed mo
   p <- suppressMessages(plot_model(m, type = "int"))
   expect_s3_class(p, "ggplot")
 })
+
+test_that("plot_model(type = 'int') supports scale() in mixed models (#940)", {
+  skip_if_not_installed("lme4")
+  m <- suppressMessages(suppressWarnings(
+    lme4::lmer(mpg ~ scale(hp) * wt + (1 | cyl), data = mtcars)
+  ))
+  p <- suppressMessages(plot_model(m, type = "int"))
+  expect_s3_class(p, "ggplot")
+})
