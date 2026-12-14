@@ -132,6 +132,16 @@
 #' @param bootstrap Logical, if \code{TRUE}, returns bootstrapped estimates..
 #' @param iterations Numeric, number of bootstrap iterations (default is 1000).
 #' @param seed Numeric, the number of the seed to replicate bootstrapped estimates. If \code{NULL}, uses random seed.
+#' @param marginal.coefs Logical or a named list. If \code{TRUE}, models fitted
+#'   with \code{GLMMadaptive::mixed_model()} show marginal (population-averaged)
+#'   coefficients from \code{\link[GLMMadaptive]{marginal_coefs}} (estimates,
+#'   standard errors, Wald z-statistics and p-values; confidence intervals are
+#'   Wald intervals) instead of the conditional coefficients. A named list is
+#'   passed as additional arguments to \code{marginal_coefs()}, for example
+#'   \code{list(M = 1000, K = 5, cores = 2)}. By default, \code{std_errors = TRUE},
+#'   \code{cores = 1} and \code{seed = seed} (or 1234 if \code{seed} is
+#'   \code{NULL}). Computing the standard errors uses Monte Carlo sampling and
+#'   can take minutes for large models. Other model classes are not affected.
 #' @param show.fstat Logical, if \code{TRUE}, the F-statistic and its degrees of
 #'    freedom for each model are printed in the table summary. This option is
 #'    only supported for linear models (\code{lm}).
@@ -330,6 +340,7 @@ tab_model <- function(
   p.style = c("numeric", "stars", "numeric_stars", "scientific", "scientific_stars"),
   p.threshold = c(0.05, 0.01, 0.001),
   p.adjust = NULL,
+  marginal.coefs = FALSE,
 
   case = "parsed",
   auto.label = TRUE,
@@ -479,6 +490,12 @@ tab_model <- function(
         drop = drop
       )
 
+
+      # marginal (population-averaged) coefficients for GLMMadaptive models
+
+      if (!isFALSE(marginal.coefs) && inherits(model, "MixMod")) {
+        dat <- tidy_marginal_coefs(dat, model, ci.lvl, marginal.coefs, seed)
+      }
 
       # transform estimates
 
@@ -1484,5 +1501,34 @@ format_p_values <- function(dat, p.style, digits.p, emph.p, p.threshold) {
     "</strong>",
     sep = ""
   )
+  dat
+}
+
+
+# replace the conditional fixed effects of a GLMMadaptive::mixed_model() fit by
+# marginal (population-averaged) coefficients from GLMMadaptive::marginal_coefs()
+tidy_marginal_coefs <- function(dat, model, ci.lvl, marginal.coefs, seed) {
+  insight::check_if_installed("GLMMadaptive")
+  args <- list(
+    object = model,
+    std_errors = TRUE,
+    cores = 1,
+    seed = if (is.null(seed)) 1234 else seed
+  )
+  if (is.list(marginal.coefs)) {
+    args[names(marginal.coefs)] <- marginal.coefs
+  }
+  mc <- do.call(GLMMadaptive::marginal_coefs, args)$coef_table
+
+  idx <- match(dat$term, rownames(mc))
+  rows <- which(!is.na(idx))
+  idx <- idx[rows]
+  crit <- stats::qnorm(1 - (1 - ci.lvl) / 2)
+  dat$estimate[rows] <- mc[idx, "Estimate"]
+  dat$std.error[rows] <- mc[idx, "Std.Err"]
+  dat$conf.low[rows] <- mc[idx, "Estimate"] - crit * mc[idx, "Std.Err"]
+  dat$conf.high[rows] <- mc[idx, "Estimate"] + crit * mc[idx, "Std.Err"]
+  dat$statistic[rows] <- mc[idx, "z-value"]
+  dat$p.value[rows] <- mc[idx, "p-value"]
   dat
 }

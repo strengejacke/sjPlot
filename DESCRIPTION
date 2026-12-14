@@ -51,6 +51,7 @@ Suggests:
     cowplot,
     effects,
     haven,
+    GLMMadaptive,
     GPArotation,
     ggrepel,
     glmmTMB,

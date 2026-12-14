@@ -76,6 +76,7 @@ tab_model(
   p.style = c("numeric", "stars", "numeric_stars", "scientific", "scientific_stars"),
   p.threshold = c(0.05, 0.01, 0.001),
   p.adjust = NULL,
+  marginal.coefs = FALSE,
   case = "parsed",
   auto.label = TRUE,
   prefix.labels = c("none", "varname", "label"),
@@ -344,6 +345,17 @@ annotating p-values with asterisks. Only applies if
 
 \item{p.adjust}{String value, if not \code{NULL}, indicates the method
 to adjust p-values. See \code{\link[stats]{p.adjust}} for details.}
+
+\item{marginal.coefs}{Logical or a named list. If \code{TRUE}, models fitted
+with \code{GLMMadaptive::mixed_model()} show marginal (population-averaged)
+coefficients from \code{\link[GLMMadaptive]{marginal_coefs}} (estimates,
+standard errors, Wald z-statistics and p-values; confidence intervals are
+Wald intervals) instead of the conditional coefficients. A named list is
+passed as additional arguments to \code{marginal_coefs()}, for example
+\code{list(M = 1000, K = 5, cores = 2)}. By default, \code{std_errors = TRUE},
+\code{cores = 1} and \code{seed = seed} (or 1234 if \code{seed} is
+\code{NULL}). Computing the standard errors uses Monte Carlo sampling and
+can take minutes for large models. Other model classes are not affected.}
 
 \item{case}{Desired target case. Labels will automatically converted into the
 specified character case. See \code{snakecase::to_any_case()} for more
