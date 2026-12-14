@@ -60,6 +60,7 @@ Suggests:
     lme4,
     MASS,
     nFactors,
+    nlme,
     ordinal,
     pscl,
     psych,
