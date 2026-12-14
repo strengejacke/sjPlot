@@ -419,10 +419,13 @@ plot_models <- function(
   }
 
   # set colors
-  p <- p +
-    ggplot2::scale_colour_manual(
-      values = col_check2(colors, if (color.by.sign) 2 else length(m.labels))
-    )
+  # named values keep "negative" = first and "positive" = second color,
+  # also if all estimates have the same sign
+  col.values <- col_check2(colors, if (color.by.sign) 2 else length(m.labels))
+  if (color.by.sign) {
+    col.values <- stats::setNames(col.values[1:2], c("negative", "positive"))
+  }
+  p <- p + ggplot2::scale_colour_manual(values = col.values)
 
   # set axis and plot titles
 
