@@ -57,6 +57,14 @@
 #'    model part, this is also printed to the table.
 #' @param show.re.var Logical, if \code{TRUE}, prints the random effect variances
 #'    for mixed models. See \code{\link[insight]{get_variance}} for details.
+#' @param show.re.sd Logical, if \code{TRUE} and \code{show.re.var = TRUE}, prints
+#'    the random effect standard deviations (square roots of the variances,
+#'    including the residual standard deviation) instead of the variances.
+#' @param show.re.resid Logical, if \code{FALSE} and \code{show.re.var = TRUE},
+#'    the residual variance (or residual standard deviation, see \code{show.re.sd})
+#'    is omitted from the random effects section. This is useful for models
+#'    where the residual variance is fixed by the distribution, for example
+#'    binomial or Poisson models.
 #' @param show.icc Logical, if \code{TRUE}, prints the intraclass correlation
 #'    coefficient for mixed models. See \code{\link[performance]{icc}} for details.
 #' @param show.ngroups Logical, if \code{TRUE}, shows number of random effects groups
@@ -252,6 +260,8 @@ tab_model <- function(
   show.r2 = TRUE,
   show.icc = TRUE,
   show.re.var = TRUE,
+  show.re.sd = FALSE,
+  show.re.resid = TRUE,
   show.ngroups = TRUE,
   show.fstat = FALSE,
   show.aic = FALSE,
@@ -1252,6 +1262,8 @@ tab_model <- function(
     fstat.list = fstat.data,
     n.models = length(model.list),
     show.re.var = show.re.var,
+    show.re.sd = show.re.sd,
+    show.re.resid = show.re.resid,
     show.icc = show.icc,
     string.re = string.re,
     CSS = CSS,
