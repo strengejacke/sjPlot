@@ -156,14 +156,16 @@ tab_df(iris[1:5, ], sort.column = 2)
 # sort 2nd column descending
 tab_df(iris[1:5, ], sort.column = -2)
 
-# anova table: convert the anova to a data frame and format the p-values
+# anova table: convert the anova to a data frame and format F and p-values
 m <- lm(mpg ~ factor(cyl) + wt, data = mtcars)
 a <- as.data.frame(parameters::model_parameters(anova(m)))
+a$F <- insight::format_value(a$F, digits = 2)
 a$p <- insight::format_p(a$p, name = NULL)
 tab_df(a, digits = 2)
 
 # same with base R only
 a <- as.data.frame(anova(m))
+a[["F value"]] <- insight::format_value(a[["F value"]], digits = 2)
 a[["Pr(>F)"]] <- insight::format_p(a[["Pr(>F)"]], name = NULL)
 tab_df(a, show.rownames = TRUE, digits = 2)}
 
