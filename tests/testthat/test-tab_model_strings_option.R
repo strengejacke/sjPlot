@@ -19,4 +19,15 @@ test_that("options(sjPlot.tab_model.strings) sets default headings", {
   out <- html(strings = c(p = "pp"))
   expect_true(grepl(">pp<", out, fixed = TRUE))
   expect_false(grepl("p-Wert", out, fixed = TRUE))
+
+  # est replaces only the generic heading, not scale-specific headings
+  mg <- glm(am ~ wt, data = mtcars, family = binomial())
+  out <- suppressWarnings(tab_model(mg, file = tempfile(fileext = ".html")))$knitr
+  expect_true(grepl("Odds Ratios", out, fixed = TRUE))
+  expect_false(grepl("Schaetzer", out, fixed = TRUE))
+  expect_true(grepl("Konf.int.", out, fixed = TRUE))
+
+  # an explicit string.est still replaces every estimate heading
+  out <- suppressWarnings(tab_model(mg, string.est = "Est", file = tempfile(fileext = ".html")))$knitr
+  expect_true(grepl(">Est<", out, fixed = TRUE))
 })
