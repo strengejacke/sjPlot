@@ -206,7 +206,8 @@
 #'   controls the threshold coefficients (e.g. \code{"3|4"}).
 #' @param show.values Logical, whether values should be plotted or not.
 #' @param show.p Logical, adds asterisks that indicate the significance level of
-#'   estimates to the value labels.
+#'   estimates to the value labels. If \code{show.p = TRUE} is set explicitly and
+#'   \code{show.values = FALSE}, the labels contain the asterisks only.
 #' @param show.data Logical, for \emph{Marginal Effects} plots, also plots the
 #'   raw data points.
 #' @param show.legend For \emph{Marginal Effects} plots, shows or hides the
@@ -618,6 +619,10 @@ plot_model <- function(model,
 
     # plot estimates ----
 
+    # show.p = TRUE is the default, so only an explicit show.p = TRUE
+    # without show.values requests labels that contain the stars only
+    show.stars.only <- !missing(show.p) && isTRUE(show.p) && !isTRUE(show.values)
+
     p <- plot_type_est(
       type = type,
       ci.lvl = ci.lvl,
@@ -634,8 +639,9 @@ plot_model <- function(model,
       axis.lim = axis.lim,
       grid.breaks = grid.breaks,
       show.intercept = show.intercept,
-      show.values = show.values,
+      show.values = show.values || show.stars.only,
       show.p = show.p,
+      show.stars.only = show.stars.only,
       value.offset = value.offset,
       digits = digits,
       geom.colors = colors,

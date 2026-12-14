@@ -14,6 +14,7 @@ plot_model_estimates <- function(model,
                                  show.intercept,
                                  show.values,
                                  show.p,
+                                 show.stars.only = FALSE,
                                  value.offset,
                                  digits,
                                  geom.colors,
@@ -103,7 +104,11 @@ plot_model_estimates <- function(model,
   dat$p.stars <- get_p_stars(dat$p.value, p.threshold)
   dat$p.label <- sprintf("%.*f", digits, dat$estimate)
 
-  if (show.p) dat$p.label <- sprintf("%s %s", dat$p.label, dat$p.stars)
+  if (show.stars.only) {
+    dat$p.label <- dat$p.stars
+  } else if (show.p) {
+    dat$p.label <- sprintf("%s %s", dat$p.label, dat$p.stars)
+  }
 
 
   # create default grouping, depending on the effect:
