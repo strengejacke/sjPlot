@@ -11,6 +11,8 @@ tab_model(
   show.est = TRUE,
   show.ci = 0.95,
   show.ci50 = FALSE,
+  show.rhat = FALSE,
+  show.ess = FALSE,
   show.se = NULL,
   show.std = NULL,
   std.response = TRUE,
@@ -55,6 +57,8 @@ tab_model(
   string.df = "df",
   string.stat = "Statistic",
   string.std.stat = "std. Statistic",
+  string.rhat = "Rhat",
+  string.ess = "ESS",
   string.resp = "Response",
   string.intercept = "(Intercept)",
   string.re = "Random Effects",
@@ -65,7 +69,7 @@ tab_model(
   collapse.se = FALSE,
   linebreak = TRUE,
   col.order = c("est", "se", "std.est", "std.se", "ci", "std.ci", "ci.inner", "ci.outer",
-    "stat", "std.stat", "p", "std.p", "df.error", "response.level"),
+    "stat", "std.stat", "p", "std.p", "rhat", "ess", "df.error", "response.level"),
   digits = 2,
   digits.p = 3,
   digits.rsq = 3,
@@ -108,6 +112,12 @@ confidence intervals.}
 
 \item{show.ci50}{Logical, if \code{TRUE}, for Bayesian models, a second
 credible interval is added to the table output.}
+
+\item{show.rhat, show.ess}{Logical, if \code{TRUE}, for Bayesian models, a
+column with the Gelman-Rubin convergence diagnostic (Rhat) or the effective
+sample size (ESS) of each coefficient is added. The values are taken from
+\code{\link[parameters]{model_parameters}}. Both are ignored for models
+that are not Bayesian.}
 
 \item{show.se}{Logical, if \code{TRUE}, the standard errors are
 also printed. If robust standard errors are required, use arguments
@@ -275,6 +285,9 @@ Default is based on the response scale, e.g. for logistic regression models,
 
 \item{string.std.stat}{Character vector, used for the test statistic. Default is \code{"std. Statistic"}.}
 
+\item{string.rhat, string.ess}{Character vectors, used for the column headings
+of Rhat and ESS. Default is \code{"Rhat"} and \code{"ESS"}.}
+
 \item{string.resp}{Character vector, used for the column heading of of the response level for multinominal or categorical models. Default is \code{"Response"}.}
 
 \item{string.intercept}{Character vector, used as name for the intercept parameter. Default is \code{"(Intercept)"}.}
@@ -308,7 +321,8 @@ as estimate values.}
 and in which order. Column names that are excluded from \code{col.order}
 are not shown in the table output. However, column names that are included,
 are only shown in the table when the related argument (like \code{show.est}
-for \code{"estimate"}) is set to \code{TRUE} or another valid value.
+for \code{"estimate"}) is set to \code{TRUE} or another valid value. The
+Bayesian diagnostics are named \code{"rhat"} and \code{"ess"}.
 Table columns are printed in the order as they appear in \code{col.order}.}
 
 \item{digits}{Amount of decimals for estimates}

@@ -108,8 +108,35 @@ tidy_model <- function(
 
 
 
+# Adds Rhat and ESS columns (as formatted strings) to the tidy table of a
+# Bayesian model, using the values returned by parameters::model_parameters().
+add_stan_diagnostics <- function(dat, model, diagnostics) {
+  mp <- tryCatch(
+    as.data.frame(parameters::model_parameters(
+      model,
+      effects = "fixed",
+      component = "all",
+      verbose = FALSE
+    )),
+    error = function(e) NULL
+  )
+  if (is.null(mp)) {
+    return(dat)
+  }
+  idx <- match(dat$term, mp$Parameter)
+  if ("rhat" %in% diagnostics && "Rhat" %in% colnames(mp)) {
+    dat$rhat <- ifelse(is.na(idx), NA_character_, sprintf("%.3f", mp$Rhat[idx]))
+  }
+  ess <- intersect(c("ESS", "ESS_bulk", "ESS_tail"), colnames(mp))[1]
+  if ("ess" %in% diagnostics && !is.na(ess)) {
+    dat$ess <- ifelse(is.na(idx), NA_character_, sprintf("%.0f", mp[[ess]][idx]))
+  }
+  dat
+}
+
+
 #' @importFrom rlang .data
-tidy_stan_model <- function(model, ci.lvl, tf, type, bpe, show.zeroinf, facets, ...) {
+tidy_stan_model <- function(model, ci.lvl, tf, type, bpe, show.zeroinf, facets, diagnostics = NULL, ...) {
 
   # set defaults
 
@@ -214,9 +241,14 @@ tidy_stan_model <- function(model, ci.lvl, tf, type, bpe, show.zeroinf, facets, 
       by = "term"
     )
 
+  # convergence diagnostics (Rhat, ESS), matched by parameter name
+  if (length(diagnostics)) {
+    dat <- add_stan_diagnostics(dat, model, diagnostics)
+  }
+
   # sort columns, for tab_model()
   sorted_columns <- intersect(
-    c("term", "estimate", "std.error", "conf.low", "conf.high", "conf.low50", "conf.high50", "p.value"),
+    c("term", "estimate", "std.error", "conf.low", "conf.high", "conf.low50", "conf.high50", "p.value", "rhat", "ess"),
     colnames(dat)
   )
   dat <- dat[, sorted_columns]

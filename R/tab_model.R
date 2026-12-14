@@ -99,6 +99,8 @@
 #' @param string.df Character vector, used for the column heading of degrees of freedom. Default is \code{"df"}.
 #' @param string.stat Character vector, used for the test statistic. Default is \code{"Statistic"}.
 #' @param string.std.stat Character vector, used for the test statistic. Default is \code{"std. Statistic"}.
+#' @param string.rhat,string.ess Character vectors, used for the column headings
+#'    of Rhat and ESS. Default is \code{"Rhat"} and \code{"ESS"}.
 #' @param string.resp Character vector, used for the column heading of of the response level for multinominal or categorical models. Default is \code{"Response"}.
 #' @param string.intercept Character vector, used as name for the intercept parameter. Default is \code{"(Intercept)"}.
 #' @param string.re Character vector, used as heading of the random effects section. Default is \code{"Random Effects"}.
@@ -129,6 +131,11 @@
 #'    indicate the reference level of the related factor.
 #' @param show.ci50 Logical, if \code{TRUE}, for Bayesian models, a second
 #'    credible interval is added to the table output.
+#' @param show.rhat,show.ess Logical, if \code{TRUE}, for Bayesian models, a
+#'    column with the Gelman-Rubin convergence diagnostic (Rhat) or the effective
+#'    sample size (ESS) of each coefficient is added. The values are taken from
+#'    \code{\link[parameters]{model_parameters}}. Both are ignored for models
+#'    that are not Bayesian.
 #' @param bootstrap Logical, if \code{TRUE}, returns bootstrapped estimates..
 #' @param iterations Numeric, number of bootstrap iterations (default is 1000).
 #' @param seed Numeric, the number of the seed to replicate bootstrapped estimates. If \code{NULL}, uses random seed.
@@ -145,7 +152,8 @@
 #'    and in which order. Column names that are excluded from \code{col.order}
 #'    are not shown in the table output. However, column names that are included,
 #'    are only shown in the table when the related argument (like \code{show.est}
-#'    for \code{"estimate"}) is set to \code{TRUE} or another valid value.
+#'    for \code{"estimate"}) is set to \code{TRUE} or another valid value. The
+#'    Bayesian diagnostics are named \code{"rhat"} and \code{"ess"}.
 #'    Table columns are printed in the order as they appear in \code{col.order}.
 #' @param df.method,p.val Method for computing degrees of freedom for p-values,
 #'   standard errors and confidence intervals (CI). Only applies to mixed models.
@@ -241,6 +249,8 @@ tab_model <- function(
   show.est = TRUE,
   show.ci = .95,
   show.ci50 = FALSE,
+  show.rhat = FALSE,
+  show.ess = FALSE,
   show.se = NULL,
   show.std = NULL,
   std.response = TRUE,
@@ -291,6 +301,8 @@ tab_model <- function(
   string.df = "df",
   string.stat = "Statistic",
   string.std.stat = "std. Statistic",
+  string.rhat = "Rhat",
+  string.ess = "ESS",
   string.resp = "Response",
   string.intercept = "(Intercept)",
   string.re = "Random Effects",
@@ -316,6 +328,8 @@ tab_model <- function(
     "std.stat",
     "p",
     "std.p",
+    "rhat",
+    "ess",
     "df.error",
     "response.level"
   ),
@@ -476,7 +490,8 @@ tab_model <- function(
         seed = seed,
         p_adjust = p.adjust,
         keep = keep,
-        drop = drop
+        drop = drop,
+        diagnostics = c(if (isTRUE(show.rhat)) "rhat", if (isTRUE(show.ess)) "ess")
       )
 
 
@@ -1209,6 +1224,12 @@ tab_model <- function(
     pos <- grep("^std.statistic", x)
     if (!sjmisc::is_empty(pos)) x <- string.std.stat
 
+    pos <- grep("^rhat", x)
+    if (!sjmisc::is_empty(pos)) x <- string.rhat
+
+    pos <- grep("^ess", x)
+    if (!sjmisc::is_empty(pos)) x <- string.ess
+
     pos <- grep("^response.level", x)
     if (!sjmisc::is_empty(pos)) x <- string.resp
 
@@ -1281,6 +1302,8 @@ sort_columns <- function(x, is.stan, col.order) {
     "ci.outer",
     "statistic",
     "p.value",
+    "rhat",
+    "ess",
     "df.error",
     "wrap.facet",
     "response.level"
