@@ -37,6 +37,7 @@ plot_likert(
   digits = 1,
   reverse.scale = FALSE,
   coord.flip = TRUE,
+  label.repel = TRUE,
   sort.groups = TRUE,
   legend.pos = "bottom",
   rel_heights = 1,
@@ -162,6 +163,11 @@ estimates or values.}
 \item{reverse.scale}{logical, if \code{TRUE}, the ordering of the categories is reversed, so positive and negative values switch position.}
 
 \item{coord.flip}{logical, if \code{TRUE}, the x and y axis are swapped.}
+
+\item{label.repel}{Logical, if \code{TRUE} (default), value labels (see \code{values = "show"})
+are moved with \pkg{ggrepel} to avoid overlap, so they can be displaced from the
+center of a bar. If \code{FALSE}, labels are placed exactly in the middle of each bar,
+which aligns them across items. Small bars then may have overlapping labels.}
 
 \item{sort.groups}{(optional, only used if groups are supplied) logical, if groups should be sorted according to the values supplied to \code{groups}. Defaults to \code{TRUE}.}
 
