@@ -338,8 +338,11 @@ points and line show rates (ggeffects >= 1.3.1, see
 \code{\link[ggeffects]{plot.ggeffects}}). This works only for that form.
 With the \code{offset} argument of the model function (for example
 \code{glm(y ~ x, offset = log(exposure))}) or a pre-logged offset variable
-(\code{offset(log_exposure)}), the predictions are correct, but the raw
-data are rescaled incorrectly.}
+(\code{offset(log_exposure)}), the predictions are correct for
+\code{glm()}, \code{glm.nb()} and \code{glmmTMB()}, but the raw data are
+rescaled incorrectly. For \code{lme4::glmer()}, an offset given in the
+\code{offset} argument is ignored by \code{predict()} for new data, so
+the offset must be written in the model formula.}
 
 \item{show.legend}{For \emph{Marginal Effects} plots, shows or hides the
 legend.}

@@ -107,7 +107,8 @@ plot_type_int <- function(
     dots <- list(...)
     dat <- call_ggeffects(
       ggeffects::ggpredict,
-      list(model = model, terms = ia, ci_level = ci.lvl, type = pred.type),
+      model,
+      list(terms = ia, ci_level = ci.lvl, type = pred.type),
       dots
     )
 

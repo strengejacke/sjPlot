@@ -28,19 +28,22 @@ plot_type_eff <- function(
   if (type == "pred") {
     dat <- call_ggeffects(
       ggeffects::ggpredict,
-      list(model = model, terms = terms, ci_level = ci.lvl, type = pred.type),
+      model,
+      list(terms = terms, ci_level = ci.lvl, type = pred.type),
       dots
     )
   } else if (type == "emm") {
     dat <- call_ggeffects(
       ggeffects::ggemmeans,
-      list(model = model, terms = terms, ci_level = ci.lvl, type = pred.type),
+      model,
+      list(terms = terms, ci_level = ci.lvl, type = pred.type),
       dots
     )
   } else {
     dat <- call_ggeffects(
       ggeffects::ggeffect,
-      list(model = model, terms = terms, ci_level = ci.lvl),
+      model,
+      list(terms = terms, ci_level = ci.lvl),
       dots
     )
   }

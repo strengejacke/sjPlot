@@ -64,9 +64,10 @@ set_plot_fill <- function(x, fill, warn = TRUE) {
 plot_only_args <- c("fill", "colour", "alpha", "dodge", "dot.alpha", "log.y")
 
 # calls a ggeffects function with the dots, without the plot-only arguments
-call_ggeffects <- function(fun, args, dots) {
+call_ggeffects <- function(fun, model, args, dots) {
   dots <- dots[!names(dots) %in% plot_only_args]
-  do.call(fun, c(args, dots))
+  # pass the model as symbol: ggeffects deparses substitute(model)
+  do.call(fun, c(list(model = quote(model)), args, dots))
 }
 
 

@@ -103,6 +103,16 @@ test_that("fill and colour are not passed on to predict(), #839", {
   }
 })
 
+test_that("the model is not embedded in the ggeffects call, #1114", {
+  d <- transform(mtcars, cyl_f = factor(cyl))
+  fit <- lm(mpg ~ wt * cyl_f, data = d)
+  for (type in c("pred", "eff", "int")) {
+    p <- suppressMessages(plot_model(fit, type = type, terms = if (type == "int") NULL else "wt"))
+    nm <- attr(p$data, "model.name")
+    expect_true(sum(nchar(nm)) < 100, info = type)
+  }
+})
+
 test_that("show.data shows rates for models with offset if the exposure is fixed, #828", {
   skip_if_not_installed("ggeffects", minimum_version = "1.3.1")
   set.seed(1)
