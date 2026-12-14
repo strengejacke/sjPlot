@@ -27,3 +27,19 @@ test_that("plot_stackfrq sorts by the lowest value when the first item lacks it"
     c("a (n=5)", "b (n=5)", "c (n=5)")
   )
 })
+
+test_that("plot_stackfrq sorts items by their mean", {
+  items <- data.frame(
+    a = c(1, 1, 2, 4, 4),
+    b = c(1, 1, 1, 2, 4),
+    c = c(3, 4, 4, 4, 2)
+  )
+  means <- colMeans(items)
+  item_order <- function(sort.frq) {
+    p <- suppressMessages(plot_stackfrq(items, sort.frq = sort.frq))
+    as.character(ggplot2::ggplot_build(p)$layout$panel_params[[1]]$y$get_labels())
+  }
+  expected <- paste0(names(sort(means)), " (n=5)")
+  expect_identical(item_order("mean.asc"), expected)
+  expect_identical(item_order("mean.desc"), rev(expected))
+})

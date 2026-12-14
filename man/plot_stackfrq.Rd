@@ -60,8 +60,12 @@ by highest count of first or last category of \code{items}.
   \item{\code{"first.desc"}}{to order descending by lowest count of first category,}
   \item{\code{"last.asc"}}{to order ascending by lowest count of last category,}
   \item{\code{"last.desc"}}{to order descending by lowest count of last category,}
+  \item{\code{"mean.asc"}}{to order ascending by the mean category value of each item,}
+  \item{\code{"mean.desc"}}{to order descending by the mean category value of each item,}
   \item{\code{NULL}}{(default) for no sorting.}
-}}
+}
+The mean is computed from the category values and their percentages, so it
+requires numeric categories (or factors with numeric levels).}
 
 \item{wrap.title}{numeric, determines how many chars of the plot title are displayed in
 one line and when a line break is inserted.}
