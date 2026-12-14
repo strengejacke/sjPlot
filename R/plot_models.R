@@ -22,6 +22,17 @@
 #'   different point shapes and a related legend is plotted. Default
 #'   is \code{FALSE}.
 #'
+#' @param ci.lvl Numeric, the level of the confidence intervals (error bars).
+#'   Use \code{ci.lvl = NA} to remove error bars. For \code{stanreg}-models,
+#'   \code{ci.lvl} defines the (outer) probability for the \emph{credible interval}
+#'   that is plotted (see \code{\link[bayestestR]{ci}}). By
+#'   default, \code{stanreg}-models are printed with two intervals: the "inner"
+#'   interval, which defaults to the 50\%-CI; and the "outer" interval, which
+#'   defaults to the 89\%-CI. \code{ci.lvl} affects only the outer interval in
+#'   such cases. See \code{prob.inner} and \code{prob.outer} under the
+#'   \code{...}-argument for more details. A single value is required, two
+#'   values as in \code{\link{plot_model}} are not supported.
+#'
 #' @inheritParams plot_model
 #' @inheritParams plot_grpfrq
 #'
@@ -106,6 +117,10 @@ plot_models <- function(
   auto.label = TRUE,
   prefix.labels = c("none", "varname", "label")
 ) {
+  if (length(ci.lvl) > 1) {
+    insight::format_error("`ci.lvl` must be a single value in `plot_models()`.")
+  }
+
   # retrieve list of fitted models
   input_list <- list(...)
   names(input_list) <- unlist(lapply(

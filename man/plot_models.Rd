@@ -187,7 +187,8 @@ default, \code{stanreg}-models are printed with two intervals: the "inner"
 interval, which defaults to the 50\%-CI; and the "outer" interval, which
 defaults to the 89\%-CI. \code{ci.lvl} affects only the outer interval in
 such cases. See \code{prob.inner} and \code{prob.outer} under the
-\code{...}-argument for more details.}
+\code{...}-argument for more details. A single value is required, two
+values as in \code{\link{plot_model}} are not supported.}
 
 \item{vcov.fun}{Variance-covariance matrix used to compute uncertainty
 estimates (e.g., for robust standard errors). This argument accepts a

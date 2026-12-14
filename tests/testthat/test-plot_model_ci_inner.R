@@ -15,12 +15,18 @@ test_that("two ci.lvl values draw an inner and an outer interval", {
 test_that("inner intervals are transformed with exp", {
   g <- stats::glm(am ~ wt + hp, data = mtcars, family = stats::binomial())
   d <- suppressMessages(plot_model(g, ci.lvl = c(0.8, 0.95))$data)
-  ref <- exp(suppressMessages(stats::confint.default(g, level = 0.8))[c("wt", "hp"), 1])
-  expect_equal(d$conf.low.inner, unname(ref), tolerance = 0.05)
+  ref <- exp(suppressMessages(stats::confint(g, level = 0.8))[c("wt", "hp"), 1])
+  expect_equal(d$conf.low.inner, unname(ref), tolerance = 1e-6)
   expect_true(all(d$conf.low.inner >= d$conf.low))
 })
 
 test_that("a single ci.lvl is unchanged", {
   m <- stats::lm(mpg ~ wt + hp, data = mtcars)
   expect_null(plot_model(m)$data$conf.low.inner)
+})
+
+test_that("plot_models() rejects two ci.lvl values", {
+  m1 <- stats::lm(mpg ~ wt + hp, data = mtcars)
+  m2 <- stats::lm(mpg ~ wt + qsec, data = mtcars)
+  expect_error(plot_models(m1, m2, ci.lvl = c(0.83, 0.95)), "single value")
 })
