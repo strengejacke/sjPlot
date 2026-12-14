@@ -16,11 +16,11 @@ test_that("plot_models() keeps the default value label offset", {
   expect_equal(text_params(p)$vjust, -0.6)
 })
 
-test_that("plot_models() value.offset moves the value labels", {
-  p <- plot_models(m1, m2, show.values = TRUE, value.offset = c(0.2, 0.3))
+test_that("plot_models() value.hjust and value.vjust move the value labels", {
+  p <- plot_models(m1, m2, show.values = TRUE, value.hjust = 0.2, value.vjust = 0.3)
   expect_equal(text_params(p)$hjust, -0.2)
   expect_equal(text_params(p)$vjust, -0.3)
-  p <- plot_models(m1, m2, show.values = TRUE, spacing = 0.4, value.offset = 0.5)
+  p <- plot_models(m1, m2, show.values = TRUE, spacing = 0.4, value.hjust = 0.5)
   expect_equal(text_params(p)$hjust, -0.5)
   expect_equal(text_params(p)$vjust, -0.6)
 })
