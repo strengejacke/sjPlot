@@ -82,3 +82,25 @@ test_that("Likert labels share the configured text color and alpha (#775)", {
   expect_identical(unlist(lapply(labels, function(layer) unique(layer$colour))), rep("red", 3L))
   expect_identical(unlist(lapply(labels, function(layer) unique(layer$alpha))), rep(0.5, 3L))
 })
+
+test_that("label.repel = FALSE puts value labels in the middle of each bar", {
+  skip_if_not_installed("ggrepel")
+  set.seed(1)
+  items <- data.frame(
+    a = sample(1:4, 80, TRUE, prob = c(.05, .05, .1, .8)),
+    b = sample(1:4, 80, TRUE)
+  )
+  p <- plot_likert(items, label.repel = FALSE)
+  geoms <- vapply(p$layers, function(l) class(l$geom)[1], character(1))
+  expect_false(any(grepl("Repel", geoms)))
+  expect_gte(sum(geoms == "GeomText"), 2)
+  p0 <- plot_likert(items)
+  geoms0 <- vapply(p0$layers, function(l) class(l$geom)[1], character(1))
+  expect_true(any(grepl("Repel", geoms0)))
+  b <- ggplot2::ggplot_build(p)
+  txt <- which(geoms == "GeomText")[1]
+  lab <- b$data[[txt]]
+  bars <- b$data[[1]]
+  mid <- (bars$ymin + bars$ymax) / 2
+  expect_true(all(vapply(lab$y, function(v) any(abs(v - mid) < 1e-8), logical(1))))
+})

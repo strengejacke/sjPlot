@@ -59,6 +59,10 @@
 #'          component-table. Must be a character vector of same length as \code{length(unique(groups))}.
 #'          Default is \code{"auto"}, which means that each table has a standard caption \emph{Component x}.
 #'          Use \code{NULL} to use names as supplied to \code{groups} and use \code{FALSE} to suppress table captions.
+#' @param label.repel Logical, if \code{TRUE} (default), value labels (see \code{values = "show"})
+#'          are moved with \pkg{ggrepel} to avoid overlap, so they can be displaced from the
+#'          center of a bar. If \code{FALSE}, labels are placed exactly in the middle of each bar,
+#'          which aligns them across items. Small bars then may have overlapping labels.
 #' @param sort.groups (optional, only used if groups are supplied) logical, if groups should be sorted according to the values supplied to \code{groups}. Defaults to \code{TRUE}.
 #' @param legend.pos (optional, only used if groups are supplied) Defines the legend position. Possible values are \code{c("bottom", "top", "both", "all", "none")}.
 #'    If the is only one group or this option is set to \code{"all"} legends will be printed as defined with \code{\link{set_theme}}.
@@ -174,6 +178,7 @@ plot_likert <- function(
   digits = 1,
   reverse.scale = FALSE,
   coord.flip = TRUE,
+  label.repel = TRUE,
   sort.groups = TRUE, # Group Options
   legend.pos = "bottom",
   rel_heights = 1,
@@ -181,7 +186,7 @@ plot_likert <- function(
   cowplot.options = list(label_x = 0.01, hjust = 0, align = "v") # Fix for label position depending on label length bug in cowplot
 ) {
   # Select options to be passed to .plot_likert()
-  .likert_options <- as.list(environment())[5:32]
+  .likert_options <- as.list(environment())[5:33]
 
   ## If now no groups are supplied only 1 group will be assumed. Check for cowplot is only performed if there are groups supplied.
   if (is.null(groups)) {
@@ -307,7 +312,8 @@ plot_likert <- function(
   expand.grid = TRUE,
   digits = 1,
   reverse.scale = FALSE,
-  coord.flip = TRUE
+  coord.flip = TRUE,
+  label.repel = TRUE
 ) {
   # check param. if we have a single vector instead of
   # a data frame with several items, convert vector to data frame
@@ -818,7 +824,7 @@ plot_likert <- function(
   )
 
   if (values == "show") {
-    if (!requireNamespace("ggrepel", quietly = TRUE)) {
+    if (label.repel && !requireNamespace("ggrepel", quietly = TRUE)) {
       stop(
         "Package `ggrepel` needed to plot labels. Please install it.",
         call. = FALSE
@@ -832,7 +838,14 @@ plot_likert <- function(
       label_defaults
     )
     text_repel <- function(...) {
-      do.call(ggrepel::geom_text_repel, c(list(...), label_defaults))
+      if (label.repel) {
+        do.call(ggrepel::geom_text_repel, c(list(...), label_defaults))
+      } else {
+        # plain labels in the middle of each bar
+        args <- list(...)
+        args[c("direction", "force", "point.padding")] <- NULL
+        do.call(ggplot2::geom_text, args)
+      }
     }
 
     # show them in middle of bar
