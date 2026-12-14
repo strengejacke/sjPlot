@@ -438,7 +438,10 @@ Invisibly returns
      \item \code{css.colnames = '+color:green'} to add green color formatting to column names.
      \item \code{css.arc = 'color:blue;'} for a blue text color each 2nd row.
      \item \code{css.caption = '+color:red;'} to add red font-color to the default table caption style.
-     \item \code{css.centeralign = 'text-align:right;'} to right-align the columns with estimates, CIs and p-values. With a fixed number of \code{digits}, this aligns the decimal marks.
+     \item \code{css.centeralign = 'text-align:right;'} to right-align the columns with estimates, CIs and p-values.
+       With a fixed number of \code{digits}, this aligns the decimal marks in the estimate
+       and p-value columns. In CI columns, only the upper limits line up, because the
+       lower and upper limit share one string.
    }
 }
 }
