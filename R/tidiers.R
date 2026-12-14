@@ -109,27 +109,32 @@ tidy_model <- function(
 
 
 # Adds Rhat and ESS columns (as formatted strings) to the tidy table of a
-# Bayesian model, using the values returned by parameters::model_parameters().
+# Bayesian model, using bayestestR::diagnostic_posterior(). This function is
+# also used by parameters::model_parameters(), but does not depend on the
+# model-specific code paths of the latter (priors, meta-analysis models).
 add_stan_diagnostics <- function(dat, model, diagnostics) {
-  mp <- tryCatch(
-    as.data.frame(parameters::model_parameters(
+  dp <- tryCatch(
+    as.data.frame(bayestestR::diagnostic_posterior(
       model,
+      diagnostic = c("ESS", "Rhat"),
       effects = "fixed",
-      component = "all",
-      verbose = FALSE
+      component = "all"
     )),
     error = function(e) NULL
   )
-  if (is.null(mp)) {
+  if (is.null(dp) || !"Parameter" %in% colnames(dp)) {
+    insight::format_warning(
+      "Could not compute convergence diagnostics (Rhat, ESS) for this model. The columns are not shown."
+    )
     return(dat)
   }
-  idx <- match(dat$term, mp$Parameter)
-  if ("rhat" %in% diagnostics && "Rhat" %in% colnames(mp)) {
-    dat$rhat <- ifelse(is.na(idx), NA_character_, sprintf("%.3f", mp$Rhat[idx]))
+  idx <- match(dat$term, dp$Parameter)
+  if ("rhat" %in% diagnostics && "Rhat" %in% colnames(dp)) {
+    dat$rhat <- ifelse(is.na(idx), NA_character_, sprintf("%.3f", dp$Rhat[idx]))
   }
-  ess <- intersect(c("ESS", "ESS_bulk", "ESS_tail"), colnames(mp))[1]
+  ess <- intersect(c("ESS", "ESS_bulk", "ESS_tail"), colnames(dp))[1]
   if ("ess" %in% diagnostics && !is.na(ess)) {
-    dat$ess <- ifelse(is.na(idx), NA_character_, sprintf("%.0f", mp[[ess]][idx]))
+    dat$ess <- ifelse(is.na(idx), NA_character_, sprintf("%.0f", dp[[ess]][idx]))
   }
   dat
 }

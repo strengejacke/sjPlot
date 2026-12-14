@@ -116,8 +116,9 @@ credible interval is added to the table output.}
 \item{show.rhat, show.ess}{Logical, if \code{TRUE}, for Bayesian models, a
 column with the Gelman-Rubin convergence diagnostic (Rhat) or the effective
 sample size (ESS) of each coefficient is added. The values are taken from
-\code{\link[parameters]{model_parameters}}. Both are ignored for models
-that are not Bayesian.}
+\code{\link[bayestestR]{diagnostic_posterior}}, and the ESS is the tail
+ESS. A warning is given if the diagnostics cannot be computed for a model.
+Both arguments are ignored for models that are not Bayesian.}
 
 \item{show.se}{Logical, if \code{TRUE}, the standard errors are
 also printed. If robust standard errors are required, use arguments

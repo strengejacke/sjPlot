@@ -134,8 +134,9 @@
 #' @param show.rhat,show.ess Logical, if \code{TRUE}, for Bayesian models, a
 #'    column with the Gelman-Rubin convergence diagnostic (Rhat) or the effective
 #'    sample size (ESS) of each coefficient is added. The values are taken from
-#'    \code{\link[parameters]{model_parameters}}. Both are ignored for models
-#'    that are not Bayesian.
+#'    \code{\link[bayestestR]{diagnostic_posterior}}, and the ESS is the tail
+#'    ESS. A warning is given if the diagnostics cannot be computed for a model.
+#'    Both arguments are ignored for models that are not Bayesian.
 #' @param bootstrap Logical, if \code{TRUE}, returns bootstrapped estimates..
 #' @param iterations Numeric, number of bootstrap iterations (default is 1000).
 #' @param seed Numeric, the number of the seed to replicate bootstrapped estimates. If \code{NULL}, uses random seed.
