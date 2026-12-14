@@ -162,6 +162,19 @@
 #'   numeric value (\code{"numeric"}), as 'stars' (asterisks) only (\code{"stars"}),
 #'   or scientific (\code{"scientific"}). Scientific and numeric style can be
 #'   combined with "stars", e.g. \code{"numeric_stars"}
+#' @param p.adjust.across Logical, if \code{TRUE}, the p-values of all models
+#'   are adjusted together, as one family of tests, with the method given in
+#'   \code{p.adjust}. By default (\code{FALSE}), \code{p.adjust} adjusts the
+#'   p-values of each model separately. Requires one of the methods listed in
+#'   \code{\link[stats]{p.adjust.methods}} (for example \code{"holm"},
+#'   \code{"bonferroni"} or \code{"fdr"}). All coefficients shown in the
+#'   table, including intercepts, enter the family. Not available for Bayesian
+#'   models.
+#' @param p.adjust.n Numeric, the number of comparisons used by
+#'   \code{\link[stats]{p.adjust}} (its argument \code{n}). If \code{NULL}
+#'   (default), the number of p-values in the model, resp. in all models if
+#'   \code{p.adjust.across = TRUE}, is used. Must not be smaller than that
+#'   number. Requires \code{p.adjust}.
 #' @param CSS A \code{\link{list}} with user-defined style-sheet-definitions,
 #'    according to the \href{https://www.w3.org/Style/CSS/}{official CSS syntax}.
 #'    See 'Details' or \href{https://strengejacke.github.io/sjPlot/articles/table_css.html}{this package-vignette}.
@@ -330,6 +343,8 @@ tab_model <- function(
   p.style = c("numeric", "stars", "numeric_stars", "scientific", "scientific_stars"),
   p.threshold = c(0.05, 0.01, 0.001),
   p.adjust = NULL,
+  p.adjust.across = FALSE,
+  p.adjust.n = NULL,
 
   case = "parsed",
   auto.label = TRUE,
@@ -439,6 +454,51 @@ tab_model <- function(
     if ("re" %in% s.names) string.re <- strings[["re"]]
   }
 
+  # optional p-value adjustment across models or with a fixed number of tests
+  raw_dat <- NULL
+  raw_std_dat <- NULL
+  if (isTRUE(p.adjust.across) || !is.null(p.adjust.n)) {
+    adjust_args <- list(
+      ci.lvl = ci.lvl,
+      tf = NULL,
+      type = "est",
+      bpe = bpe,
+      robust = list(vcov.fun = vcov.fun, vcov.args = vcov.args),
+      facets = FALSE,
+      show.zeroinf = show.zeroinf,
+      p.val = p.val,
+      bootstrap = bootstrap,
+      iterations = iterations,
+      seed = seed,
+      keep = keep,
+      drop = drop
+    )
+    raw_dat <- tidy_models_adjusted(
+      models = models,
+      p.adjust = p.adjust,
+      across = isTRUE(p.adjust.across),
+      n = p.adjust.n,
+      args = adjust_args
+    )
+    # standardized p-values are adjusted from their own raw p-values
+    if (!is.null(show.std)) {
+      raw_std_dat <- tidy_models_adjusted(
+        models = models,
+        p.adjust = p.adjust,
+        across = isTRUE(p.adjust.across),
+        n = p.adjust.n,
+        args = c(
+          adjust_args,
+          list(
+            standardize = switch(show.std, "std" = "refit", "std2" = "2sd", ""),
+            std.response = std.response
+          )
+        ),
+        alert = FALSE
+      )
+    }
+  }
+
   model.list <- purrr::map2(
     models,
     seq_along(models),
@@ -461,7 +521,7 @@ tab_model <- function(
 
       # get tidy output of summary ----
 
-      dat <- tidy_model(
+      dat <- if (!is.null(raw_dat) && !is.null(raw_dat[[i]])) raw_dat[[i]] else tidy_model(
         model = model,
         ci.lvl = ci.lvl,
         tf = transform,
@@ -522,7 +582,7 @@ tab_model <- function(
           facets = FALSE,
           show.zeroinf = show.zeroinf,
           p.val = p.val,
-          p_adjust = p.adjust,
+          p_adjust = if (is.null(raw_std_dat) || is.null(raw_std_dat[[i]])) p.adjust else NULL,
           standardize = std_method,
           bootstrap = bootstrap,
           iterations = iterations,
@@ -531,6 +591,7 @@ tab_model <- function(
           drop = drop,
           std.response = std.response
         ) |>
+          set_adjusted_p(raw_std_dat, i) |>
           format_p_values(p.style, digits.p, emph.p, p.threshold) |>
           sjmisc::var_rename(
             estimate = "std.estimate",
@@ -1484,5 +1545,70 @@ format_p_values <- function(dat, p.style, digits.p, emph.p, p.threshold) {
     "</strong>",
     sep = ""
   )
+  dat
+}
+
+
+# tidy all models without p-value adjustment, then adjust the p-values across
+# all models (`across = TRUE`) or per model, using `n` as number of tests
+tidy_models_adjusted <- function(models, p.adjust, across, n, args, alert = TRUE) {
+  if (is.null(p.adjust)) {
+    insight::format_error("`p.adjust.across` and `p.adjust.n` require a method in `p.adjust`.")
+  }
+  valid_methods <- stats::p.adjust.methods
+  method <- valid_methods[tolower(valid_methods) == tolower(p.adjust)]
+  if (length(method) != 1) {
+    insight::format_error(
+      paste0(
+        "`p.adjust.across` and `p.adjust.n` require one of the methods in `p.adjust.methods`: ",
+        toString(valid_methods), "."
+      )
+    )
+  }
+
+  # Bayesian models have no p-values and are tidied later
+  dats <- lapply(models, function(model) {
+    if (is.stan(model)) {
+      return(NULL)
+    }
+    do.call(tidy_model, c(list(model = model), args, list(p_adjust = NULL)))
+  })
+
+  has_p <- vapply(dats, function(d) !is.null(d) && "p.value" %in% colnames(d), logical(1))
+  if (alert && !all(has_p)) {
+    insight::format_alert("P-values of models without p-values are not adjusted.")
+  }
+  dats[!has_p] <- list(NULL)
+
+  # families of tests: one for all models, or one per model
+  idx <- which(has_p)
+  groups <- if (across) list(idx) else as.list(idx)
+
+  for (g in groups) {
+    p <- unlist(lapply(dats[g], function(d) d$p.value), use.names = FALSE)
+    n_p <- sum(!is.na(p))
+    if (!is.null(n) && n < n_p) {
+      insight::format_error(
+        paste0("`p.adjust.n` must be at least the number of p-values to adjust (", n_p, ").")
+      )
+    }
+    n_tests <- max(n, n_p)
+    p <- stats::p.adjust(p, method = method, n = n_tests)
+    start <- 0
+    for (i in g) {
+      len <- nrow(dats[[i]])
+      dats[[i]]$p.value <- p[start + seq_len(len)]
+      start <- start + len
+    }
+  }
+  dats
+}
+
+# replace p-values by the adjusted p-values of the same model, if both have
+# the same rows
+set_adjusted_p <- function(dat, raw_dat, i) {
+  if (!is.null(raw_dat) && !is.null(raw_dat[[i]]) && nrow(dat) == nrow(raw_dat[[i]])) {
+    dat$p.value <- raw_dat[[i]]$p.value
+  }
   dat
 }
