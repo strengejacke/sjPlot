@@ -1,6 +1,7 @@
 # sjPlot 2.9.0
 
 * `tab_model()` prints one table for pooled `mice::pool()` models instead of one table per coefficient, and no longer tries to compute R2. `show.std = TRUE` gives a warning for these models and is ignored (#800).
+n* `tab_model()` accepts `mice` imputation results (class `mira`, from `with(imp, lm(...))`) and pools them with `mice::pool()` (#800).
 
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 

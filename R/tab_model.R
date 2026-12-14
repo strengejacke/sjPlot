@@ -374,6 +374,15 @@ tab_model <- function(
     function(.x) deparse(.x, width.cutoff = 500L))
   )
 
+  # multiply imputed models (class "mira") are pooled with mice::pool()
+  if (any(vapply(models, inherits, logical(1), "mira"))) {
+    insight::check_if_installed("mice")
+    # embed the fits in the call, insight re-evaluates it to get the model info
+    models[] <- lapply(models, function(x) {
+      if (inherits(x, "mira")) do.call(mice::pool, list(x)) else x
+    })
+  }
+
   # standardized estimates need the model data, which pooled (mice) models do not have
   if (!is.null(show.std) && any(vapply(models, inherits, logical(1), "mipo"))) {
     insight::format_warning("Standardized estimates are not available for pooled (`mipo`) models and are not shown.")
@@ -381,7 +390,7 @@ tab_model <- function(
   }
 
   auto.transform <- missing(transform)
-  ci.lvl <-ifelse(is.null(show.ci), .95, show.ci)
+  ci.lvl <- ifelse(is.null(show.ci), .95, show.ci)
 
   format_number <- function(x) {
     formatted <- sprintf("%.*f", digits, x)
