@@ -172,13 +172,13 @@ test_that("Stan models warn once for a non-monotone transformation (#943)", {
 
 
 test_that("transform_ci() names coefficients with non-monotone intervals (#943)", {
-  expect_warning(
-    tr <- sjPlot:::transform_ci(c(0.03, -3), c(-0.3, -5), c(0.4, -2), function(x) x^2, c("a", "b")),
-    "(a)",
-    fixed = TRUE
-  )
-  expect_equal(tr$conf.low[2], 4)
-  expect_equal(tr$conf.high[2], 25)
+  ci_fun <- function() {
+    sjPlot:::transform_ci(c(0.03, -3), c(-0.3, -5), c(0.4, -2), function(x) x^2, c("a", "b"))
+  }
+  expect_warning(ci_fun(), "(a)", fixed = TRUE)
+  tr <- suppressWarnings(ci_fun())
+  expect_identical(tr$conf.low[2], 4)
+  expect_identical(tr$conf.high[2], 25)
 })
 
 
