@@ -313,9 +313,11 @@ tab_model_df <- function(x,
   if (!sjmisc::is_empty(sp)) {
     x.sp <- dplyr::slice(x, !! sp)
     x <- dplyr::slice(x, -!! sp)
-    x$term <- gsub(pattern = "^bsp_mo", replacement = "", x = x$term)
   } else
     x.sp <- NULL
+
+  # label monotonic effects, also if the simplex parameters are removed
+  x$term <- gsub(pattern = "^bsp_mo", replacement = "", x = x$term)
 
   # get HTML content
   page.content <- tab_df_content(

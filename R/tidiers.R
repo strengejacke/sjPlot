@@ -193,7 +193,7 @@ tidy_stan_model <- function(model, ci.lvl, tf, type, bpe, show.zeroinf, facets, 
   if (!is.null(tf)) {
     funtrans <- match.fun(tf)
     all.cols <- sjmisc::seq_col(mod.dat)
-    simp.pars <- string_starts_with("simo_mo", colnames(mod.dat))
+    simp.pars <- string_starts_with("simo_", colnames(mod.dat))
     if (!sjmisc::is_empty(simp.pars)) all.cols <- all.cols[-simp.pars]
     for (i in all.cols) mod.dat[[i]] <- funtrans(mod.dat[[i]])
   }
@@ -393,6 +393,14 @@ tidy_stan_model <- function(model, ci.lvl, tf, type, bpe, show.zeroinf, facets, 
       dat$response.level[intersect(which(dat$response.level == ""), m)] <- i
       dat$term <- gsub(sprintf("b_%s_", i), "", dat$term, fixed = TRUE)
       dat$term <- gsub(sprintf("s_%s_", i), "", dat$term, fixed = TRUE)
+
+      # monotonic effects: "bsp_y1_mom" and "simo_y1_mom1[1]" become
+      # "bsp_mom" and "simo_mom1[1]", like in univariate models
+      for (prefix in c("bsp", "simo")) {
+        resp.prefix <- sprintf("%s_%s_", prefix, i)
+        mo <- startsWith(dat$term, resp.prefix)
+        dat$term[mo] <- paste0(prefix, "_", substring(dat$term[mo], nchar(resp.prefix) + 1))
+      }
     }
 
 
@@ -426,7 +434,7 @@ tidy_stan_model <- function(model, ci.lvl, tf, type, bpe, show.zeroinf, facets, 
 
   # check model for monotonic effects
 
-  simplex.terms <- string_starts_with(pattern = "simo_mo", x = dat$term)
+  simplex.terms <- string_starts_with(pattern = "simo_", x = dat$term)
   if (!sjmisc::is_empty(simplex.terms)) {
     if (!obj_has_name(dat, "wrap.facet")) {
       dat$wrap.facet <- ""
