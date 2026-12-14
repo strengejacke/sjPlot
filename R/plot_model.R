@@ -271,7 +271,12 @@
 #' @param jitter Numeric, between 0 and 1. If \code{show.data = TRUE}, you can
 #'   add a small amount of random variation to the location of each data point.
 #'   \code{jitter} then indicates the width, i.e. how much of a bin's width
-#'   will be occupied by the jittered values.
+#'   will be occupied by the jittered values. For marginal effects plots, a
+#'   numeric vector of length two sets the horizontal and vertical jittering
+#'   separately, e.g. \code{jitter = c(0, 0.2)} jitters the data points in
+#'   vertical direction only. To draw the regression line and confidence band
+#'   beyond the range of the jittered data, specify the range in \code{terms},
+#'   e.g. \code{terms = "x [1:7]"}.
 #' @param digits Numeric, amount of digits after decimal point when rounding
 #'   estimates or values.
 #' @param p.adjust String value, if not \code{NULL}, indicates the method
