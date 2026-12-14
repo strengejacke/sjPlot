@@ -111,7 +111,11 @@
 #'   \code{rm.terms = "Species [versicolor,virginica]"}. Note that the
 #'   \code{rm.terms}-argument does not apply to \emph{Marginal Effects} plots.
 #' @param group.terms Numeric vector with group indices, to group coefficients.
-#'   Each group of coefficients gets its own color (see 'Examples').
+#'   Each group of coefficients gets its own color (see 'Examples'). For
+#'   \code{type = "re"}, \code{group.terms} must have one element per level of
+#'   the grouping factor (in the order of \code{\link[lme4]{ranef}}), and is
+#'   applied to each grouping factor with that number of levels. The argument is
+#'   ignored with a warning if no grouping factor matches.
 #' @param order.terms Numeric vector, indicating in which order the coefficients
 #'   should be plotted. See examples in
 #'   \href{https://strengejacke.github.io/sjPlot/articles/plot_model_estimates.html}{this package-vignette}.
@@ -669,6 +673,7 @@ plot_model <- function(model,
       ci.lvl = ci.lvl,
       se = se,
       tf = transform,
+      group.terms = group.terms,
       sort.est = sort.est,
       title = title,
       axis.labels = axis.labels,

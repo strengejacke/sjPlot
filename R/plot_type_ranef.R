@@ -4,6 +4,7 @@ plot_type_ranef <- function(model,
                             ci.lvl,
                             se,
                             tf,
+                            group.terms = NULL,
                             sort.est,
                             title,
                             axis.labels,
@@ -118,6 +119,17 @@ plot_type_ranef <- function(model,
 
   # update loops counter
   loops <- 1:length(rand.ef)
+
+
+  # group.terms must match the number of levels of a grouping factor
+
+  if (!is.null(group.terms) && !any(purrr::map_int(rand.ef, nrow) == length(group.terms))) {
+    warning(
+      "Length of `group.terms` does not equal number of levels of any grouping factor. Ignoring this argument.",
+      call. = FALSE
+    )
+    group.terms <- NULL
+  }
 
 
   # if we have only one random intercept, and facet.grid
@@ -246,6 +258,11 @@ plot_type_ranef <- function(model,
 
       treshold <- dplyr::if_else(isTRUE(tf == "exp"), 1, 0)
       tmp$group <- dplyr::if_else(tmp$estimate > treshold, "pos", "neg")
+
+      # user-defined groups, e.g. for coloring
+      if (!is.null(group.terms) && length(group.terms) == nrow(tmp)) {
+        tmp$group <- as.character(group.terms)
+      }
 
 
       # no p-values for random effects,
