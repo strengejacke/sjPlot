@@ -47,3 +47,42 @@ test_that("p.adjust.across and p.adjust.n need a base R method", {
   expect_error(tab(p.adjust.across = TRUE), "p.adjust")
   expect_error(tab(p.adjust = "tukey", p.adjust.across = TRUE), "p.adjust.methods")
 })
+
+test_that("standardized p-values are adjusted from their own p-values", {
+  m <- lm(mpg ~ wt * hp, data = mtcars)
+  p_raw <- summary(m)$coefficients[, 4]
+  p_std <- parameters::p_value(datawizard::standardize(m))$p
+  terms <- c("(Intercept)", "wt", "hp", "wt \u00d7 hp")
+  p_cols <- function(out) {
+    cells <- lapply(terms, function(x) row_cells(out, x))
+    # columns: term, estimate, std. beta, p, std. p
+    list(
+      p = vapply(cells, function(x) x[4], character(1)),
+      std = vapply(cells, function(x) x[5], character(1))
+    )
+  }
+  tab_std <- function(...) {
+    tab_model(
+      m, show.ci = FALSE, show.se = FALSE, show.std = TRUE, digits.p = 4,
+      use.viewer = FALSE, ...
+    )
+  }
+  check <- function(out, method, n = length(p_raw)) {
+    cols <- p_cols(out)
+    fmt4 <- function(p) sub("^0.0000$", "&lt;0.0001", fmt(p))
+    expect_identical(cols$p, fmt4(stats::p.adjust(p_raw, method, n)))
+    expect_identical(cols$std, fmt4(stats::p.adjust(p_std, method, n)))
+  }
+
+  check(tab_std(p.adjust = "bonferroni", p.adjust.n = 4), "bonferroni")
+  check(tab_std(p.adjust = "holm", p.adjust.across = TRUE), "holm")
+  check(tab_std(p.adjust = "BH", p.adjust.across = TRUE), "BH")
+  # same result as without the new arguments
+  check(tab_std(p.adjust = "bonferroni"), "bonferroni")
+  # larger family
+  check(tab_std(p.adjust = "bonferroni", p.adjust.n = 8), "bonferroni", n = 8)
+})
+
+test_that("p.adjust.n must not be smaller than the number of p-values", {
+  expect_error(tab(p.adjust = "holm", p.adjust.n = 2), "p.adjust.n")
+})

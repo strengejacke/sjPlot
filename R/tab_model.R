@@ -456,28 +456,47 @@ tab_model <- function(
 
   # optional p-value adjustment across models or with a fixed number of tests
   raw_dat <- NULL
+  raw_std_dat <- NULL
   if (isTRUE(p.adjust.across) || !is.null(p.adjust.n)) {
+    adjust_args <- list(
+      ci.lvl = ci.lvl,
+      tf = NULL,
+      type = "est",
+      bpe = bpe,
+      robust = list(vcov.fun = vcov.fun, vcov.args = vcov.args),
+      facets = FALSE,
+      show.zeroinf = show.zeroinf,
+      p.val = p.val,
+      bootstrap = bootstrap,
+      iterations = iterations,
+      seed = seed,
+      keep = keep,
+      drop = drop
+    )
     raw_dat <- tidy_models_adjusted(
       models = models,
       p.adjust = p.adjust,
       across = isTRUE(p.adjust.across),
       n = p.adjust.n,
-      args = list(
-        ci.lvl = ci.lvl,
-        tf = NULL,
-        type = "est",
-        bpe = bpe,
-        robust = list(vcov.fun = vcov.fun, vcov.args = vcov.args),
-        facets = FALSE,
-        show.zeroinf = show.zeroinf,
-        p.val = p.val,
-        bootstrap = bootstrap,
-        iterations = iterations,
-        seed = seed,
-        keep = keep,
-        drop = drop
-      )
+      args = adjust_args
     )
+    # standardized p-values are adjusted from their own raw p-values
+    if (!is.null(show.std)) {
+      raw_std_dat <- tidy_models_adjusted(
+        models = models,
+        p.adjust = p.adjust,
+        across = isTRUE(p.adjust.across),
+        n = p.adjust.n,
+        args = c(
+          adjust_args,
+          list(
+            standardize = switch(show.std, "std" = "refit", "std2" = "2sd", ""),
+            std.response = std.response
+          )
+        ),
+        alert = FALSE
+      )
+    }
   }
 
   model.list <- purrr::map2(
@@ -563,7 +582,7 @@ tab_model <- function(
           facets = FALSE,
           show.zeroinf = show.zeroinf,
           p.val = p.val,
-          p_adjust = if (is.null(raw_dat) || is.null(raw_dat[[i]])) p.adjust else NULL,
+          p_adjust = if (is.null(raw_std_dat) || is.null(raw_std_dat[[i]])) p.adjust else NULL,
           standardize = std_method,
           bootstrap = bootstrap,
           iterations = iterations,
@@ -572,7 +591,7 @@ tab_model <- function(
           drop = drop,
           std.response = std.response
         ) |>
-          set_adjusted_p(raw_dat, i) |>
+          set_adjusted_p(raw_std_dat, i) |>
           format_p_values(p.style, digits.p, emph.p, p.threshold) |>
           sjmisc::var_rename(
             estimate = "std.estimate",
@@ -1532,7 +1551,7 @@ format_p_values <- function(dat, p.style, digits.p, emph.p, p.threshold) {
 
 # tidy all models without p-value adjustment, then adjust the p-values across
 # all models (`across = TRUE`) or per model, using `n` as number of tests
-tidy_models_adjusted <- function(models, p.adjust, across, n, args) {
+tidy_models_adjusted <- function(models, p.adjust, across, n, args, alert = TRUE) {
   if (is.null(p.adjust)) {
     insight::format_error("`p.adjust.across` and `p.adjust.n` require a method in `p.adjust`.")
   }
@@ -1556,7 +1575,7 @@ tidy_models_adjusted <- function(models, p.adjust, across, n, args) {
   })
 
   has_p <- vapply(dats, function(d) !is.null(d) && "p.value" %in% colnames(d), logical(1))
-  if (!all(has_p)) {
+  if (alert && !all(has_p)) {
     insight::format_alert("P-values of models without p-values are not adjusted.")
   }
   dats[!has_p] <- list(NULL)
@@ -1567,20 +1586,26 @@ tidy_models_adjusted <- function(models, p.adjust, across, n, args) {
 
   for (g in groups) {
     p <- unlist(lapply(dats[g], function(d) d$p.value), use.names = FALSE)
-    n_tests <- if (is.null(n)) sum(!is.na(p)) else n
+    n_p <- sum(!is.na(p))
+    if (!is.null(n) && n < n_p) {
+      insight::format_error(
+        paste0("`p.adjust.n` must be at least the number of p-values to adjust (", n_p, ").")
+      )
+    }
+    n_tests <- max(n, n_p)
     p <- stats::p.adjust(p, method = method, n = n_tests)
-    offset <- 0
+    start <- 0
     for (i in g) {
       len <- nrow(dats[[i]])
-      dats[[i]]$p.value <- p[offset + seq_len(len)]
-      offset <- offset + len
+      dats[[i]]$p.value <- p[start + seq_len(len)]
+      start <- start + len
     }
   }
   dats
 }
 
-# use the adjusted p-values of the unstandardized model for the standardized
-# model, which has the same test statistics, if both have the same rows
+# replace p-values by the adjusted p-values of the same model, if both have
+# the same rows
 set_adjusted_p <- function(dat, raw_dat, i) {
   if (!is.null(raw_dat) && !is.null(raw_dat[[i]]) && nrow(dat) == nrow(raw_dat[[i]])) {
     dat$p.value <- raw_dat[[i]]$p.value
