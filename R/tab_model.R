@@ -102,6 +102,15 @@
 #' @param string.resp Character vector, used for the column heading of of the response level for multinominal or categorical models. Default is \code{"Response"}.
 #' @param string.intercept Character vector, used as name for the intercept parameter. Default is \code{"(Intercept)"}.
 #' @param string.re Character vector, used as heading of the random effects section. Default is \code{"Random Effects"}.
+#' @param merge.models List of integer vectors, indicating which models are
+#'    stacked into one set of columns, e.g. \code{merge.models = list(1:2)} puts
+#'    the terms of the first two models below each other in the columns of the
+#'    first model. Use this to combine univariable models of different
+#'    predictors, or to show univariable models in the same column set. Models
+#'    that are not listed keep their own columns. Only the intercept of the
+#'    first stacked model is shown. Stacked models must not share terms other
+#'    than the intercept, otherwise an error is returned. Model summaries (R2,
+#'    number of observations, ICC, etc.) are not shown for stacked models.
 #' @param strings Named character vector, as alternative to arguments like \code{string.ci}
 #'    or \code{string.p} etc. The name (lhs) must be one of the string-indicator from
 #'    the aforementioned arguments, while the value (rhs) is the string that is used
@@ -294,6 +303,7 @@ tab_model <- function(
   string.resp = "Response",
   string.intercept = "(Intercept)",
   string.re = "Random Effects",
+  merge.models = NULL,
   strings = NULL,
   ci.hyphen = "&nbsp;&ndash;&nbsp;",
   minus.sign = "&#45;",
@@ -848,6 +858,13 @@ tab_model <- function(
   )
 
 
+  # stack models into one set of columns ----
+
+  if (!is.null(merge.models)) {
+    model.list <- merge_model_columns(model.list, merge.models)
+  }
+
+
   # join all model data frames and convert to character ----
 
   na.vals <- c(
@@ -1123,6 +1140,11 @@ tab_model <- function(
     )
   } else if (is.null(dv.labels)) {
     dv.labels <- purrr::map(models, insight::find_response) |> purrr::flatten_chr()
+  }
+
+  # stacked models use the label of the first model of each group
+  if (!is.null(merge.models) && length(dv.labels) == length(models)) {
+    dv.labels <- dv.labels[attr(model.list, "first.model")]
   }
 
 
@@ -1485,4 +1507,63 @@ format_p_values <- function(dat, p.style, digits.p, emph.p, p.threshold) {
     sep = ""
   )
   dat
+}
+
+
+# stacks the data of models listed together in `merge.models` into one set of
+# columns. The result has one element per group of models. Summary statistics
+# of stacked models are dropped.
+merge_model_columns <- function(model.list, merge.models) {
+  n <- length(model.list)
+  if (!is.list(merge.models)) merge.models <- list(merge.models)
+  idx <- unlist(merge.models)
+  if (!is.numeric(idx) || any(idx < 1 | idx > n) || anyDuplicated(idx) > 0) {
+    insight::format_error("`merge.models` must be a list of unique model indices between 1 and the number of models.")
+  }
+  merge.models <- lapply(merge.models, as.integer)
+  groups <- c(merge.models, as.list(setdiff(seq_len(n), idx)))
+  groups <- groups[order(vapply(groups, min, integer(1)))]
+
+  out <- purrr::map2(groups, seq_along(groups), function(g, k) {
+    renumber <- function(d, i) {
+      colnames(d) <- sub(sprintf("_%i$", i), sprintf("_%i", k), colnames(d))
+      d
+    }
+    entry <- model.list[[g[1]]]
+    if (length(g) == 1) {
+      entry[[1]] <- renumber(entry[[1]], g)
+      if (!is.null(entry[[3]])) entry[[3]] <- renumber(entry[[3]], g)
+    } else {
+      # keep the intercept of the first model only, because rows of the same
+      # term would be duplicated when joining with other models
+      dats <- purrr::map(g, ~ renumber(model.list[[.x]][[1]], .x))
+      for (j in seq_along(dats)[-1]) {
+        dats[[j]] <- dats[[j]][!grepl("Intercept", dats[[j]]$term, fixed = TRUE), , drop = FALSE]
+      }
+      shared <- character(0)
+      seen <- dats[[1]]$term[!grepl("Intercept", dats[[1]]$term, fixed = TRUE)]
+      for (j in seq_along(dats)[-1]) {
+        shared <- c(shared, intersect(seen, dats[[j]]$term))
+        seen <- c(seen, dats[[j]]$term)
+      }
+      if (length(shared) > 0) {
+        insight::format_error(sprintf(
+          paste(
+            "Models %s in `merge.models` share the term(s) %s.",
+            "Stacking them would show one row per model with the same term."
+          ),
+          toString(g),
+          toString(sQuote(unique(shared), FALSE))
+        ))
+      }
+      entry[[1]] <- dplyr::bind_rows(dats)
+      entry[3:length(entry)] <- list(NULL)
+      # empty summary cells instead of "NA"
+      entry[[4]] <- ""
+      entry[[5]] <- ""
+    }
+    entry
+  })
+  attr(out, "first.model") <- vapply(groups, min, integer(1))
+  out
 }
