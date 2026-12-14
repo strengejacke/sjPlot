@@ -89,6 +89,9 @@ plot_point_estimates <- function(
   # check whether we have a multinomial log. reg. model
   multinomial <- obj_has_name(dat, "response.level")
 
+  # shapes for significance levels?
+  use_shape <- obj_has_name(dat, "p.level") && !multinomial && !is.stan(model)
+
   # basis aes mapping
 
   if (multinomial) {
@@ -223,7 +226,10 @@ plot_point_estimates <- function(
         )
     } else {
       p <- p +
-        ggplot2::geom_point(size = geom.size) +
+        ggplot2::geom_point(
+          if (use_shape) ggplot2::aes(shape = .data$p.level),
+          size = geom.size
+        ) +
         ggplot2::geom_errorbar(
           ggplot2::aes(ymin = .data$conf.low, ymax = .data$conf.high),
           width = width,
@@ -290,6 +296,12 @@ plot_point_estimates <- function(
           labels = axis.scaling$ticks
         )
     }
+  }
+
+  if (use_shape) {
+    p <- p +
+      ggplot2::scale_shape_manual(values = c(1, 16, 17, 15), drop = FALSE) +
+      ggplot2::labs(shape = "p-level")
   }
 
   # set colors

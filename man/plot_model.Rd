@@ -45,6 +45,7 @@ plot_model(
   line.size = NULL,
   vline.color = NULL,
   p.threshold = c(0.05, 0.01, 0.001),
+  p.shape = FALSE,
   p.val = NULL,
   p.adjust = NULL,
   grid,
@@ -359,6 +360,10 @@ estimates or values.}
 
 \item{vline.color}{Color of the vertical "zero effect" line. Default color is
 inherited from the current theme.}
+
+\item{p.shape}{Logical, if \code{TRUE}, the significance level of coefficients
+is shown by point shapes in \emph{Coefficients} plots, and a legend lists
+the p-value thresholds (see \code{p.threshold}). Default is \code{FALSE}.}
 
 \item{p.threshold}{Numeric vector of length 3, indicating the treshold for
 annotating p-values with asterisks. Only applies if
