@@ -694,7 +694,11 @@ tab_model <- function(
       if ((show.icc || show.re.var || show.r2) && is_mixed_model(model)) {
         if (inherits(model, "brmsfit")) {
           vars <- suppressWarnings(insight::get_variance(model))
-          if (is.null(vars)) {
+          if (is.null(vars) && insight::is_multivariate(model)) {
+            insight::format_alert(
+              "Variance components of multivariate `brms` models are not shown, because they cannot be computed for each response."
+            )
+          } else if (is.null(vars)) {
             vars_brms <- tryCatch(
               {
                 performance::variance_decomposition(model)

@@ -1,0 +1,10 @@
+test_that("tab_model shows no variance block for multivariate brms models", {
+  skip_on_cran()
+  skip_if_offline()
+  skip_if_not_installed("brms")
+  model <- try(insight::download_model("brms_mv_2"), silent = TRUE)
+  skip_if(inherits(model, "try-error") || is.null(model))
+  expect_message(tab_model(model, show.icc = TRUE, show.re.var = TRUE), "multivariate")
+  tab <- suppressMessages(tab_model(model, show.icc = TRUE, show.re.var = TRUE))
+  expect_false(grepl("&sigma;|&tau;|ICC", paste(tab$page.content, collapse = " ")))
+})
