@@ -95,7 +95,7 @@
 #' @param sort.est Determines in which way estimates are sorted in the plot:
 #'   \itemize{
 #'     \item If \code{NULL} (default), no sorting is done and estimates are sorted in the same order as they appear in the model formula.
-#'     \item If \code{TRUE}, estimates are sorted in descending order, with highest estimate at the top.
+#'     \item If \code{TRUE}, estimates are sorted in descending order, with highest estimate at the top. For marginal effects plots (\code{type = "pred"}, \code{"eff"} or \code{"emm"}), the categories of a factor on the x-axis are sorted in descending order of their mean predicted value. Numeric x-axes are not changed.
 #'     \item If \code{sort.est = "sort.all"}, estimates are re-sorted for each coefficient (only applies if \code{type = "re"} and \code{grid = FALSE}), i.e. the estimates of the random effects for each predictor are sorted and plotted to an own plot.
 #'     \item If \code{type = "re"}, specify a predictor's / coefficient's name to sort estimates according to this random effect.
 #'   }
@@ -710,6 +710,7 @@ plot_model <- function(model,
       show.legend = show.legend,
       dot.size = dot.size,
       line.size = line.size,
+      sort.est = sort.est,
       ...
     )
 
