@@ -110,3 +110,24 @@ test_that("tab_model uses string.re as heading of the random effects section", {
   tab <- tab_model(m, show.re.var = TRUE, strings = c(re = "Group Effects"))
   expect_true(grepl(">Group Effects<", tab$page.content, fixed = TRUE))
 })
+
+test_that("tab_model uses re.labels for the random effects statistics", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  m <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  tab <- tab_model(m, show.re.var = TRUE, show.icc = TRUE)
+  expect_true(grepl("&sigma;<sup>2</sup>", tab$page.content, fixed = TRUE))
+  tab <- tab_model(
+    m, show.re.var = TRUE, show.icc = TRUE,
+    re.labels = c(sigma2 = "Residual variance", tau00 = "Subject variance", icc = "Intraclass correlation", obs = "N obs")
+  )
+  for (lab in c("Residual variance", "Intraclass correlation", "N obs")) {
+    expect_true(grepl(paste0(">", lab, "<"), tab$page.content, fixed = TRUE), info = lab)
+  }
+  # the grouping factor is still appended as subscript
+  expect_true(grepl(">Subject variance <sub>Subject</sub><", tab$page.content, fixed = TRUE))
+  expect_false(grepl("&sigma;<sup>2</sup>", tab$page.content, fixed = TRUE))
+  expect_false(grepl(">Observations<", tab$page.content, fixed = TRUE))
+  tab <- tab_model(m, show.re.var = TRUE, re.labels = c(icc = "X"))
+  expect_true(grepl("&sigma;<sup>2</sup>", tab$page.content, fixed = TRUE))
+})
