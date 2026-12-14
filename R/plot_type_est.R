@@ -79,7 +79,7 @@ plot_type_est <- function(
   # remove simplex parameters of monotonic effects, if requested
 
   if (!isTRUE(show.simplex)) {
-    is_simplex <- startsWith(dat$term, "simo_mo")
+    is_simplex <- startsWith(dat$term, "simo_")
     if (any(is_simplex)) {
       dat <- dat[!is_simplex, , drop = FALSE]
       if (obj_has_name(dat, "wrap.facet") && dplyr::n_distinct(dat$wrap.facet, na.rm = TRUE) < 2) {
