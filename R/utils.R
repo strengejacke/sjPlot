@@ -515,7 +515,7 @@ transform_ci <- function(estimate, conf.low, conf.high, tf, term = NULL) {
   low <- ifelse(swap, trans_high, trans_low)
   high <- ifelse(swap, trans_low, trans_high)
   if (any(non_monotone)) {
-    labels <- if (is.null(term)) which(non_monotone) else as.character(term)[non_monotone]
+    term_names <- if (is.null(term)) which(non_monotone) else as.character(term)[non_monotone]
     insight::format_warning(
       sprintf(
         paste(
@@ -525,7 +525,7 @@ transform_ci <- function(estimate, conf.low, conf.high, tf, term = NULL) {
           "Coefficients of a transformed outcome cannot be back-transformed this way.",
           "Use `type = \"pred\"` to plot predictions on the original scale."
         ),
-        sum(non_monotone), length(non_monotone), toString(labels)
+        sum(non_monotone), length(non_monotone), toString(term_names)
       )
     )
   }
