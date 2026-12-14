@@ -70,6 +70,8 @@
 
 * `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels as reference rows when `show.reflvl = TRUE` (#654).
 
+* `tab_model()` accepts one `transform` per model, e.g. `transform = list("exp", NULL)`, to show transformed and untransformed estimates side by side (#786).
+
 # sjPlot 2.8.17
 
 ## Bug fixes

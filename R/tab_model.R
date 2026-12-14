@@ -172,6 +172,17 @@
 #'    viewer pane. If \code{FALSE} or no viewer available, the HTML table is
 #'    opened in a web browser.
 #'
+#' @param transform A character vector, naming a function that will be applied
+#'   on estimates and confidence intervals. By default, \code{transform} will
+#'   automatically use \code{"exp"} as transformation for applicable classes of
+#'   \code{model} (e.g. logistic or poisson regression). Estimates of linear
+#'   models remain untransformed. Use \code{NULL} if you want the raw,
+#'   non-transformed estimates. To use a different transformation for each model,
+#'   for instance to show odds ratios and log-odds side by side, pass a list or
+#'   character vector with one element per model, e.g.
+#'   \code{transform = list("exp", NULL)}. \code{"identity"} is treated like
+#'   \code{NULL}. Standard errors of transformed estimates are computed with
+#'   the delta method, which assumes \code{"exp"}.
 #' @inheritParams plot_models
 #' @inheritParams plot_model
 #' @inheritParams tab_df
@@ -375,6 +386,9 @@ tab_model <- function(
   )
 
   auto.transform <- missing(transform)
+  if (!auto.transform && (is.list(transform) || length(transform) > 1L) && length(transform) != length(models)) {
+    insight::format_error("`transform` must have length 1 or one element per model.")
+  }
   ci.lvl <- ifelse(is.null(show.ci), .95, show.ci)
 
   format_number <- function(x) {
@@ -449,6 +463,19 @@ tab_model <- function(
 
       if (insight::is_multivariate(model))
         fam.info <- fam.info[[1]]
+
+      # one transformation per model, if requested
+
+      if (!auto.transform && (is.list(transform) || length(transform) > 1L)) {
+        transform <- transform[[i]]
+      }
+
+      # "identity" means no transformation. Treat it like NULL, because
+      # the delta method for standard errors applies to real transformations
+
+      if (!auto.transform && identical(transform, "identity")) {
+        transform <- NULL
+      }
 
       # check whether estimates should be transformed or not
 

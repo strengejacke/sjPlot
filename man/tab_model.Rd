@@ -95,7 +95,12 @@ on estimates and confidence intervals. By default, \code{transform} will
 automatically use \code{"exp"} as transformation for applicable classes of
 \code{model} (e.g. logistic or poisson regression). Estimates of linear
 models remain untransformed. Use \code{NULL} if you want the raw,
-non-transformed estimates.}
+non-transformed estimates. To use a different transformation for each model,
+for instance to show odds ratios and log-odds side by side, pass a list or
+character vector with one element per model, e.g.
+\code{transform = list("exp", NULL)}. \code{"identity"} is treated like
+\code{NULL}. Standard errors of transformed estimates are computed with
+the delta method, which assumes \code{"exp"}.}
 
 \item{show.intercept}{Logical, if \code{TRUE}, the intercepts are printed.}
 
