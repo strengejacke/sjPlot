@@ -173,7 +173,9 @@ test_that("log-transformed geeglm models back-transform the intervals (#835)", {
   )
   d$y <- exp(1 + 0.4 * (d$presa == "b") + 0.2 * d$x + rnorm(30)[d$id] * 0.3 + rnorm(120, sd = 0.3))
   m <- geepack::geeglm(log(y) ~ presa + x, data = d, id = id, corstr = "exchangeable")
-  p <- suppressMessages(plot_model(m, type = "pred", terms = c("x [-1, 1]", "presa"), colors = c("red", "blue", "green")))
+  p <- suppressMessages(
+    plot_model(m, type = "pred", terms = c("x [-1, 1]", "presa"), colors = c("red", "blue", "green"))
+  )
   expect_setequal(unique(ggplot2::layer_data(p, 1)$colour), c("red", "blue", "green"))
   pd <- p$data
   est <- coef(m)
