@@ -89,7 +89,15 @@ Default is 2, i.e. skewness and kurtosis values have 2 digits after decimal poin
 
 \item{file}{Destination file, if the output should be saved as file.
 If \code{NULL} (default), the output will be saved as temporary file and
-opened either in the IDE's viewer pane or the default web browser.}
+opened either in the IDE's viewer pane or the default web browser.
+The file contains the HTML table with inline CSS, whatever the file
+extension is. To get the table into Microsoft Word, save it with the
+extension \code{.doc} (e.g. \code{file = "table.doc"}) or \code{.html}
+and open the file in Word, or copy the table from the browser and paste
+it into Word. Word documents that are rendered with R Markdown
+(\code{output: word_document}) do not include HTML tables, because
+pandoc does not convert raw HTML to Word, so \code{tab_model()} cannot
+be knitted to Word directly.}
 
 \item{encoding}{Character vector, indicating the charset encoding used
 for variable and value labels. Default is \code{"UTF-8"}. For Windows
