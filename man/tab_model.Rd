@@ -140,7 +140,12 @@ Depending on the model, these might be pseudo-r-squared values, or Bayesian
 r-squared etc. See \code{\link[performance]{r2}} for details.}
 
 \item{show.icc}{Logical, if \code{TRUE}, prints the intraclass correlation
-coefficient for mixed models. See \code{\link[performance]{icc}} for details.}
+coefficient for mixed models. See \code{\link[performance]{icc}} for details.
+For univariate \code{brms} models without variance components from
+\code{\link[insight]{get_variance}} (for example zero-inflated models), the
+row "ICC (variance decomposition)" shows the ratio of posterior predictive
+variances from \code{\link[performance]{variance_decomposition}}. This ratio
+works on the response scale and is not comparable to the adjusted ICC.}
 
 \item{show.re.var}{Logical, if \code{TRUE}, prints the random effect variances
 for mixed models. See \code{\link[insight]{get_variance}} for details.}
