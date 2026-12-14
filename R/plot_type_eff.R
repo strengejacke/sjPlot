@@ -16,6 +16,8 @@ plot_type_eff <- function(
   show.legend,
   dot.size,
   line.size,
+  se = NULL,
+  pred.scale = "response",
   ...
 ) {
   if (missing(facets) || is.null(facets)) {
@@ -52,6 +54,9 @@ plot_type_eff <- function(
   if (is.null(dat)) {
     return(NULL)
   }
+
+  dat <- adjust_marginal_scale(dat, model, se, pred.scale, pred.type)
+  if (isTRUE(attr(dat, "sj_link"))) show.data <- FALSE
 
   # evaluate dots-arguments
   alpha <- .15
@@ -164,6 +169,102 @@ plot_type_eff <- function(
   set_marginal_axis_limits(p, axis.lim)
 }
 
+
+# opt-in modifications of ggeffects results: error bars of +/- 1 standard
+# error (`se = TRUE`) and predictions on the link scale (`pred.scale = "link"`).
+# ggeffects stores standard errors on the scale of the linear predictor, i.e.
+# the link scale of a GLM or the transformed scale of a transformed response
+# such as `log(y)`. The bars are computed on that scale and back-transformed.
+# The scale is only well defined for models with one linear predictor. For
+# ordinal, multinomial, categorical and zero-inflated predictions the
+# standard error belongs to the latent predictor, not to the plotted
+# probabilities, so confidence intervals on the response scale are kept.
+# The result carries the attribute `sj_link = TRUE` if link scale is shown.
+adjust_marginal_scale <- function(dat, model, se = NULL, pred.scale = "response", pred.type = "fixed") {
+  use_se <- isTRUE(se)
+  use_link <- identical(pred.scale, "link")
+  if (!use_se && !use_link) {
+    return(dat)
+  }
+  fun <- marginal_scale_functions(dat, model, pred.type)
+  if (is.character(fun)) {
+    insight::format_warning(paste(fun, "Showing confidence intervals on the response scale."))
+    return(dat)
+  }
+  est <- fun$link(dat$predicted)
+  if (use_se) {
+    dat$conf.low <- est - dat$std.error
+    dat$conf.high <- est + dat$std.error
+  } else {
+    dat$conf.low <- fun$link(dat$conf.low)
+    dat$conf.high <- fun$link(dat$conf.high)
+  }
+  if (use_link) {
+    dat$predicted <- est
+    dat <- set_link_scale_labels(dat)
+  } else {
+    dat$predicted <- fun$linkinv(est)
+    dat$conf.low <- fun$linkinv(dat$conf.low)
+    dat$conf.high <- fun$linkinv(dat$conf.high)
+  }
+  dat
+}
+
+# ggeffects labels logistic models in percent and as probabilities
+set_link_scale_labels <- function(dat) {
+  resp <- attr(dat, "response.name")
+  if (is.null(resp)) resp <- "response"
+  logit <- identical(attr(dat, "logistic"), "1")
+  attr(dat, "logistic") <- "0"
+  attr(dat, "title") <- if (logit) {
+    paste0("Predicted log-odds of ", resp)
+  } else {
+    paste0("Predicted values of ", resp, " (link scale)")
+  }
+  attr(dat, "sj_link") <- TRUE
+  dat
+}
+
+# returns list(link, linkinv) of the scale of `std.error`, or a character
+# string with the reason if that scale is not defined
+marginal_scale_functions <- function(dat, model, pred.type) {
+  reason <- marginal_scale_unsupported(model, pred.type)
+  if (!is.null(reason)) {
+    return(reason)
+  }
+  link <- insight::link_function(model)
+  linkinv <- insight::link_inverse(model)
+  if (is.null(dat$std.error) || is.null(link) || is.null(linkinv)) {
+    return("Standard errors or the link function are not available for this model.")
+  }
+  # a transformed response (e.g. `log(y)`) is back-transformed by ggeffects,
+  # while the standard errors stay on the transformed scale
+  if (identical(insight::find_transformation(model), "identity")) {
+    return(list(link = link, linkinv = linkinv))
+  }
+  trans <- tryCatch(insight::get_transformation(model), error = function(e) NULL)
+  ok <- !is.null(trans) && is.function(trans$transformation) && is.function(trans$inverse) &&
+    isTRUE(all.equal(trans$inverse(trans$transformation(dat$predicted)), dat$predicted)) &&
+    isTRUE(all.equal(link(1.5), 1.5))
+  if (!ok) {
+    return("The transformation of the response is not supported.")
+  }
+  list(link = trans$transformation, linkinv = trans$inverse)
+}
+
+marginal_scale_unsupported <- function(model, pred.type) {
+  info <- tryCatch(insight::model_info(model), error = function(e) NULL)
+  if (!is.null(info) && is.null(info$is_ordinal) && is.list(info[[1]])) {
+    info <- info[[1]]
+  }
+  if (isTRUE(info$is_ordinal) || isTRUE(info$is_multinomial) || isTRUE(info$is_categorical)) {
+    return("Standard errors and link scale are not supported for ordinal, multinomial and categorical models.")
+  }
+  if (pred.type %in% c("zero_inflated", "zero_inflated_random", "zi_prob", "zi.prob", "zero_inflated.random")) {
+    return("Standard errors and link scale are not supported for zero-inflated predictions.")
+  }
+  NULL
+}
 
 set_marginal_axis_limits <- function(plot, axis.lim) {
   if (is.null(axis.lim)) {
