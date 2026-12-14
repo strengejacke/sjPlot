@@ -144,16 +144,16 @@ sjtab <- function(data, ..., fun = c("xtab", "stackfrq")) {
     if (inherits(data, "grouped_df")) {
       stop("`by` can not be combined with grouped data.", call. = FALSE)
     }
-    by <- as.character(eval(args[["by"]]))
+    by.var <- as.character(eval(args[["by"]]))
     selected <- dot_names(dots[!nzchar(names(dots))])
-    selected <- setdiff(if (length(selected) > 0L) selected else colnames(data), by)
+    selected <- setdiff(if (length(selected) > 0L) selected else colnames(data), by.var)
     selected <- selected[selected %in% colnames(data)]
-    if (length(by) != 1L || !by %in% colnames(data) || length(selected) == 0L) {
+    if (length(by.var) != 1L || !by.var %in% colnames(data) || length(selected) == 0L) {
       stop("`by` must name one variable of `data`, and `data` needs at least one further variable.", call. = FALSE)
     }
     args[["by"]] <- NULL
     for (v in selected) {
-      tabs.list[[length(tabs.list) + 1]] <- tab_sj(data[c(v, by)], fun, args)
+      tabs.list[[length(tabs.list) + 1]] <- tab_sj(data[c(v, by.var)], fun, args)
     }
     return(combine_sjtabs(tabs.list, args))
   }
