@@ -18,6 +18,7 @@ plot_model(
   pred.type = c("fe", "re"),
   mdrt.values = c("minmax", "meansd", "zeromax", "quart", "all"),
   ri.nr = NULL,
+  ri.group = NULL,
   title = NULL,
   axis.title = NULL,
   axis.labels = NULL,
@@ -229,6 +230,14 @@ than one random intercept, \code{ri.nr} indicates which random effects of
 which random intercept (or: which list elements of
 \code{\link[lme4]{ranef}}) will be plotted. Default is \code{NULL}, so all
 random effects will be plotted.}
+
+\item{ri.group}{Character, only applies to \emph{Random Effects} plots
+(\code{type = "re"}). Name of a variable in the model data that is constant
+within the levels of the grouping factor, e.g. a between-subject
+predictor. Random effects are ordered by this variable, so levels of the
+same group are shown together, with the first level of the variable at the
+top. Within a group, the order is the default order, or the order given
+by \code{sort.est}.}
 
 \item{title}{Character vector, used as plot title. By default,
 \code{\link[sjlabelled]{response_labels}} is called to retrieve the label of

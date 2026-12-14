@@ -1,6 +1,7 @@
 plot_type_ranef <- function(model,
                             dat,
                             ri.nr,
+                            ri.group = NULL,
                             ci.lvl,
                             se,
                             tf,
@@ -115,6 +116,9 @@ plot_type_ranef <- function(model,
   # same for standard errors...
 
   rand.se <- purrr::map(loops, ~ rownames_as_column(as.data.frame(rand.se[.x])))
+
+  # keep the names of the selected random effects only
+  ran.names <- ran.names[loops]
 
   # update loops counter
   loops <- 1:length(rand.ef)
@@ -236,6 +240,13 @@ plot_type_ranef <- function(model,
       }
 
 
+      # order by a group-level variable, first level at the top (i.e. last)
+      if (!is.null(ri.group)) {
+        grp.rank <- ranef_group_rank(model, ran.names[lcnt], mydf.ef[["rowname"]], ri.group)
+        if (!is.null(grp.rank)) reihe <- order(-grp.rank, order(reihe))
+      }
+
+
       # sort axis labels
       tmp$reihe <- order(reihe)
 
@@ -335,4 +346,25 @@ plot_type_ranef <- function(model,
   }
 
   p
+}
+
+
+# rank of the group-level variable `by` for each level of the grouping factor
+ranef_group_rank <- function(model, group, levels, by) {
+  dat <- tryCatch(insight::get_data(model, verbose = FALSE), error = function(e) NULL)
+  if (is.null(dat) || !all(c(group, by) %in% colnames(dat))) {
+    insight::format_warning(sprintf("Could not find `%s` and `%s` in the model data. Ignoring `ri.group`.", group, by))
+    return(NULL)
+  }
+  per.level <- tapply(dat[[by]], as.character(dat[[group]]), function(i) length(unique(i[!is.na(i)])))
+  if (any(per.level > 1, na.rm = TRUE)) {
+    insight::format_warning(sprintf("`%s` must be constant within each level of `%s`. Ignoring `ri.group`.", by, group))
+    return(NULL)
+  }
+  value <- dat[[by]][match(levels, as.character(dat[[group]]))]
+  if (anyNA(value)) {
+    insight::format_warning(sprintf("`%s` is missing for some levels of `%s`. Ignoring `ri.group`.", by, group))
+    return(NULL)
+  }
+  as.integer(factor(value))
 }
