@@ -218,9 +218,9 @@
 #'   \code{glm(y ~ x, offset = log(exposure))}) or a pre-logged offset variable
 #'   (\code{offset(log_exposure)}), the predictions are correct for
 #'   \code{glm()}, \code{glm.nb()} and \code{glmmTMB()}, but the raw data are
-#'   rescaled incorrectly. For \code{lme4::glmer()}, an offset given in the
-#'   \code{offset} argument is ignored by \code{predict()} for new data, so
-#'   the offset must be written in the model formula.
+#'   rescaled incorrectly. With lme4 2.1-0 and earlier, \code{predict()} of
+#'   \code{lme4::glmer()} ignores an offset given in the \code{offset} argument
+#'   for new data, so the offset must be written in the model formula.
 #' @param show.legend For \emph{Marginal Effects} plots, shows or hides the
 #'   legend.
 #' @param show.zeroinf Logical, if \code{TRUE}, shows the zero-inflation part of
