@@ -75,6 +75,9 @@
 #'   also printed. If robust standard errors are required, use arguments
 #'   \code{vcov.fun}, and \code{vcov.args} (see
 #'   \code{\link[parameters]{standard_error}} for details).
+#'   \code{vcov.fun} can be a list or character vector with one element per model,
+#'   and \code{vcov.args} an unnamed list with one list of arguments per model,
+#'   e.g. to use a different cluster variable for each model.
 #' @param show.r2 Logical, if \code{TRUE}, the r-squared value is also printed.
 #'    Depending on the model, these might be pseudo-r-squared values, or Bayesian
 #'    r-squared etc. See \code{\link[performance]{r2}} for details.
@@ -467,7 +470,10 @@ tab_model <- function(
         tf = transform,
         type = "est",
         bpe = bpe,
-        robust = list(vcov.fun = vcov.fun, vcov.args = vcov.args),
+        robust = list(
+          vcov.fun = vcov_for_model(vcov.fun, i, length(models), "vcov.fun"),
+          vcov.args = vcov_for_model(vcov.args, i, length(models), "vcov.args")
+        ),
         facets = FALSE,
         show.zeroinf = show.zeroinf,
         p.val = p.val,
@@ -518,7 +524,10 @@ tab_model <- function(
           tf = transform,
           type = "est",
           bpe = bpe,
-          robust = list(vcov.fun = vcov.fun, vcov.args = vcov.args),
+          robust = list(
+          vcov.fun = vcov_for_model(vcov.fun, i, length(models), "vcov.fun"),
+          vcov.args = vcov_for_model(vcov.args, i, length(models), "vcov.args")
+        ),
           facets = FALSE,
           show.zeroinf = show.zeroinf,
           p.val = p.val,

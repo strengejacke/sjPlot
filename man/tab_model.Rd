@@ -112,7 +112,10 @@ credible interval is added to the table output.}
 \item{show.se}{Logical, if \code{TRUE}, the standard errors are
 also printed. If robust standard errors are required, use arguments
 \code{vcov.fun}, and \code{vcov.args} (see
-\code{\link[parameters]{standard_error}} for details).}
+\code{\link[parameters]{standard_error}} for details).
+\code{vcov.fun} can be a list or character vector with one element per model,
+and \code{vcov.args} an unnamed list with one list of arguments per model,
+e.g. to use a different cluster variable for each model.}
 
 \item{show.std}{Indicates whether standardized beta-coefficients should
 also printed, and if yes, which type of standardization is done.
