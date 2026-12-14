@@ -38,7 +38,11 @@
 #'             }
 #'             \item{\code{"xtab"}}{calls \code{\link{plot_xtab}} or \code{\link{tab_xtab}}.
 #'             The first two variables in \code{data} are used (and required)
-#'             to create the plot or table.
+#'             to create the plot or table. For \code{sjtab()}, the argument
+#'             \code{by} names the column variable. Then, one table is created for
+#'             each of the other selected variables (or all other columns of
+#'             \code{data}) crossed with \code{by}, and all tables are combined,
+#'             e.g. \code{sjtab(data, q1, q2, q3, by = "gender")}.
 #'             }
 #'          }
 #'
@@ -135,6 +139,25 @@ sjtab <- function(data, ..., fun = c("xtab", "stackfrq")) {
   # check remaining arguments
   args <- dots[nzchar(names(dots))]
 
+  # one table for each variable crossed with the variable named in `by`
+  if (fun == "xtab" && "by" %in% names(args)) {
+    if (inherits(data, "grouped_df")) {
+      stop("`by` can not be combined with grouped data.", call. = FALSE)
+    }
+    by.var <- as.character(eval(args[["by"]]))
+    selected <- dot_names(dots[!nzchar(names(dots))])
+    selected <- setdiff(if (length(selected) > 0L) selected else colnames(data), by.var)
+    selected <- selected[selected %in% colnames(data)]
+    if (length(by.var) != 1L || !by.var %in% colnames(data) || length(selected) == 0L) {
+      stop("`by` must name one variable of `data`, and `data` needs at least one further variable.", call. = FALSE)
+    }
+    args[["by"]] <- NULL
+    for (v in selected) {
+      tabs.list[[length(tabs.list) + 1]] <- tab_sj(data[c(v, by.var)], fun, args)
+    }
+    return(combine_sjtabs(tabs.list, args))
+  }
+
   # do we have a grouped data frame?
   if (inherits(x, "grouped_df")) {
     # get grouped data
@@ -155,36 +178,7 @@ sjtab <- function(data, ..., fun = c("xtab", "stackfrq")) {
       tabs.list[[length(tabs.list) + 1]] <- tl
     }
 
-    final.table <- paste0(
-      tl$header,
-      tl$page.style,
-      "\n</head>\n<body>\n"
-    )
-
-    final.knitr <- ""
-
-    # iterate table list
-    for (i in seq_len(length(tabs.list))) {
-      final.table <- paste0(final.table, tabs.list[[i]]$page.content, sep = "\n<p>&nbsp;</p>\n")
-      final.knitr <- paste0(final.knitr, tabs.list[[i]]$knitr, sep = "\n<p>&nbsp;</p>\n")
-    }
-
-    # close html tags
-    final.table <- paste0(final.table, "\n</body>\n</html>")
-
-    # return all tables
-    return(structure(
-      class = c("sjTable", "sjtab"),
-      list(
-        page.style = tl$page.style,
-        header = tl$header,
-        page.content = final.table,
-        page.complete = final.table,
-        knitr = final.knitr,
-        file = eval(args[["file"]]),
-        viewer = if (is.null(args[["use.viewer"]])) TRUE else eval(args[["use.viewer"]])
-      )
-    ))
+    combine_sjtabs(tabs.list, args)
   } else {
     # plot
     tab_sj(x, fun, args)
@@ -309,6 +303,20 @@ plot_sj <- function(x, fun, args) {
 
 tab_sj <- function(x, fun, args) {
 
+  # without variable labels, use the column names as headers of xtab tables,
+  # because tab_xtab() would deparse the data passed to it
+
+  if (fun == "xtab" && !"var.labels" %in% names(args)) {
+    args <- c(
+      args,
+      list(var.labels = vapply(
+        1:2,
+        function(.i) sjlabelled::get_label(x[[.i]], def.value = names(x)[.i]),
+        character(1)
+      ))
+    )
+  }
+
   # choose plottype, and call plot-function with or w/o additional arguments
   if (sjmisc::is_empty(args)) {
     if (fun  == "xtab") {
@@ -323,4 +331,40 @@ tab_sj <- function(x, fun, args) {
       do.call(tab_xtab, args = c(list(var.row = x[[1]], var.col = x[[2]]), args))
     }
   }
+}
+
+
+# combines a list of tables into one table object
+combine_sjtabs <- function(tabs.list, args) {
+  tl <- tabs.list[[length(tabs.list)]]
+  final.table <- paste0(
+    tl$header,
+    tl$page.style,
+    "\n</head>\n<body>\n"
+  )
+
+  final.knitr <- ""
+
+  # iterate table list
+  for (i in seq_along(tabs.list)) {
+    final.table <- paste0(final.table, tabs.list[[i]]$page.content, "\n<p>&nbsp;</p>\n")
+    final.knitr <- paste0(final.knitr, tabs.list[[i]]$knitr, "\n<p>&nbsp;</p>\n")
+  }
+
+  # close html tags
+  final.table <- paste0(final.table, "\n</body>\n</html>")
+
+  # return all tables
+  structure(
+    class = c("sjTable", "sjtab"),
+    list(
+      page.style = tl$page.style,
+      header = tl$header,
+      page.content = final.table,
+      page.complete = final.table,
+      knitr = final.knitr,
+      file = eval(args[["file"]]),
+      viewer = if (is.null(args[["use.viewer"]])) TRUE else eval(args[["use.viewer"]])
+    )
+  )
 }

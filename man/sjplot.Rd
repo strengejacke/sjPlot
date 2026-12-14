@@ -44,7 +44,11 @@ Following \code{fun}-values are currently supported:
             }
             \item{\code{"xtab"}}{calls \code{\link{plot_xtab}} or \code{\link{tab_xtab}}.
             The first two variables in \code{data} are used (and required)
-            to create the plot or table.
+            to create the plot or table. For \code{sjtab()}, the argument
+            \code{by} names the column variable. Then, one table is created for
+            each of the other selected variables (or all other columns of
+            \code{data}) crossed with \code{by}, and all tables are combined,
+            e.g. \code{sjtab(data, q1, q2, q3, by = "gender")}.
             }
          }
 }
