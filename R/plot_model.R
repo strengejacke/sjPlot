@@ -240,6 +240,9 @@
 #'   }
 #' @param grid Logical, if \code{TRUE}, multiple plots are plotted as grid
 #'   layout.
+#' @param p.shape Logical, if \code{TRUE}, the significance level of coefficients
+#'   is shown by point shapes in \emph{Coefficients} plots, and a legend lists
+#'   the p-value thresholds (see \code{p.threshold}). Default is \code{FALSE}.
 #' @param p.threshold Numeric vector of length 3, indicating the treshold for
 #'   annotating p-values with asterisks. Only applies if
 #'   \code{p.style = "asterisk"}.
@@ -510,6 +513,7 @@ plot_model <- function(model,
                        line.size = NULL,
                        vline.color = NULL,
                        p.threshold = c(0.05, 0.01, 0.001),
+                       p.shape = FALSE,
                        p.val = NULL,
                        p.adjust = NULL,
                        grid,
@@ -650,6 +654,7 @@ plot_model <- function(model,
       facets = grid,
       show.zeroinf = show.zeroinf,
       p.threshold = p.threshold,
+      p.shape = p.shape,
       p.val = p.val,
       vcov.fun = vcov.fun,
       vcov.args = vcov.args,

@@ -26,6 +26,7 @@ plot_model_estimates <- function(model,
                                  value.size,
                                  facets,
                                  p.threshold,
+                                 p.shape = FALSE,
                                  ci.style,
                                  ...) {
 
@@ -104,6 +105,14 @@ plot_model_estimates <- function(model,
   dat$p.label <- sprintf("%.*f", digits, dat$estimate)
 
   if (show.p) dat$p.label <- sprintf("%s %s", dat$p.label, dat$p.stars)
+
+  # significance level as factor, used for point shapes and their legend
+
+  if (isTRUE(p.shape) && !is.stan(model)) {
+    thr <- if (is.null(p.threshold)) c(0.05, 0.01, 0.001) else p.threshold
+    lvls <- c("n.s.", paste("p <", as.character(thr)))
+    dat$p.level <- factor(lvls[match(dat$p.stars, c("", "*", "**", "***"))], levels = lvls)
+  }
 
 
   # create default grouping, depending on the effect:

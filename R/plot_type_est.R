@@ -30,6 +30,7 @@ plot_type_est <- function(
   facets,
   show.zeroinf,
   p.threshold,
+  p.shape = FALSE,
   p.val,
   vcov.fun,
   vcov.args,
@@ -143,6 +144,7 @@ plot_type_est <- function(
     value.size = value.size,
     facets = facets,
     p.threshold = p.threshold,
+    p.shape = p.shape,
     ci.style = ci.style,
     ...
   )
