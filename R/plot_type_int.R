@@ -5,6 +5,7 @@ plot_type_int <- function(
   pred.type,
   facets,
   show.data,
+  show.x.distribution = FALSE,
   jitter,
   geom.colors,
   axis.title,
@@ -17,6 +18,11 @@ plot_type_int <- function(
   line.size,
   ...
 ) {
+  # `plot()` chooses the default for `facets` if it is NULL
+  if (missing(facets)) {
+    facets <- NULL
+  }
+
   # interaction terms are separated with ":"
   int.terms <- insight::find_interactions(
     model,
@@ -118,6 +124,8 @@ plot_type_int <- function(
     dodge <- 0.1
     dot.alpha <- 0.5
     log.y <- FALSE
+    discrete_x <- FALSE
+    x_distribution_args <- NULL
 
     add.args <- lapply(match.call(expand.dots = FALSE)$`...`, function(x) x)
     if ("alpha" %in% names(add.args)) {
@@ -132,6 +140,12 @@ plot_type_int <- function(
     if ("log.y" %in% names(add.args)) {
       log.y <- eval(add.args[["log.y"]])
     }
+    if ("discrete_x" %in% names(add.args)) {
+      discrete_x <- eval(add.args[["discrete_x"]])
+    }
+    if ("x_distribution_args" %in% names(add.args)) {
+      x_distribution_args <- eval(add.args[["x_distribution_args"]])
+    }
 
     # select color palette. use a separate variable, so the palette is
     # recomputed for the number of groups of each interaction term
@@ -142,22 +156,32 @@ plot_type_int <- function(
 
     # save plot of marginal effects for interaction terms
 
-    p <- graphics::plot(
-      dat,
-      show_ci = !is.na(ci.lvl),
-      facets = facets,
-      show_data = show.data,
-      colors = pal.colors,
-      jitter = jitter,
-      use_theme = FALSE,
-      case = case,
-      show_legend = show.legend,
-      dot_alpha = dot.alpha,
-      alpha = alpha,
-      dodge = dodge,
-      log_y = log.y,
-      dot_size = dot.size,
-      line_size = line.size
+    p <- do.call(
+      graphics::plot,
+      c(
+        list(
+          dat,
+          show_ci = !is.na(ci.lvl),
+          facets = facets,
+          show_data = show.data,
+          colors = pal.colors,
+          jitter = jitter,
+          use_theme = FALSE,
+          case = case,
+          show_legend = show.legend,
+          dot_alpha = dot.alpha,
+          alpha = alpha,
+          dodge = dodge,
+          log_y = log.y,
+          dot_size = dot.size,
+          line_size = line.size
+        ),
+        .optional_plot_args(list(
+          discrete_x = discrete_x,
+          show_x_distribution = show.x.distribution,
+          x_distribution_args = x_distribution_args
+        ))
+      )
     )
 
     # set axis and plot titles

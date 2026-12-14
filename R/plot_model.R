@@ -209,6 +209,15 @@
 #'   estimates to the value labels.
 #' @param show.data Logical, for \emph{Marginal Effects} plots, also plots the
 #'   raw data points.
+#' @param show.x.distribution Logical or character, for \emph{Marginal Effects}
+#'   plots (\code{type = "pred"}, \code{"eff"}, \code{"emm"} and \code{"int"}).
+#'   If \code{TRUE} or \code{"histogram"}, draws a histogram of the numeric
+#'   predictor on the x-axis in a band below the predictions, per group if
+#'   there is a grouping variable. \code{"density"} draws a density instead.
+#'   It shows where the data support the predictions. The number of bins and
+#'   the height of the band can be set with \code{x_distribution_args}
+#'   (see below). Requires a version of \pkg{ggeffects} whose \code{plot()}
+#'   method has the argument \code{show_x_distribution}. See there for details.
 #' @param show.legend For \emph{Marginal Effects} plots, shows or hides the
 #'   legend.
 #' @param show.zeroinf Logical, if \code{TRUE}, shows the zero-inflation part of
@@ -322,6 +331,17 @@
 #'     \item{\code{width}, \code{alpha}, \code{dot.alpha}, \code{dodge} and \code{log.y}}{Passed
 #'       down to \code{\link[ggeffects]{plot.ggeffects}} for \emph{Marginal Effects}
 #'       plots.
+#'     }
+#'     \item{\code{discrete_x}}{Logical, for \code{type = "pred"}, \code{"eff"},
+#'       \code{"emm"} and \code{"int"}. If \code{TRUE}, a numeric first focal term
+#'       with few values (for example \code{terms = "x [-0.5, 0.5]"}) is drawn as
+#'       points with error bars instead of a line. Passed down to
+#'       \code{\link[ggeffects]{plot.ggeffects}}, which needs a version of
+#'       \pkg{ggeffects} that has this argument.
+#'     }
+#'     \item{\code{x_distribution_args}}{A list with \code{bins} and
+#'       \code{height}, for \code{show.x.distribution}. Passed down to
+#'       \code{\link[ggeffects]{plot.ggeffects}}.
 #'     }
 #'     \item{\code{show.loess}}{Logical, for diagnostic plot-types \code{"slope"}
 #'       and \code{"resid"}, adds (or hides) a loess-smoothed line to the plot.
@@ -500,6 +520,7 @@ plot_model <- function(model,
                        show.values = FALSE,
                        show.p = TRUE,
                        show.data = FALSE,
+                       show.x.distribution = FALSE,
                        show.legend = TRUE,
                        show.zeroinf = TRUE,
                        value.offset = NULL,
@@ -700,6 +721,7 @@ plot_model <- function(model,
       pred.type = pred.type,
       facets = grid,
       show.data = show.data,
+      show.x.distribution = show.x.distribution,
       jitter = jitter,
       geom.colors = colors,
       axis.title = axis.title,
@@ -724,6 +746,7 @@ plot_model <- function(model,
       pred.type = pred.type,
       facets = grid,
       show.data = show.data,
+      show.x.distribution = show.x.distribution,
       jitter = jitter,
       geom.colors = colors,
       axis.title = axis.title,
