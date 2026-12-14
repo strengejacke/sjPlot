@@ -164,8 +164,8 @@ add_reference_rows <- function(dat, model, tf = NULL) {
   }
   # estimates are transformed later, except for Bayesian models
   null.value <- if (is.stan(model) && identical(tf, "exp")) 1 else 0
-  by <- intersect(c("facet", "response.level", "response"), names(dat))
-  grp <- if (length(by) > 0L) interaction(dat[by], drop = TRUE) else factor(rep(1L, nrow(dat)))
+  by.cols <- intersect(c("facet", "response.level", "response"), names(dat))
+  grp <- if (length(by.cols) > 0L) interaction(dat[by.cols], drop = TRUE) else factor(rep(1L, nrow(dat)))
   dat$reflvl <- FALSE
 
   out <- lapply(split(dat, grp), function(part) {
@@ -191,17 +191,22 @@ add_reference_rows <- function(dat, model, tf = NULL) {
   rownames(res) <- NULL
   keep <- attributes(dat)[setdiff(names(attributes(dat)), c("names", "row.names", "class"))]
   attributes(res)[names(keep)] <- keep
-  # pretty labels for the added rows, in the style of format_parameters()
-  pretty <- attr(res, "pretty_names")
+  add_reference_labels(res, names(model.data))
+}
+
+# pretty labels for the added reference rows, in the style of format_parameters()
+add_reference_labels <- function(res, vars) {
+  pretty.labs <- attr(res, "pretty_names")
   ref.terms <- res$term[res$reflvl]
-  if (!is.null(pretty) && length(ref.terms) > 0L) {
-    ref.vars <- vapply(ref.terms, function(.t) {
-      v <- names(model.data)[startsWith(.t, names(model.data))]
-      v[which.max(nchar(v))]
-    }, character(1))
-    new.labels <- paste0(ref.vars, " [", substring(ref.terms, nchar(ref.vars) + 1L), "]")
-    names(new.labels) <- ref.terms
-    attr(res, "pretty_names") <- c(pretty, new.labels)
+  if (is.null(pretty.labs) || length(ref.terms) == 0L) {
+    return(res)
   }
+  ref.vars <- vapply(ref.terms, function(.t) {
+    v <- vars[startsWith(.t, vars)]
+    v[which.max(nchar(v))]
+  }, character(1))
+  new.labels <- paste0(ref.vars, " [", substring(ref.terms, nchar(ref.vars) + 1L), "]")
+  names(new.labels) <- ref.terms
+  attr(res, "pretty_names") <- c(pretty.labs, new.labels)
   res
 }
