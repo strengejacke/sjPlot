@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `terms` and `rm.terms` in `plot_model()` and `plot_models()` select the coefficients of `pscl::zeroinfl()` and `pscl::hurdle()` models by their unprefixed names, such as `x1:x2` for `count_x1:x2` (#864).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).

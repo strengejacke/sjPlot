@@ -254,6 +254,19 @@ list.depth <- function(this, thisdepth = 0) {
 }
 
 
+# Match `terms` / `rm.terms` against coefficient names. Models with
+# component prefixes (e.g. `pscl::zeroinfl()`: `count_x`, `zero_x`) also
+# match the unprefixed name.
+match_terms <- function(term, selection) {
+  term <- as.character(term)
+  hits <- term %in% selection
+  prefixed <- grepl("^(count|zero)_", term)
+  if (length(term) > 0L && all(prefixed)) {
+    hits <- hits | sub("^(count|zero)_", "", term) %in% selection
+  }
+  hits
+}
+
 parse_terms <- function(x) {
   if (sjmisc::is_empty(x)) return(x)
 

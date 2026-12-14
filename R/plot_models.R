@@ -234,7 +234,7 @@ plot_models <- function(
   # remove further estimates
 
   rm.terms <- parse_terms(rm.terms)
-  rems <- !(ff$term %in% rm.terms)
+  rems <- !match_terms(ff$term, rm.terms)
   if (!is.null(rm.terms)) {
     ff <- dplyr::filter(ff, !!rems)
   }

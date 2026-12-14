@@ -87,14 +87,14 @@ plot_model_estimates <- function(model,
   # remove further estimates
 
   terms <- parse_terms(terms)
-  filter.remove <- dat$term %in% terms
+  filter.remove <- match_terms(dat$term, terms)
   if (!is.null(terms)) dat <- dplyr::filter(dat, !! filter.remove)
 
 
   # or select further estimates
 
   rm.terms <- parse_terms(rm.terms)
-  filter.remove <- !(dat$term %in% rm.terms)
+  filter.remove <- !match_terms(dat$term, rm.terms)
   if (!is.null(rm.terms)) dat <- dplyr::filter(dat, !! filter.remove)
 
 
