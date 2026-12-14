@@ -493,7 +493,10 @@ tab_model_df <- function(x,
     ## random effects: within-group-variance: sigma ----
 
     s_css <- "tdata leftalign summary"
-    page.content <- paste0(page.content, sprintf("\n  <tr>\n    <td class=\"%s\">%s</td>\n", s_css, re_label("sigma2", "&sigma;<sup>2</sup>")))
+    page.content <- paste0(
+      page.content,
+      sprintf("\n  <tr>\n    <td class=\"%s\">%s</td>\n", s_css, re_label("sigma2", "&sigma;<sup>2</sup>"))
+    )
     s_css <- summary.css
 
     for (i in 1:length(variance.list)) {
@@ -643,7 +646,7 @@ tab_model_df <- function(x,
     if (firstsumrow) s_css <- paste0(s_css, " firstsumrow")
 
     page.content <- paste0(page.content, "  <tr>\n")
-    page.content <- paste0(page.content, sprintf("    <td class=\"%s\">%s</td>\n", s_css, re_label("obs", "Observations")))
+    page.content <- paste0(page.content, sprintf("    <td class=\"%s\">Observations</td>\n", s_css))
 
     # print all r-squared to table
 

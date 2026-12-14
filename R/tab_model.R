@@ -103,13 +103,13 @@
 #' @param string.intercept Character vector, used as name for the intercept parameter. Default is \code{"(Intercept)"}.
 #' @param string.re Character vector, used as heading of the random effects section. Default is \code{"Random Effects"}.
 #' @param re.labels Named character vector to change the row labels of the
-#'    random effects statistics and the number of observations. Names can be
+#'    random effects statistics. Names can be
 #'    \code{"sigma2"} (residual variance), \code{"tau00"} (random intercept
 #'    variance), \code{"tau11"} (random slope variance), \code{"rho01"}
 #'    (random slope-intercept correlation), \code{"icc"}, \code{"n"} (number of
-#'    groups) and \code{"obs"} (observations). Values are inserted as HTML. The name of the grouping factor is
-#'    still appended to the group-specific labels. Not
-#'    listed labels keep their defaults, e.g.
+#'    groups). Values are inserted as HTML. The name of the grouping factor is
+#'    still appended to the group-specific labels. Labels that are not listed
+#'    keep their defaults, e.g.
 #'    \code{re.labels = c(sigma2 = "Residual variance", icc = "Intraclass correlation")}.
 #' @param strings Named character vector, as alternative to arguments like \code{string.ci}
 #'    or \code{string.p} etc. The name (lhs) must be one of the string-indicator from

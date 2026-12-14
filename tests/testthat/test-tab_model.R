@@ -119,15 +119,17 @@ test_that("tab_model uses re.labels for the random effects statistics", {
   expect_true(grepl("&sigma;<sup>2</sup>", tab$page.content, fixed = TRUE))
   tab <- tab_model(
     m, show.re.var = TRUE, show.icc = TRUE,
-    re.labels = c(sigma2 = "Residual variance", tau00 = "Subject variance", icc = "Intraclass correlation", obs = "N obs")
+    re.labels = c(
+      sigma2 = "Residual variance", tau00 = "Subject variance", icc = "Intraclass correlation"
+    )
   )
-  for (lab in c("Residual variance", "Intraclass correlation", "N obs")) {
+  for (lab in c("Residual variance", "Intraclass correlation")) {
     expect_true(grepl(paste0(">", lab, "<"), tab$page.content, fixed = TRUE), info = lab)
   }
   # the grouping factor is still appended as subscript
   expect_true(grepl(">Subject variance <sub>Subject</sub><", tab$page.content, fixed = TRUE))
   expect_false(grepl("&sigma;<sup>2</sup>", tab$page.content, fixed = TRUE))
-  expect_false(grepl(">Observations<", tab$page.content, fixed = TRUE))
+  expect_true(grepl(">Observations<", tab$page.content, fixed = TRUE))
   tab <- tab_model(m, show.re.var = TRUE, re.labels = c(icc = "X"))
   expect_true(grepl("&sigma;<sup>2</sup>", tab$page.content, fixed = TRUE))
 })
