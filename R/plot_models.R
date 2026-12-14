@@ -22,6 +22,12 @@
 #'   different point shapes and a related legend is plotted. Default
 #'   is \code{FALSE}.
 #'
+#' @param color.by.sign Logical, if \code{TRUE}, points and error bars are
+#'   colored by the direction of the estimate (positive or negative) instead of
+#'   by model, as in \code{\link{plot_model}}. The first color of
+#'   \code{colors} is used for negative and the second for positive estimates.
+#'   Models are then distinguished by their position, or by facets when
+#'   \code{grid = TRUE}. Default is \code{FALSE}.
 #' @inheritParams plot_model
 #' @inheritParams plot_grpfrq
 #'
@@ -104,7 +110,8 @@ plot_models <- function(
   digits = 2,
   grid = FALSE,
   auto.label = TRUE,
-  prefix.labels = c("none", "varname", "label")
+  prefix.labels = c("none", "varname", "label"),
+  color.by.sign = FALSE
 ) {
   # retrieve list of fitted models
   input_list <- list(...)
@@ -299,21 +306,41 @@ plot_models <- function(
 
   # set up base plot
 
+  # color by model (default) or by the sign of the estimate
+  if (color.by.sign) {
+    ff$sign <- factor(
+      ifelse(ff$estimate > yintercept, "positive", "negative"),
+      levels = c("negative", "positive")
+    )
+    colour_var <- "sign"
+  } else {
+    colour_var <- "group"
+  }
+
   if (p.shape) {
     p <- ggplot2::ggplot(
       ff,
       ggplot2::aes(
         x = .data$term,
         y = .data$estimate,
-        colour = .data$group,
+        colour = .data[[colour_var]],
         shape = .data$p.stars
       )
     )
   } else {
     p <- ggplot2::ggplot(
       ff,
-      ggplot2::aes(x = .data$term, y = .data$estimate, colour = .data$group)
+      ggplot2::aes(
+        x = .data$term,
+        y = .data$estimate,
+        colour = .data[[colour_var]]
+      )
     )
+  }
+
+  # dodge by model when the color does not identify the model
+  if (color.by.sign) {
+    p <- p + ggplot2::aes(group = .data$group)
   }
 
   p <- p +
@@ -329,7 +356,7 @@ plot_models <- function(
       size = line.size
     ) +
     ggplot2::coord_flip() +
-    ggplot2::guides(colour = ggplot2::guide_legend(reverse = TRUE))
+    ggplot2::guides(colour = ggplot2::guide_legend(reverse = !color.by.sign))
 
   # show different shapes depending on p-value
 
@@ -392,8 +419,13 @@ plot_models <- function(
   }
 
   # set colors
-  p <- p +
-    ggplot2::scale_colour_manual(values = col_check2(colors, length(m.labels)))
+  # named values keep "negative" = first and "positive" = second color,
+  # also if all estimates have the same sign
+  col.values <- col_check2(colors, if (color.by.sign) 2 else length(m.labels))
+  if (color.by.sign) {
+    col.values <- stats::setNames(col.values[1:2], c("negative", "positive"))
+  }
+  p <- p + ggplot2::scale_colour_manual(values = col.values)
 
   # set axis and plot titles
 
@@ -411,7 +443,10 @@ plot_models <- function(
         wrap = wrap.title
       ),
       title = sjmisc::word_wrap(title, wrap = wrap.title),
-      colour = sjmisc::word_wrap(legend.title, wrap = wrap.legend.title),
+      colour = sjmisc::word_wrap(
+        if (color.by.sign && missing(legend.title)) "Direction" else legend.title,
+        wrap = wrap.legend.title
+      ),
       shape = sjmisc::word_wrap(legend.pval.title, wrap = wrap.legend.title)
     )
 
