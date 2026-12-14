@@ -2,6 +2,8 @@
 
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
+* `plot_model()` passes `discrete_x` to `ggeffects::plot()` for `type = "pred"`, `"eff"`, `"emm"` and `"int"`. This draws a numeric focal term with few values as points with error bars. It requires a ggeffects version that has `discrete_x` (#645).
+
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
 
 * Added `digits` to `plot_xtab()` and `plot_grpfrq()` for the decimals of percentage labels (#809).

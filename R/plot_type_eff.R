@@ -58,6 +58,7 @@ plot_type_eff <- function(
   dodge <- .1
   dot.alpha <- .5
   log.y <- FALSE
+  discrete_x <- FALSE
 
   # save number of terms, needed later
   n.terms <- length(insight::find_predictors(
@@ -79,6 +80,9 @@ plot_type_eff <- function(
   if ("log.y" %in% names(add.args)) {
     log.y <- eval(add.args[["log.y"]])
   }
+  if ("discrete_x" %in% names(add.args)) {
+    discrete_x <- eval(add.args[["discrete_x"]])
+  }
 
   # select color palette
   if (geom.colors[1] != "bw") {
@@ -95,22 +99,28 @@ plot_type_eff <- function(
     geom.colors <- col_check2(geom.colors, .ngrp)
   }
 
-  p <- graphics::plot(
-    dat,
-    show_ci = !is.na(ci.lvl),
-    facets = facets,
-    show_data = show.data,
-    colors = geom.colors,
-    use_theme = FALSE,
-    jitter = jitter,
-    case = case,
-    show_legend = show.legend,
-    dot_alpha = dot.alpha,
-    alpha = alpha,
-    dodge = dodge,
-    log_y = log.y,
-    dot_size = dot.size,
-    line_size = line.size
+  p <- do.call(
+    graphics::plot,
+    c(
+      list(
+        dat,
+        show_ci = !is.na(ci.lvl),
+        facets = facets,
+        show_data = show.data,
+        colors = geom.colors,
+        use_theme = FALSE,
+        jitter = jitter,
+        case = case,
+        show_legend = show.legend,
+        dot_alpha = dot.alpha,
+        alpha = alpha,
+        dodge = dodge,
+        log_y = log.y,
+        dot_size = dot.size,
+        line_size = line.size
+      ),
+      .discrete_x_args(discrete_x)
+    )
   )
 
   # set axis and plot titles
@@ -181,4 +191,18 @@ set_marginal_axis_limits <- function(plot, axis.lim) {
   } else {
     purrr::map(plot, ~ .x + limits)
   }
+}
+
+
+# `discrete_x` is only passed to `plot()` when requested, because it needs a
+# version of ggeffects that supports it
+.discrete_x_args <- function(discrete_x) {
+  if (!isTRUE(discrete_x)) {
+    return(NULL)
+  }
+  plot_method <- utils::getS3method("plot", "ggeffects", envir = asNamespace("ggeffects"))
+  if (!"discrete_x" %in% names(formals(plot_method))) {
+    insight::format_error("`discrete_x` requires a newer version of the {.pkg ggeffects} package.")
+  }
+  list(discrete_x = TRUE)
 }

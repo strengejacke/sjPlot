@@ -17,6 +17,11 @@ plot_type_int <- function(
   line.size,
   ...
 ) {
+  # `plot()` chooses the default for `facets` if it is NULL
+  if (missing(facets)) {
+    facets <- NULL
+  }
+
   # interaction terms are separated with ":"
   int.terms <- insight::find_interactions(
     model,
@@ -118,6 +123,7 @@ plot_type_int <- function(
     dodge <- 0.1
     dot.alpha <- 0.5
     log.y <- FALSE
+    discrete_x <- FALSE
 
     add.args <- lapply(match.call(expand.dots = FALSE)$`...`, function(x) x)
     if ("alpha" %in% names(add.args)) {
@@ -132,6 +138,9 @@ plot_type_int <- function(
     if ("log.y" %in% names(add.args)) {
       log.y <- eval(add.args[["log.y"]])
     }
+    if ("discrete_x" %in% names(add.args)) {
+      discrete_x <- eval(add.args[["discrete_x"]])
+    }
 
     # select color palette. use a separate variable, so the palette is
     # recomputed for the number of groups of each interaction term
@@ -142,22 +151,28 @@ plot_type_int <- function(
 
     # save plot of marginal effects for interaction terms
 
-    p <- graphics::plot(
-      dat,
-      show_ci = !is.na(ci.lvl),
-      facets = facets,
-      show_data = show.data,
-      colors = pal.colors,
-      jitter = jitter,
-      use_theme = FALSE,
-      case = case,
-      show_legend = show.legend,
-      dot_alpha = dot.alpha,
-      alpha = alpha,
-      dodge = dodge,
-      log_y = log.y,
-      dot_size = dot.size,
-      line_size = line.size
+    p <- do.call(
+      graphics::plot,
+      c(
+        list(
+          dat,
+          show_ci = !is.na(ci.lvl),
+          facets = facets,
+          show_data = show.data,
+          colors = pal.colors,
+          jitter = jitter,
+          use_theme = FALSE,
+          case = case,
+          show_legend = show.legend,
+          dot_alpha = dot.alpha,
+          alpha = alpha,
+          dodge = dodge,
+          log_y = log.y,
+          dot_size = dot.size,
+          line_size = line.size
+        ),
+        .discrete_x_args(discrete_x)
+      )
     )
 
     # set axis and plot titles
