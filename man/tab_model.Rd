@@ -76,6 +76,8 @@ tab_model(
   p.style = c("numeric", "stars", "numeric_stars", "scientific", "scientific_stars"),
   p.threshold = c(0.05, 0.01, 0.001),
   p.adjust = NULL,
+  p.adjust.across = FALSE,
+  p.adjust.n = NULL,
   case = "parsed",
   auto.label = TRUE,
   prefix.labels = c("none", "varname", "label"),
@@ -344,6 +346,21 @@ annotating p-values with asterisks. Only applies if
 
 \item{p.adjust}{String value, if not \code{NULL}, indicates the method
 to adjust p-values. See \code{\link[stats]{p.adjust}} for details.}
+
+\item{p.adjust.across}{Logical, if \code{TRUE}, the p-values of all models
+are adjusted together, as one family of tests, with the method given in
+\code{p.adjust}. By default (\code{FALSE}), \code{p.adjust} adjusts the
+p-values of each model separately. Requires one of the methods listed in
+\code{\link[stats]{p.adjust.methods}} (for example \code{"holm"},
+\code{"bonferroni"} or \code{"fdr"}). All coefficients shown in the
+table, including intercepts, enter the family. Not available for Bayesian
+models.}
+
+\item{p.adjust.n}{Numeric, the number of comparisons used by
+\code{\link[stats]{p.adjust}} (its argument \code{n}). If \code{NULL}
+(default), the number of p-values in the model, resp. in all models if
+\code{p.adjust.across = TRUE}, is used. Must not be smaller than that
+number. Requires \code{p.adjust}.}
 
 \item{case}{Desired target case. Labels will automatically converted into the
 specified character case. See \code{snakecase::to_any_case()} for more
