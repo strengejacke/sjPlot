@@ -144,6 +144,13 @@
 #'   \item{\code{"quart"}}{calculates and uses the quartiles (lower, median and
 #'   upper) of the moderator value.} \item{\code{"all"}}{uses all values of the
 #'   moderator variable.} }
+#' @param ri.group Character, only applies to \emph{Random Effects} plots
+#'   (\code{type = "re"}). Name of a variable in the model data that is constant
+#'   within the levels of the grouping factor, e.g. a between-subject
+#'   predictor. Random effects are ordered by this variable, so levels of the
+#'   same group are shown together, with the first level of the variable at the
+#'   top. Within a group, the order is the default order, or the order given
+#'   by \code{sort.est}.
 #' @param ri.nr Numeric vector. If \code{type = "re"} and fitted model has more
 #'   than one random intercept, \code{ri.nr} indicates which random effects of
 #'   which random intercept (or: which list elements of
@@ -483,6 +490,7 @@ plot_model <- function(model,
                        pred.type = c("fe", "re"),
                        mdrt.values = c("minmax", "meansd", "zeromax", "quart", "all"),
                        ri.nr = NULL,
+                       ri.group = NULL,
                        title = NULL,
                        axis.title = NULL,
                        axis.labels = NULL,
@@ -666,6 +674,7 @@ plot_model <- function(model,
     p <- plot_type_ranef(
       model = model,
       ri.nr = ri.nr,
+      ri.group = ri.group,
       ci.lvl = ci.lvl,
       se = se,
       tf = transform,
