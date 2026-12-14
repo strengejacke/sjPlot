@@ -211,6 +211,12 @@
 #'   raw data points.
 #' @param show.legend For \emph{Marginal Effects} plots, shows or hides the
 #'   legend.
+#' @param show.reflvl Logical, if \code{TRUE}, the reference level of each
+#'   categorical predictor is added to coefficient plots (\code{type = "est"},
+#'   \code{"std"}, \code{"std2"}). The reference level is drawn at the null
+#'   value (0, or 1 if \code{transform = "exp"}) without confidence interval
+#'   and is labelled \code{"ref"} when values are shown. Only supported for
+#'   treatment contrasts.
 #' @param show.zeroinf Logical, if \code{TRUE}, shows the zero-inflation part of
 #'   hurdle- or zero-inflated models.
 #' @param vcov.fun Variance-covariance matrix used to compute uncertainty
@@ -502,6 +508,7 @@ plot_model <- function(model,
                        show.data = FALSE,
                        show.legend = TRUE,
                        show.zeroinf = TRUE,
+                       show.reflvl = FALSE,
                        value.offset = NULL,
                        value.size,
                        jitter = NULL,
@@ -649,6 +656,7 @@ plot_model <- function(model,
       bpe.color = bpe.color,
       facets = grid,
       show.zeroinf = show.zeroinf,
+      show.reflvl = show.reflvl,
       p.threshold = p.threshold,
       p.val = p.val,
       vcov.fun = vcov.fun,

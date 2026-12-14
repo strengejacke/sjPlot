@@ -70,6 +70,8 @@
 
 * `tab_model(rm.terms = ...)` no longer re-inserts removed factor levels as reference rows when `show.reflvl = TRUE` (#654).
 
+* Added `show.reflvl` to `plot_model()` to add the reference level of categorical predictors to coefficient plots (#402).
+
 # sjPlot 2.8.17
 
 ## Bug fixes

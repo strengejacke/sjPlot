@@ -29,6 +29,7 @@ plot_type_est <- function(
   bpe.color,
   facets,
   show.zeroinf,
+  show.reflvl = FALSE,
   p.threshold,
   p.val,
   vcov.fun,
@@ -68,6 +69,10 @@ plot_type_est <- function(
     std.response = std.response,
     ...
   )
+
+  if (isTRUE(show.reflvl)) {
+    dat <- add_reference_rows(dat, model, tf)
+  }
 
   # fix brms coefficient names
 
@@ -146,4 +151,57 @@ plot_type_est <- function(
     ci.style = ci.style,
     ...
   )
+}
+
+
+# Adds one row for the reference level of each categorical predictor
+# (treatment contrasts), placed before the first coefficient of that
+# predictor. The row has no confidence interval and no p-value.
+add_reference_rows <- function(dat, model, tf = NULL) {
+  model.data <- tryCatch(insight::get_data(model, verbose = FALSE), error = function(e) NULL)
+  if (is.null(model.data) || nrow(dat) == 0L) {
+    return(dat)
+  }
+  # estimates are transformed later, except for Bayesian models
+  null.value <- if (is.stan(model) && identical(tf, "exp")) 1 else 0
+  by <- intersect(c("facet", "response.level", "response"), names(dat))
+  grp <- if (length(by) > 0L) interaction(dat[by], drop = TRUE) else factor(rep(1L, nrow(dat)))
+  dat$reflvl <- FALSE
+
+  out <- lapply(split(dat, grp), function(part) {
+    for (v in names(model.data)) {
+      x <- model.data[[v]]
+      if (!is.factor(x) && !is.character(x)) next
+      lv <- if (is.factor(x)) levels(x) else sort(unique(x))
+      if (length(lv) < 2L) next
+      coefs <- which(part$term %in% paste0(v, lv[-1L]))
+      if (length(coefs) == 0L || paste0(v, lv[1L]) %in% part$term) next
+      ref <- part[coefs[1L], , drop = FALSE]
+      ref$term <- paste0(v, lv[1L])
+      ref$estimate <- null.value
+      for (col in intersect(c("std.error", "conf.low", "conf.high", "statistic", "p.value"), names(ref))) {
+        ref[[col]] <- NA_real_
+      }
+      ref$reflvl <- TRUE
+      part <- rbind(part[seq_len(coefs[1L] - 1L), , drop = FALSE], ref, part[coefs[1L]:nrow(part), , drop = FALSE])
+    }
+    part
+  })
+  res <- do.call(rbind, unname(out))
+  rownames(res) <- NULL
+  keep <- attributes(dat)[setdiff(names(attributes(dat)), c("names", "row.names", "class"))]
+  attributes(res)[names(keep)] <- keep
+  # pretty labels for the added rows, in the style of format_parameters()
+  pretty <- attr(res, "pretty_names")
+  ref.terms <- res$term[res$reflvl]
+  if (!is.null(pretty) && length(ref.terms) > 0L) {
+    ref.vars <- vapply(ref.terms, function(.t) {
+      v <- names(model.data)[startsWith(.t, names(model.data))]
+      v[which.max(nchar(v))]
+    }, character(1))
+    new.labels <- paste0(ref.vars, " [", substring(ref.terms, nchar(ref.vars) + 1L), "]")
+    names(new.labels) <- ref.terms
+    attr(res, "pretty_names") <- c(pretty, new.labels)
+  }
+  res
 }

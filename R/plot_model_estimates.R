@@ -105,6 +105,9 @@ plot_model_estimates <- function(model,
 
   if (show.p) dat$p.label <- sprintf("%s %s", dat$p.label, dat$p.stars)
 
+  # reference levels have no estimate to show
+  if ("reflvl" %in% names(dat)) dat$p.label[which(dat$reflvl)] <- "ref"
+
 
   # create default grouping, depending on the effect:
   # split positive and negative associations with outcome
