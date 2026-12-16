@@ -149,6 +149,8 @@ test_that("tab_model() shows AIC and AICc of forecast::Arima (#889)", {
   fit <- forecast::Arima(datasets::lh, order = c(1, 0, 0))
   tab <- suppressWarnings(tab_model(fit, show.aic = TRUE, show.aicc = TRUE))
   expect_equal(as.numeric(summary_cell(tab, "AIC")), round(stats::AIC(fit), 3), tolerance = 1e-8)
+  # performance before 0.20.0.2 miscounts the parameters in performance_aicc() of Arima models
+  skip_if_not_installed("performance", minimum_version = "0.20.0.2")
   expect_equal(as.numeric(summary_cell(tab, "AICc")), round(fit$aicc, 3), tolerance = 1e-8)
 })
 
