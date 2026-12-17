@@ -469,6 +469,8 @@ view_df <- function(x,
     '<span class="omit"' = sprintf('<span style="%s"', css.omit)
   )
   knitr <- page.content
+  # Byte substitutions discard the UTF-8 marker.
+  knitr_utf8 <- Encoding(knitr) == "UTF-8"
   for (tag in names(inline_tags)) {
     knitr <- gsub(tag, inline_tags[[tag]], knitr, fixed = TRUE, useBytes = TRUE)
   }
@@ -491,7 +493,8 @@ view_df <- function(x,
       knitr = knitr,
       file = file,
       viewer = use.viewer
-    )
+    ),
+    knitr.utf8 = knitr_utf8 && validUTF8(knitr)
   )
 }
 
