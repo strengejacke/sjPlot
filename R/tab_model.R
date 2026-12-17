@@ -1224,7 +1224,7 @@ tab_model <- function(
 
   if (grepl("stars", p.style))
     footnote <- sprintf(
-      "* p&lt;%s&nbsp;&nbsp;&nbsp;** p&lt;%s&nbsp;&nbsp;&nbsp;*** p&lt;%s",
+      "&#42; p&lt;%s&nbsp;&nbsp;&nbsp;** p&lt;%s&nbsp;&nbsp;&nbsp;*** p&lt;%s",
       format(p.threshold[1]),
       format(p.threshold[2]),
       format(p.threshold[3])
