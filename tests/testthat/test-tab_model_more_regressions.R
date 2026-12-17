@@ -43,6 +43,7 @@ test_that("tab_model(bootstrap = TRUE) works for lmer (#812)", {
 
 test_that("tab_model() works for nlme::lme when intervals() fails (#602)", {
   skip_if_not_installed("nlme")
+  skip_if_not_installed("lme4")
   set.seed(5)
   d <- data.frame(g = factor(rep(1:6, each = 4)), x = rnorm(24), z = rnorm(24))
   d$y <- 1 + 0.5 * d$x + rnorm(24)
@@ -179,27 +180,29 @@ test_that("tab_model() shows random effects for spaMM models (#969)", {
 
 test_that("tab_model() lists main effects and interactions of a mixed brms model (#646)", {
   skip_on_cran()
-  skip_if_offline()
   skip_if_not_installed("brms")
   skip_if_not_installed("httr2")
+  skip_if_not_installed("curl")
+  skip_if_offline()
   m <- suppressWarnings(insight::download_model("brms_mixed_8"))
   skip_if(is.null(m), "model not available")
   draws <- as.data.frame(brms::as_draws_df(m))
   # R2, ICC and random effect variances would refit a null model with Stan
   rows <- tab_rows(tab_model(m, show.icc = FALSE, show.r2 = FALSE, show.re.var = FALSE))
-  expect_true(all(c("Intercept", "Age", "Base", "Trt: Trt1", "Base:Trt1") %in% names(rows)))
+  expect_true(all(c("Intercept", "Age", "Base", "Trt: Trt 1", "Base:Trt1") %in% names(rows)))
   expect_false(anyDuplicated(names(rows)) > 0)
   pars <- c("b_Intercept", "b_Age", "b_Base", "b_Trt1", "b_Base:Trt1")
   est <- exp(vapply(pars, function(p) stats::median(draws[[p]]), numeric(1)))
-  shown <- as.numeric(vapply(rows[c("Intercept", "Age", "Base", "Trt: Trt1", "Base:Trt1")], `[`, character(1), 2))
+  shown <- as.numeric(vapply(rows[c("Intercept", "Age", "Base", "Trt: Trt 1", "Base:Trt1")], `[`, character(1), 2))
   expect_equal(shown, unname(round(est, 2)), tolerance = 1e-8)
 })
 
 test_that("tab_model() shows one column pair per response of a multivariate brms model (#677)", {
   skip_on_cran()
-  skip_if_offline()
   skip_if_not_installed("brms")
   skip_if_not_installed("httr2")
+  skip_if_not_installed("curl")
+  skip_if_offline()
   m <- suppressWarnings(insight::download_model("brms_mv_2"))
   skip_if(is.null(m), "model not available")
   draws <- as.data.frame(brms::as_draws_df(m))
