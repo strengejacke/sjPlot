@@ -23,6 +23,9 @@ print.sjTable <- function(x, ...) {
 #' @export
 knit_print.sjTable <-  function(x, ...) {
   out <- x$knitr
+  if (isTRUE(attr(x, "knitr.utf8", exact = TRUE))) {
+    Encoding(out) <- "UTF-8"
+  }
   out <- replace_umlauts(out)
   knitr::asis_output(out)
   # knitr::asis_output(input$knitr)
