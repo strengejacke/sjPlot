@@ -264,7 +264,7 @@ plot_models <- function(
   # add p-asterisks to data
 
   ff$p.stars <- get_p_stars(ff$p.value, p.threshold)
-  ff$p.label <- sprintf("%.*f", digits, ff$estimate)
+  ff$p.label <- dec_mark(sprintf("%.*f", digits, ff$estimate))
   if (show.p) {
     ff$p.label <- sprintf("%s %s", ff$p.label, ff$p.stars)
   }

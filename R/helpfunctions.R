@@ -261,9 +261,9 @@ crosstabsum <- function(x, grp, weight.by) {
   }
   # pvalue in string
   if (p.value < 0.001) {
-    pvas <- sprintf("%s.001", p_zero)
+    pvas <- dec_mark(sprintf("%s.001", p_zero))
   } else {
-    pvas <- sub("0", p_zero, sprintf("%.3f", p.value))
+    pvas <- dec_mark(sub("0", p_zero, sprintf("%.3f", p.value)))
   }
   # check whether variables are dichotome or if they have more
   # than two categories. if they have more, use Cramer's V to calculate
@@ -278,9 +278,9 @@ crosstabsum <- function(x, grp, weight.by) {
             ~ "p" == pva,
           list(
             tn = summary(ftab)$n.cases,
-            c2 = sprintf("%.2f", chsq$statistic),
+            c2 = dec_mark(sprintf("%.2f", chsq$statistic)),
             dft = c(chsq$parameter),
-            kook = sprintf("%.2f", sjstats::cramer(ftab)),
+            kook = dec_mark(sprintf("%.2f", sjstats::cramer(ftab))),
             pva = pvas
           )
         )
@@ -293,7 +293,7 @@ crosstabsum <- function(x, grp, weight.by) {
           list(
             tn = summary(ftab)$n.cases,
             dft = c(chsq$parameter),
-            kook = sprintf("%.2f", sjstats::cramer(ftab)),
+            kook = dec_mark(sprintf("%.2f", sjstats::cramer(ftab))),
             pva = pvas
           )
         )
@@ -312,9 +312,9 @@ crosstabsum <- function(x, grp, weight.by) {
             ~ "p" == pva,
           list(
             tn = summary(ftab)$n.cases,
-            c2 = sprintf("%.2f", chsq$statistic),
+            c2 = dec_mark(sprintf("%.2f", chsq$statistic)),
             dft = c(chsq$parameter),
-            kook = sprintf("%.2f", sjstats::phi(ftab)),
+            kook = dec_mark(sprintf("%.2f", sjstats::phi(ftab))),
             pva = pvas
           )
         )
@@ -327,7 +327,7 @@ crosstabsum <- function(x, grp, weight.by) {
           list(
             tn = summary(ftab)$n.cases,
             dft = c(chsq$parameter),
-            kook = sprintf("%.2f", sjstats::phi(ftab)),
+            kook = dec_mark(sprintf("%.2f", sjstats::phi(ftab))),
             pva = pvas
           )
         )

@@ -100,7 +100,7 @@ dist_norm <- function(
       ) +
       ggplot2::annotate(
         "text",
-        label = sprintf("x = %.2f", cs),
+        label = dec_mark(sprintf("x = %.2f", cs)),
         x = cs,
         y = 0,
         vjust = 1.3
@@ -112,7 +112,7 @@ dist_norm <- function(
         gp <- gp +
           ggplot2::annotate(
             "text",
-            label = sprintf("p = %.2f", pv),
+            label = dec_mark(sprintf("p = %.2f", pv)),
             x = norm,
             y = 0,
             hjust = -0.1,
@@ -256,7 +256,7 @@ dist_chisq <- function(
         "text",
         label = as.character(as.expression(substitute(
           chi^2 == c2,
-          list(c2 = sprintf("%.2f", cs))
+          list(c2 = dec_mark(sprintf("%.2f", cs)))
         ))),
         parse = TRUE,
         x = cs,
@@ -270,7 +270,7 @@ dist_chisq <- function(
         gp <- gp +
           ggplot2::annotate(
             "text",
-            label = sprintf("p = %.2f", pv),
+            label = dec_mark(sprintf("p = %.2f", pv)),
             x = chi2,
             y = 0,
             hjust = -0.1,
@@ -409,7 +409,7 @@ dist_f <- function(
       ) +
       ggplot2::annotate(
         "text",
-        label = sprintf("F = %.2f", fv),
+        label = dec_mark(sprintf("F = %.2f", fv)),
         x = fv,
         y = 0,
         vjust = 1.3
@@ -421,7 +421,7 @@ dist_f <- function(
         gp <- gp +
           ggplot2::annotate(
             "text",
-            label = sprintf("p = %.2f", pv),
+            label = dec_mark(sprintf("p = %.2f", pv)),
             x = f,
             y = 0,
             hjust = -0.1,
@@ -557,7 +557,7 @@ dist_t <- function(
       ) +
       ggplot2::annotate(
         "text",
-        label = sprintf("t = %.2f", tv),
+        label = dec_mark(sprintf("t = %.2f", tv)),
         x = tv,
         y = 0,
         vjust = 1.3
@@ -569,7 +569,7 @@ dist_t <- function(
         gp <- gp +
           ggplot2::annotate(
             "text",
-            label = sprintf("p = %.2f", pv),
+            label = dec_mark(sprintf("p = %.2f", pv)),
             x = t,
             y = 0,
             hjust = -0.1,

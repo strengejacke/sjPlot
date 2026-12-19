@@ -101,7 +101,7 @@ plot_model_estimates <- function(model,
   # add p-asterisks to data
 
   dat$p.stars <- get_p_stars(dat$p.value, p.threshold)
-  dat$p.label <- sprintf("%.*f", digits, dat$estimate)
+  dat$p.label <- dec_mark(sprintf("%.*f", digits, dat$estimate))
 
   if (show.p) dat$p.label <- sprintf("%s %s", dat$p.label, dat$p.stars)
 

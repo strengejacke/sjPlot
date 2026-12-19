@@ -537,14 +537,14 @@ plot_grpfrq <- function(
           if (wt$p.value < 0.001) {
             modsum <- as.character(as.expression(substitute(
               p[pgrp] < pval,
-              list(pgrp = sprintf("(%i|%i)", i, j), pval = 0.001)
+              list(pgrp = sprintf("(%i|%i)", i, j), pval = dec_mark("0.001"))
             )))
           } else {
             modsum <- as.character(as.expression(substitute(
               p[pgrp] == pval,
               list(
                 pgrp = sprintf("(%i|%i)", i, j),
-                pval = sprintf("%.3f", wt$p.value)
+                pval = dec_mark(sprintf("%.3f", wt$p.value))
               )
             )))
           }
@@ -766,7 +766,7 @@ plot_grpfrq <- function(
           ggplot2::geom_text(
             ggplot2::aes(
               y = .data$ypos,
-              label = sprintf("%i\n(%.*f%%)", .data$frq, digits, .data$prz)
+              label = dec_mark(sprintf("%i\n(%.*f%%)", .data$frq, digits, .data$prz))
             ),
             show.legend = FALSE
           )
@@ -779,7 +779,7 @@ plot_grpfrq <- function(
       } else if (show.prc) {
         ggvaluelabels <-
           ggplot2::geom_text(
-            ggplot2::aes(y = .data$ypos, label = sprintf("%.*f%%", digits, .data$prz)),
+            ggplot2::aes(y = .data$ypos, label = dec_mark(sprintf("%.*f%%", digits, .data$prz))),
             show.legend = FALSE
           )
       } else {
@@ -799,7 +799,7 @@ plot_grpfrq <- function(
             ggplot2::geom_text(
               ggplot2::aes(
                 y = .data$frq + y_offset,
-                label = sprintf("%i (%.*f%%)", .data$frq, digits, .data$prz)
+                label = dec_mark(sprintf("%i (%.*f%%)", .data$frq, digits, .data$prz))
               ),
               position = text.pos,
               vjust = vjust,
@@ -811,7 +811,7 @@ plot_grpfrq <- function(
             ggplot2::geom_text(
               ggplot2::aes(
                 y = .data$frq + y_offset,
-                label = sprintf("%i\n(%.*f%%)", .data$frq, digits, .data$prz)
+                label = dec_mark(sprintf("%i\n(%.*f%%)", .data$frq, digits, .data$prz))
               ),
               position = text.pos,
               vjust = vjust,
@@ -836,7 +836,7 @@ plot_grpfrq <- function(
           ggplot2::geom_text(
             ggplot2::aes(
               y = .data$frq + y_offset,
-              label = sprintf("%.*f%%", digits, .data$prz)
+              label = dec_mark(sprintf("%.*f%%", digits, .data$prz))
             ),
             position = text.pos,
             hjust = hjust,
