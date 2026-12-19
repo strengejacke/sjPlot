@@ -8,7 +8,7 @@
 
 * Value labels in `plot_frq()` and `plot_likert()` use the decimal mark from `options(OutDec)` (#436).
 
-* Value labels in `plot_xtab()`, `plot_grpfrq()`, `plot_stackfrq()`, `plot_model()` and `plot_models()`, and the test statistics printed by `plot_xtab()` and `plot_grpfrq()` (`show.summary = TRUE`), use the decimal mark from `options(OutDec)` (#436).
+* Value labels in `plot_xtab()`, `plot_grpfrq()`, `plot_stackfrq()`, `plot_model()` and `plot_models()`, the test statistics printed by `plot_xtab()` and `plot_grpfrq()` (`show.summary = TRUE`), `dist_norm()`, `dist_t()`, `dist_f()`, `dist_chisq()`, `sjp.chi2()` and the p-values printed by `sjp.poly()`, use the decimal mark from `options(OutDec)` (#436).
 
 * `plot_model()` and `plot_models()` hide the threshold coefficients of `MASS::polr()` and `ordinal::clm()` models when `show.intercept = FALSE` (#900).
 

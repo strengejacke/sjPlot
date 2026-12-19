@@ -199,7 +199,7 @@ sjp.poly <- function(
       )
       # iterate polynomial terms and print p-value for each polynom
       for (j in seq_len(i)) {
-        p.out <- paste0(p.out, sprintf("p(x^%i): %.3f\n", j, unname(pvals[j])))
+        p.out <- paste0(p.out, dec_mark(sprintf("p(x^%i): %.3f\n", j, unname(pvals[j]))))
       }
       # add separator line after each model
       p.out <- paste0(p.out, "\n")

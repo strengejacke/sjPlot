@@ -109,7 +109,7 @@ sjp.chi2 <- function(
       high = grDevices::rgb(5, 113, 176, maxColorValue = 255),
       midpoint = 0.05
     ) +
-    ggplot2::geom_text(label = sprintf("%.3f", m$p.value)) +
+    ggplot2::geom_text(label = dec_mark(sprintf("%.3f", m$p.value))) +
     ggplot2::labs(title = title, x = NULL, y = NULL, fill = legend.title)
   # ---------------------------------------------------------
   # hide legend?
