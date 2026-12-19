@@ -22,6 +22,7 @@ test_that("plot_frq respects options(OutDec)", {
 })
 
 test_that("plot_likert respects options(OutDec)", {
+  skip_if_not_installed("ggrepel")
   old <- options(OutDec = ",")
   on.exit(options(old))
   d <- data.frame(a = c(1, 2, 3, 4, 2, 1, 2), b = c(3, 4, 2, 1, 1, 2, 3), c = c(1, 2, 3, 4, 2, 1, 3))
