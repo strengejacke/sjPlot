@@ -302,12 +302,13 @@ tab_itemscale <- function(df,
     sort.column = sort.column,
     show.type = FALSE,
     show.rownames = TRUE,
-    use.viewer = TRUE,
+    use.viewer = use.viewer,
     encoding = encoding,
     show.footnote = TRUE,
     footnotes = footns,
     file = file
   )
+  html$viewer.with.file <- !missing(use.viewer)
 
   html2 <- NULL
 

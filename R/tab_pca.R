@@ -559,5 +559,6 @@ tab_pca <- function(data,
                            removed.items = removableItems,
                            file = file,
                            header = table.header,
-                           viewer = use.viewer))
+                           viewer = use.viewer,
+                           viewer.with.file = !missing(use.viewer)))
 }
