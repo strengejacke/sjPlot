@@ -12,7 +12,7 @@ print.sjTable <- function(x, ...) {
     (is_interactive() && isTRUE(x$viewer) && isTRUE(x$viewer.with.file))
   if (show_table) {
     x$page.complete <- replace_umlauts(x$page.complete)
-    # else open in viewer pane
+    # open in viewer pane or browser
     htmlFile <- tempfile(fileext = ".html")
     write(x$page.complete, file = htmlFile)
     # check whether we have RStudio Viewer

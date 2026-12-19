@@ -2,7 +2,8 @@ test_that("use.viewer = TRUE shows a table that is also saved to file", {
   skip_if_not_installed("testthat", "3.2.0")
   m <- lm(mpg ~ wt, data = mtcars)
   shown <- 0L
-  withr::local_options(viewer = function(url) shown <<- shown + 1L)
+  op <- options(viewer = function(url) shown <<- shown + 1L)
+  on.exit(options(op), add = TRUE)
   testthat::local_mocked_bindings(is_interactive = function() TRUE)
 
   f <- tempfile(fileext = ".html")
@@ -35,8 +36,11 @@ test_that("use.viewer = TRUE shows a table that is also saved to file", {
 
 test_that("a file is not shown in non-interactive sessions", {
   m <- lm(mpg ~ wt, data = mtcars)
+  skip_if_not_installed("testthat", "3.2.0")
+  testthat::local_mocked_bindings(is_interactive = function() FALSE)
   shown <- 0L
-  withr::local_options(viewer = function(url) shown <<- shown + 1L)
+  op <- options(viewer = function(url) shown <<- shown + 1L)
+  on.exit(options(op), add = TRUE)
   f <- tempfile(fileext = ".html")
   on.exit(unlink(f), add = TRUE)
   print(tab_model(m, file = f, use.viewer = TRUE))
