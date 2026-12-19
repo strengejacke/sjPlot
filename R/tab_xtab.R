@@ -166,8 +166,10 @@ tab_xtab <- function(var.row,
   # check weights. The third positional argument is `weight.by`, not a third
   # variable: `tab_xtab()` creates two-way tables only.
   if (!is.null(weight.by)) {
-    if (!is.numeric(weight.by) || !is.null(attr(weight.by, "labels", exact = TRUE)) ||
-      anyNA(weight.by) || any(weight.by < 0)) {
+    invalid_weights <- !is.numeric(weight.by) ||
+      !is.null(attr(weight.by, "labels", exact = TRUE)) ||
+      anyNA(weight.by) || any(weight.by < 0)
+    if (invalid_weights) {
       stop(
         "`weight.by` must be a numeric vector of weights, without value labels, ",
         "missing or negative values. ",
