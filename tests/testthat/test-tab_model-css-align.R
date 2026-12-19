@@ -14,32 +14,33 @@ test_that("css.centeralign right-aligns the data columns of tab_model()", {
   expect_false(any(grepl("text-align:center;  \">", cells(right), fixed = TRUE)))
 })
 
-test_that("align.ci pads both CI limits to a common integer width", {
+test_that("align.ci wraps both CI limits in blocks of equal width", {
   m <- lm(disp ~ wt + hp, data = mtcars)
-  ci_cells <- function(x) {
-    html <- x$page.content
-    cells <- regmatches(html, gregexpr("[^>]*&ndash;[^<]*", html))[[1]]
-    cells <- gsub("&#8199;", "0", cells, fixed = TRUE)
-    cells <- gsub("&#45;", "-", cells, fixed = TRUE)
-    cells <- gsub("&nbsp;", "", cells, fixed = TRUE)
-    strsplit(cells, "&ndash;", fixed = TRUE)
-  }
-  int_width <- function(x) nchar(sub("\\..*$", "", x))
-
   plain <- tab_model(m, use.viewer = FALSE)
-  padded <- tab_model(m, align.ci = TRUE, use.viewer = FALSE)
-
-  # default output is unchanged
-  expect_false(grepl("&#8199;", plain$page.content, fixed = TRUE))
-  expect_match(padded$page.content, "&#8199;", fixed = TRUE)
-  # the unpadded limits differ in width, the padded ones do not
-  lim <- ci_cells(plain)
-  expect_gt(length(unique(int_width(vapply(lim, `[`, "", 1)))), 1)
-  lim <- ci_cells(padded)
-  expect_length(unique(int_width(vapply(lim, `[`, "", 1))), 1)
-  expect_length(unique(int_width(vapply(lim, `[`, "", 2))), 1)
-  # padding does not change the numbers
-  stripped <- gsub("&#8199;", "", padded$page.content, fixed = TRUE)
+  aligned <- tab_model(m, align.ci = TRUE, use.viewer = FALSE)
+  span_pattern <- "<span style='display:inline-block;min-width:[0-9]+ch;text-align:right;'>[^<]*</span>"
+  cell_pattern <- paste0(span_pattern, "[^<]*", span_pattern)
+  # one CI cell per row, each with a lower and an upper limit
+  cells <- regmatches(aligned$page.content, gregexpr(cell_pattern, aligned$page.content))[[1]]
+  expect_length(cells, 3)
+  widths <- function(cell) {
+    as.numeric(regmatches(cell, gregexpr("(?<=min-width:)[0-9]+", cell, perl = TRUE))[[1]])
+  }
+  w <- do.call(rbind, lapply(cells, widths))
+  # the widest value is "-189.65" (lower) and "105.74" (upper), including the minus sign
+  expect_identical(unique(w[, 1]), 7)
+  expect_identical(unique(w[, 2]), 6)
+  # default output has no blocks, and removing the blocks gives the default output
+  expect_false(grepl("inline-block", plain$page.content, fixed = TRUE))
+  stripped <- gsub("<span style='display:inline-block;[^>]*>([^<]*)</span>", "\\1", aligned$page.content)
   expect_identical(stripped, plain$page.content)
-  expect_match(padded$knitr, "&#8199;", fixed = TRUE)
+  expect_match(aligned$knitr, "inline-block", fixed = TRUE)
+})
+
+test_that("align.ci has no effect with collapse.ci = TRUE", {
+  m <- lm(disp ~ wt + hp, data = mtcars)
+  expect_identical(
+    tab_model(m, collapse.ci = TRUE, align.ci = TRUE, use.viewer = FALSE)$page.content,
+    tab_model(m, collapse.ci = TRUE, use.viewer = FALSE)$page.content
+  )
 })
