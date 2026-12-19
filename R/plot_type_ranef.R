@@ -27,13 +27,18 @@ plot_type_ranef <- function(model,
     ci.lvl <- NA
   }
 
-  if (!requireNamespace("lme4", quietly = TRUE)) {
+  is_gam <- inherits(model, "gam")
+
+  if (!is_gam && !requireNamespace("lme4", quietly = TRUE)) {
     stop("Package 'lme4' required for this function to work, please install it.")
   }
 
   # get tidy output of summary ----
 
-  if (inherits(model, "glmmTMB")) {
+  if (is_gam) {
+    gam_re <- gam_ranef(model)
+    rand.ef <- gam_re$estimates
+  } else if (inherits(model, "glmmTMB")) {
     if (!requireNamespace("glmmTMB", quietly = TRUE)) {
       stop("Package 'glmmTMB' required for this function to work, please install it.")
     }
@@ -51,6 +56,8 @@ plot_type_ranef <- function(model,
 
   if (inherits(model, "clmm"))
     rand.se <- NULL
+  else if (is_gam)
+    rand.se <- gam_re$se
   else if (inherits(model, "glmmTMB")) {
     rand.se <- purrr::map(rand.ef, function(effects) {
       variances <- attr(effects, "condVar")
