@@ -33,7 +33,8 @@ tab_xtab(
   emph.total = FALSE,
   emph.color = "#f8f8f8",
   separate.cols = FALSE,
-  string.stats = c(obs = "N", exp = "Expected", row = "Row %", col = "Col %", cell = "Total %"),
+  string.stats = c(obs = "N", exp = "Expected", row = "Row \%", col = "Col \%", cell =
+    "Total \%"),
   prc.sign = "&nbsp;&#37;",
   hundret = "100.0",
   CSS = NULL,
@@ -72,7 +73,8 @@ sjt.xtab(
   emph.total = FALSE,
   emph.color = "#f8f8f8",
   separate.cols = FALSE,
-  string.stats = c(obs = "N", exp = "Expected", row = "Row %", col = "Col %", cell = "Total %"),
+  string.stats = c(obs = "N", exp = "Expected", row = "Row \%", col = "Col \%", cell =
+    "Total \%"),
   prc.sign = "&nbsp;&#37;",
   hundret = "100.0",
   CSS = NULL,
