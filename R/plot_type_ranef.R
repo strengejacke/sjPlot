@@ -252,7 +252,7 @@ plot_type_ranef <- function(model,
       # but value labels
 
       ps <- rep("", nrow(tmp))
-      if (show.values) ps <- sprintf("%.*f", digits, tmp$estimate)
+      if (show.values) ps <- dec_mark(sprintf("%.*f", digits, tmp$estimate))
       tmp$p.label <- ps
 
       tmp

@@ -438,13 +438,13 @@ plot_xtab <- function(
         ggvaluelabels <- ggplot2::geom_text(
           ggplot2::aes(
             y = .data$ypos + y_offset,
-            label = sprintf(
+            label = dec_mark(sprintf(
               "%.*f%%%s(n=%i)",
               digits,
               100 * .data$prc,
               .data$line.break,
               .data$n
-            )
+            ))
           ),
           position = ggplot2::position_dodge(posdodge),
           vjust = vjust,
@@ -454,7 +454,7 @@ plot_xtab <- function(
         ggvaluelabels <- ggplot2::geom_text(
           ggplot2::aes(
             y = .data$ypos + y_offset,
-            label = sprintf("%.*f%%", digits, 100 * .data$prc)
+            label = dec_mark(sprintf("%.*f%%", digits, 100 * .data$prc))
           ),
           position = ggplot2::position_dodge(posdodge),
           vjust = vjust,
@@ -476,13 +476,13 @@ plot_xtab <- function(
         ggvaluelabels <- ggplot2::geom_text(
           ggplot2::aes(
             y = .data$ypos,
-            label = sprintf(
+            label = dec_mark(sprintf(
               "%.*f%%%s(n=%i)",
               digits,
               100 * .data$prc,
               .data$line.break,
               .data$n
-            )
+            ))
           ),
           vjust = vjust,
           hjust = hjust
@@ -491,7 +491,7 @@ plot_xtab <- function(
         ggvaluelabels <- ggplot2::geom_text(
           ggplot2::aes(
             y = .data$ypos,
-            label = sprintf("%.*f%%", digits, 100 * .data$prc)
+            label = dec_mark(sprintf("%.*f%%", digits, 100 * .data$prc))
           ),
           vjust = vjust,
           hjust = hjust
