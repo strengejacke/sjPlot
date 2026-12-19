@@ -25,6 +25,15 @@
 #'          different background color. See \code{emph.color}.
 #' @param emph.color Logical, if \code{emph.total = TRUE}, this color value will be used
 #'          for painting the background of the total column and row. Default is a light grey.
+#' @param separate.cols Logical, if \code{TRUE}, each statistic that is shown
+#'          (observed and expected values, row, column and cell percentages) gets
+#'          its own column below each category of \code{var.col} and below the
+#'          total, with a sub-heading from \code{string.stats}, instead of being
+#'          printed below each other in one cell. Default is \code{FALSE}.
+#' @param string.stats Named character vector with the sub-headings used when
+#'          \code{separate.cols = TRUE}. The names are \code{"obs"}, \code{"exp"},
+#'          \code{"row"}, \code{"col"} and \code{"cell"}. Missing names use the
+#'          defaults.
 #' @param prc.sign The percentage sign that is printed in the table cells, in HTML-format.
 #'          Default is \code{"&nbsp;\%"}, hence the percentage sign has a non-breaking-space after
 #'          the percentage value.
@@ -126,6 +135,8 @@ tab_xtab <- function(var.row,
                      tdcol.col = "#339933",
                      emph.total = FALSE,
                      emph.color = "#f8f8f8",
+                     separate.cols = FALSE,
+                     string.stats = c(obs = "N", exp = "Expected", row = "Row %", col = "Col %", cell = "Total %"),
                      prc.sign = "&nbsp;&#37;",
                      hundret = "100.0",
                      CSS = NULL,
@@ -149,6 +160,14 @@ tab_xtab <- function(var.row,
   encoding <- get.encoding(encoding)
   # match arguments
   statistics <- match.arg(statistics)
+  # sub-headings of the statistics shown in separate columns
+  default.stats <- c(obs = "N", exp = "Expected", row = "Row %", col = "Col %", cell = "Total %")
+  default.stats[intersect(names(string.stats), names(default.stats))] <- string.stats[intersect(names(string.stats), names(default.stats))]
+  string.stats <- default.stats
+  stat.shown <- c(obs = show.obs, exp = show.exp, row = show.row.prc, col = show.col.prc, cell = show.cell.prc)
+  # number of columns that each category occupies
+  n.sub <- if (isTRUE(separate.cols)) max(1L, sum(stat.shown)) else 1L
+  colspan.sub <- if (n.sub > 1L) sprintf(" colspan=\"%i\"", n.sub) else ""
   # --------------------------------------------------------
   # get variable name
   # --------------------------------------------------------
@@ -322,7 +341,7 @@ tab_xtab <- function(var.row,
     th.title.tag <- sprintf(" title=\"%s\"", n.var.row)
   else
     th.title.tag <- ""
-  page.content <- paste(page.content, sprintf("    <th class=\"thead firstcolborder\" rowspan=\"2\"%s>%s</th>\n", th.title.tag, s.var.row))
+  page.content <- paste(page.content, sprintf("    <th class=\"thead firstcolborder\" rowspan=\"%i\"%s>%s</th>\n", 2L + (n.sub > 1L), th.title.tag, s.var.row))
   # -------------------------------------
   # column with column-variable-name
   # -------------------------------------
@@ -330,11 +349,11 @@ tab_xtab <- function(var.row,
     th.title.tag <- sprintf(" title=\"%s\"", n.var.col)
   else
     th.title.tag <- ""
-  page.content <- paste(page.content, sprintf("    <th class=\"thead\" colspan=\"%i\"%s>%s</th>\n", length(labels.var.col), th.title.tag, s.var.col))
+  page.content <- paste(page.content, sprintf("    <th class=\"thead\" colspan=\"%i\"%s>%s</th>\n", length(labels.var.col) * n.sub, th.title.tag, s.var.col))
   # -------------------------------------
   # total-column
   # -------------------------------------
-  page.content <- paste(page.content, sprintf("    <th class=\"thead tothi firstcolborder totcol\" rowspan=\"2\">%s</th>\n", string.total))
+  page.content <- paste(page.content, sprintf("    <th class=\"thead tothi firstcolborder totcol\" rowspan=\"2\"%s>%s</th>\n", colspan.sub, string.total))
   page.content <- paste(page.content, "  </tr>\n")
   # -------------------------------------
   # init second table row
@@ -344,9 +363,22 @@ tab_xtab <- function(var.row,
   # column variable labels
   # -------------------------------------
   for (i in seq_along(labels.var.col)) {
-    page.content <- paste(page.content, sprintf("    <td class=\"secondtablerow tdata\">%s</td>\n", labels.var.col[i]))
+    page.content <- paste(page.content, sprintf("    <td class=\"secondtablerow tdata\"%s>%s</td>\n", colspan.sub, labels.var.col[i]))
   }
   page.content <- paste(page.content, "  </tr>\n")
+  # -------------------------------------
+  # third table row: one sub-heading per statistic and category
+  # -------------------------------------
+  if (n.sub > 1L) {
+    page.content <- paste(page.content, "\n  <tr>\n")
+    sub.heads <- string.stats[stat.shown]
+    for (i in seq_len(totalncol)) {
+      for (j in seq_along(sub.heads)) {
+        page.content <- paste(page.content, sprintf("    <td class=\"secondtablerow tdata\">%s</td>\n", sub.heads[j]))
+      }
+    }
+    page.content <- paste(page.content, "  </tr>\n")
+  }
   # -------------------------------------
   # table content
   # -------------------------------------
@@ -377,38 +409,18 @@ tab_xtab <- function(var.row,
     # iterate all data columns
     # -------------------------------------
     for (icol in seq_len(totalncol)) {
-      cellstring <- ""
-      # -------------------------------------
-      # first table cell data contains observed values
-      # -------------------------------------
-      if (show.obs) cellstring <- sprintf("<span class=\"td_n\">%i</span>", tab[irow, icol])
-      # -------------------------------------
-      # if we have expected values, add them to table cell
-      # -------------------------------------
-      if (show.exp) {
-        if (!sjmisc::is_empty(cellstring)) cellstring <- paste0(cellstring, "<br>")
-        cellstring <- paste(cellstring, sprintf("<span class=\"td_ex\">%s</span>", tab.expected[irow, icol]), sep = "")
-      }
-      # -------------------------------------
-      # if we have row-percentage, add percentage value to table cell
-      # -------------------------------------
-      if (show.row.prc) {
-        if (!sjmisc::is_empty(cellstring)) cellstring <- paste0(cellstring, "<br>")
-        cellstring <- paste(cellstring, sprintf("<span class=\"td_rw\">%s%s</span>", tab.row[irow, icol], prc.sign), sep = "")
-      }
-      # -------------------------------------
-      # if we have col-percentage, add percentage value to table cell
-      # -------------------------------------
-      if (show.col.prc) {
-        if (!sjmisc::is_empty(cellstring)) cellstring <- paste0(cellstring, "<br>")
-        cellstring <- paste(cellstring, sprintf("<span class=\"td_cl\">%s%s</span>", tab.col[irow, icol], prc.sign), sep = "")
-      }
-      # -------------------------------------
-      # if we have cell-percentage, add percentage value to table cell
-      # -------------------------------------
-      if (show.cell.prc) {
-        if (!sjmisc::is_empty(cellstring)) cellstring <- paste0(cellstring, "<br>")
-        cellstring <- paste(cellstring, sprintf("<span class=\"td_c\">%s%s</span>", tab.cell[irow, icol], prc.sign), sep = "")
+      cell.parts <- character()
+      # observed values, expected values and the percentages, in this order
+      if (show.obs) cell.parts <- c(cell.parts, sprintf("<span class=\"td_n\">%i</span>", tab[irow, icol]))
+      if (show.exp) cell.parts <- c(cell.parts, sprintf("<span class=\"td_ex\">%s</span>", tab.expected[irow, icol]))
+      if (show.row.prc) cell.parts <- c(cell.parts, sprintf("<span class=\"td_rw\">%s%s</span>", tab.row[irow, icol], prc.sign))
+      if (show.col.prc) cell.parts <- c(cell.parts, sprintf("<span class=\"td_cl\">%s%s</span>", tab.col[irow, icol], prc.sign))
+      if (show.cell.prc) cell.parts <- c(cell.parts, sprintf("<span class=\"td_c\">%s%s</span>", tab.cell[irow, icol], prc.sign))
+      # one table cell per statistic, or all statistics in one cell
+      if (n.sub > 1L) {
+        cellstring <- cell.parts
+      } else {
+        cellstring <- paste(cell.parts, collapse = "<br>")
       }
       # -------------------------------------
       # set column variable label
@@ -417,9 +429,17 @@ tab_xtab <- function(var.row,
       # -------------------------------------
       # write table cell data
       # -------------------------------------
-      page.content <- paste(page.content, sprintf("\n    <td class=\"tdata centeralign horline%s\">%s</td>",
-                                                  ifelse(css_last_row == "", css_tot_col, css_last_row),
-                                                  cellstring), sep = "")
+      page.content <- paste0(
+        page.content,
+        paste(
+          sprintf(
+            "\n    <td class=\"tdata centeralign horline%s\">%s</td>",
+            ifelse(css_last_row == "", css_tot_col, css_last_row),
+            cellstring
+          ),
+          collapse = ""
+        )
+      )
     }
     # close table row
     page.content <- paste(page.content, "\n  </tr>\n")
@@ -457,7 +477,7 @@ tab_xtab <- function(var.row,
       page.content,
       sprintf(
         "    <td class=\"summary tdata\" colspan=\"%i\">%s=%.3f &middot; df=%i &middot; %s=%.3f &middot; %s=%.3f</td>",
-        totalncol + 1,
+        totalncol * n.sub + 1,
         xt_stat$stat.html,
         xt_stat$statistic,
         xt_stat$df,
