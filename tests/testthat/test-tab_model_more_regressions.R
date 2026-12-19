@@ -189,12 +189,46 @@ test_that("tab_model() lists main effects and interactions of a mixed brms model
   draws <- as.data.frame(brms::as_draws_df(m))
   # R2, ICC and random effect variances would refit a null model with Stan
   rows <- tab_rows(tab_model(m, show.icc = FALSE, show.r2 = FALSE, show.re.var = FALSE))
-  expect_true(all(c("Intercept", "Age", "Base", "Trt: Trt 1", "Base:Trt1") %in% names(rows)))
+  # the label of the factor level is "Trt: Trt1" or "Trt: Trt 1", depending on the insight version
+  names(rows) <- sub("^Trt: Trt 1$", "Trt: Trt1", names(rows))
+  expect_true(all(c("Intercept", "Age", "Base", "Trt: Trt1", "Base:Trt1") %in% names(rows)))
   expect_false(anyDuplicated(names(rows)) > 0)
   pars <- c("b_Intercept", "b_Age", "b_Base", "b_Trt1", "b_Base:Trt1")
   est <- exp(vapply(pars, function(p) stats::median(draws[[p]]), numeric(1)))
-  shown <- as.numeric(vapply(rows[c("Intercept", "Age", "Base", "Trt: Trt 1", "Base:Trt1")], `[`, character(1), 2))
+  shown <- as.numeric(vapply(rows[c("Intercept", "Age", "Base", "Trt: Trt1", "Base:Trt1")], `[`, character(1), 2))
   expect_equal(shown, unname(round(est, 2)), tolerance = 1e-8)
+})
+
+test_that("tab_model() lists interactions of a brms model with mo() terms (#646)", {
+  skip_on_cran()
+  skip_if_not_installed("brms")
+  skip_if_not_installed("rstan")
+  skip_if_not_installed("cmdstanr")
+  skip_if(is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)), "CmdStan is not installed")
+  # model of the issue: monotonic predictor, interactions, correlated random slopes
+  set.seed(2)
+  n <- 200
+  d <- data.frame(
+    id = factor(sample(1:10, n, TRUE)),
+    var1 = stats::rnorm(n),
+    var2 = factor(sample(1:4, n, TRUE), ordered = TRUE),
+    var4 = factor(sample(c("a", "b"), n, TRUE)),
+    var5 = stats::rnorm(n)
+  )
+  d$y <- 1 + 0.3 * d$var1 + 0.2 * as.integer(d$var2) + 0.3 * (d$var4 == "b") + stats::rnorm(n)
+  mo <- brms::mo
+  m <- suppressWarnings(brms::brm(
+    y ~ (var1 + mo(var2)) * (var4 + var5) + ((var1 + mo(var2)) * (var4 + var5) | id),
+    data = d, backend = "cmdstanr", chains = 2, iter = 400, refresh = 0, seed = 1, silent = 2,
+    control = list(adapt_delta = 0.9)
+  ))
+  rows <- tab_rows(tab_model(m, show.icc = FALSE, show.r2 = FALSE, show.re.var = FALSE))
+  expect_false(anyDuplicated(names(rows)) > 0)
+  expect_true(all(c("var1", "var4: b", "var5", "var1:var4b", "var1:var5", "var2:var4b", "var2:var5") %in% names(rows)))
+  draws <- as.data.frame(brms::as_draws_df(m))
+  pars <- c("b_var1:var4b", "b_var1:var5", "bsp_movar2:var4b", "bsp_movar2:var5")
+  shown <- as.numeric(vapply(rows[c("var1:var4b", "var1:var5", "var2:var4b", "var2:var5")], `[`, character(1), 2))
+  expect_equal(shown, unname(round(vapply(pars, function(p) stats::median(draws[[p]]), numeric(1)), 2)), tolerance = 1e-8)
 })
 
 test_that("tab_model() shows one column pair per response of a multivariate brms model (#677)", {
@@ -220,4 +254,50 @@ test_that("tab_model() shows one column pair per response of a multivariate brms
   expect_equal(as.numeric(rows[["wt"]][2]), unname(round(est[2], 2)), tolerance = 1e-8)
   expect_equal(as.numeric(rows[["Intercept"]][4]), unname(round(est[3], 2)), tolerance = 1e-8)
   expect_equal(as.numeric(rows[["disp"]][4]), unname(round(est[4], 2)), tolerance = 1e-8)
+})
+
+test_that("tab_model() works for a multivariate cumulative brms model with resp_thres() (#677)", {
+  skip_on_cran()
+  skip_if_not_installed("brms")
+  skip_if_not_installed("rstan")
+  skip_if_not_installed("cmdstanr")
+  skip_if_not_installed("ordinal")
+  skip_if(is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)), "CmdStan is not installed")
+  # model of the issue: two responses with thresholds per group and discrimination
+  d <- ordinal::wine
+  d$Rating1 <- d$rating
+  d$Rating2 <- d$rating
+  # addition terms and mvbind() must be found without the namespace prefix
+  bf <- brms::bf
+  lf <- brms::lf
+  mvbind <- brms::mvbind
+  resp_thres <- brms::resp_thres
+  m <- suppressWarnings(brms::brm(
+    bf(mvbind(Rating1, Rating2) | resp_thres(4, gr = bottle) ~ temp * contact + (1 | o | judge)) +
+      lf(disc ~ 0 + bottle, resp = "Rating1", cmc = FALSE) +
+      lf(disc ~ 0 + bottle, resp = "Rating2", cmc = FALSE),
+    data = d, family = brms::cumulative("probit"), inits = 0, chains = 2, iter = 400,
+    refresh = 0, seed = 1, backend = "cmdstanr", silent = 2
+  ))
+  expect_no_warning(tab <- tab_model(
+    m, transform = NULL, show.ci = 0.89, collapse.ci = TRUE, p.style = NULL,
+    show.r2 = FALSE, show.re.var = FALSE, show.icc = FALSE
+  ))
+  rows <- tab_rows(tab)
+  expect_false(anyDuplicated(names(rows)) > 0)
+  draws <- as.data.frame(brms::as_draws_df(m))
+  # two estimate columns, one per response; both contain the coefficients of temp and contact
+  coef_rows <- rows[c("temp: warm", "contact: yes", "tempwarm:contactyes")]
+  expect_true(all(vapply(coef_rows, function(r) all(nzchar(r[c(2, 3)])), logical(1))))
+  # discrimination parameters appear only in the column of their response
+  expect_true(all(nzchar(rows[["disc_Rating1_bottle2"]][2])))
+  expect_false(nzchar(rows[["disc_Rating1_bottle2"]][3]))
+  expect_false(nzchar(rows[["disc_Rating2_bottle2"]][2]))
+  expect_true(nzchar(rows[["disc_Rating2_bottle2"]][3]))
+  est <- as.numeric(sub("^(-?[0-9.]+).*", "\\1", rows[["tempwarm:contactyes"]][2:3]))
+  expect_equal(
+    est,
+    round(c(stats::median(draws[["b_Rating1_tempwarm:contactyes"]]), stats::median(draws[["b_Rating2_tempwarm:contactyes"]])), 2),
+    tolerance = 1e-8
+  )
 })
