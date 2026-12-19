@@ -84,9 +84,12 @@ sjt.xtab(
 
 \item{var.col}{Cariable that should be displayed in the table columns.}
 
-\item{weight.by}{Vector of weights that will be applied to weight all cases.
-Must be a vector of same length as the input vector. Default is
-\code{NULL}, so no weights are used.}
+\item{weight.by}{Numeric vector of non-negative weights without missing values,
+with the same length as \code{var.row}. Note that \code{tab_xtab()}
+creates two-way tables only. A third variable passed as third
+argument is interpreted as weights. For one table per level of a
+third variable, use \code{dplyr::group_by()} and
+\code{\link{sjtab}(fun = "xtab")}, see 'Examples'. Default is \code{NULL}.}
 
 \item{title}{String, will be used as table caption.}
 
@@ -219,6 +222,13 @@ if (interactive()) {
            CSS = list(css.table = "border: 2px solid;",
                       css.tdata = "border: 1px solid;",
                       css.horline = "border-bottom: double blue;"))
+
+  # one table per level of a third variable: group the data
+  # and use sjtab(). Counts, percentages and statistics are
+  # computed within each group.
+  efc |>
+    dplyr::group_by(c161sex) |>
+    sjtab(e42dep, c172code, fun = "xtab", show.row.prc = TRUE)
 
   # ordinal data, use Kendall's tau
   tab_xtab(efc$e42dep, efc$quol_5, statistics = "kendall")

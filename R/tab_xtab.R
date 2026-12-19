@@ -7,6 +7,12 @@
 #' @param var.col Cariable that should be displayed in the table columns.
 #' @param var.labels Character vector with variable names, which will be used
 #'          to label variables in the output.
+#' @param weight.by Numeric vector of non-negative weights without missing values,
+#'          with the same length as \code{var.row}. Note that \code{tab_xtab()}
+#'          creates two-way tables only. A third variable passed as third
+#'          argument is interpreted as weights. For one table per level of a
+#'          third variable, use \code{dplyr::group_by()} and
+#'          \code{\link{sjtab}(fun = "xtab")}, see 'Examples'. Default is \code{NULL}.
 #' @param string.total Character label for the total column / row header
 #' @param show.cell.prc Logical, if \code{TRUE}, cell percentage values are shown
 #' @param show.row.prc Logical, if \code{TRUE}, row percentage values are shown
@@ -86,6 +92,13 @@
 #'                       css.tdata = "border: 1px solid;",
 #'                       css.horline = "border-bottom: double blue;"))
 #'
+#'   # one table per level of a third variable: group the data
+#'   # and use sjtab(). Counts, percentages and statistics are
+#'   # computed within each group.
+#'   efc |>
+#'     dplyr::group_by(c161sex) |>
+#'     sjtab(e42dep, c172code, fun = "xtab", show.row.prc = TRUE)
+#'
 #'   # ordinal data, use Kendall's tau
 #'   tab_xtab(efc$e42dep, efc$quol_5, statistics = "kendall")
 #'
@@ -149,6 +162,22 @@ tab_xtab <- function(var.row,
   encoding <- get.encoding(encoding)
   # match arguments
   statistics <- match.arg(statistics)
+  # check weights. The third positional argument is `weight.by`, not a third
+  # variable: `tab_xtab()` creates two-way tables only.
+  if (!is.null(weight.by)) {
+    if (!is.numeric(weight.by) || anyNA(weight.by) || any(weight.by < 0)) {
+      stop(
+        "`weight.by` must be a numeric vector without missing or negative values. ",
+        "Note that `tab_xtab()` creates two-way tables only, so a third variable ",
+        "cannot be passed as third argument. For one table per level of a third ",
+        "variable, use `dplyr::group_by()` and `sjtab(fun = \"xtab\")`.",
+        call. = FALSE
+      )
+    }
+    if (length(weight.by) != length(var.row)) {
+      stop("`weight.by` must have the same length as `var.row` and `var.col`.", call. = FALSE)
+    }
+  }
   # --------------------------------------------------------
   # get variable name
   # --------------------------------------------------------
