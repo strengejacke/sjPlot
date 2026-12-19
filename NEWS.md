@@ -2,6 +2,8 @@
 
 * Documented `css.centeralign = "text-align:right;"` in `?tab_model` to right-align the data columns (#636).
 
+* Added `align.ci` to `tab_model()`. With `align.ci = TRUE` and right-aligned cells, the decimal marks of the lower and upper confidence limits line up (#636).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
