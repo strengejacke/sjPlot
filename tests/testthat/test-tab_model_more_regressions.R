@@ -204,7 +204,10 @@ test_that("tab_model() lists interactions of a brms model with mo() terms (#646)
   skip_if_not_installed("brms")
   skip_if_not_installed("rstan")
   skip_if_not_installed("cmdstanr")
-  skip_if(is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)), "CmdStan is not installed")
+  skip_if(
+    is.null(getExportedValue("cmdstanr", "cmdstan_version")(error_on_NA = FALSE)),
+    "CmdStan is not installed"
+  )
   # model of the issue: monotonic predictor, interactions, correlated random slopes
   set.seed(2)
   n <- 200
@@ -263,7 +266,10 @@ test_that("tab_model() works for a multivariate cumulative brms model with resp_
   skip_if_not_installed("rstan")
   skip_if_not_installed("cmdstanr")
   skip_if_not_installed("ordinal")
-  skip_if(is.null(cmdstanr::cmdstan_version(error_on_NA = FALSE)), "CmdStan is not installed")
+  skip_if(
+    is.null(getExportedValue("cmdstanr", "cmdstan_version")(error_on_NA = FALSE)),
+    "CmdStan is not installed"
+  )
   # model of the issue: two responses with thresholds per group and discrimination
   d <- ordinal::wine
   d$Rating1 <- d$rating
