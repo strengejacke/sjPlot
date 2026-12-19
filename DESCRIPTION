@@ -50,6 +50,8 @@ Suggests:
     cluster,
     cowplot,
     effects,
+    forecast,
+    gamlss,
     haven,
     GPArotation,
     ggrepel,
@@ -59,6 +61,8 @@ Suggests:
     httr,
     lme4,
     MASS,
+    mgcv,
+    nlme,
     nFactors,
     ordinal,
     pscl,
@@ -66,8 +70,10 @@ Suggests:
     rmarkdown,
     rstanarm,
     sandwich,
+    spaMM,
     splines,
     survey,
+    survival,
     TMB,
     testthat
 URL: https://strengejacke.github.io/sjPlot/
