@@ -7,7 +7,8 @@
 #' @param var.col Cariable that should be displayed in the table columns.
 #' @param var.labels Character vector with variable names, which will be used
 #'          to label variables in the output.
-#' @param weight.by Numeric vector of non-negative weights without missing values,
+#' @param weight.by Numeric vector of non-negative weights without missing values
+#'          or value labels,
 #'          with the same length as \code{var.row}. Note that \code{tab_xtab()}
 #'          creates two-way tables only. A third variable passed as third
 #'          argument is interpreted as weights. For one table per level of a
@@ -165,9 +166,11 @@ tab_xtab <- function(var.row,
   # check weights. The third positional argument is `weight.by`, not a third
   # variable: `tab_xtab()` creates two-way tables only.
   if (!is.null(weight.by)) {
-    if (!is.numeric(weight.by) || anyNA(weight.by) || any(weight.by < 0)) {
+    if (!is.numeric(weight.by) || !is.null(attr(weight.by, "labels", exact = TRUE)) ||
+      anyNA(weight.by) || any(weight.by < 0)) {
       stop(
-        "`weight.by` must be a numeric vector without missing or negative values. ",
+        "`weight.by` must be a numeric vector of weights, without value labels, ",
+        "missing or negative values. ",
         "Note that `tab_xtab()` creates two-way tables only, so a third variable ",
         "cannot be passed as third argument. For one table per level of a third ",
         "variable, use `dplyr::group_by()` and `sjtab(fun = \"xtab\")`.",

@@ -51,3 +51,11 @@ test_that("sjtab() on grouped data gives one table per level of a third variable
     expect_equal(tail(counts(tables[i]), 1), sum(table(efc$e42dep[sub], efc$c172code[sub])))
   }
 })
+
+test_that("tab_xtab() rejects a numeric variable with value labels as weights (#97)", {
+  x <- c(1, 1, 2, 2)
+  y <- c(1, 2, 1, 2)
+  w <- structure(c(1, 2, 1, 2), labels = c(Male = 1, Female = 2))
+  expect_error(tab_xtab(x, y, w), regexp = "group_by", fixed = TRUE)
+  expect_s3_class(tab_xtab(x, y, weight.by = c(1, 2, 1, 2)), "sjTable")
+})

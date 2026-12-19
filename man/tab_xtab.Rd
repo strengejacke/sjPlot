@@ -84,7 +84,8 @@ sjt.xtab(
 
 \item{var.col}{Cariable that should be displayed in the table columns.}
 
-\item{weight.by}{Numeric vector of non-negative weights without missing values,
+\item{weight.by}{Numeric vector of non-negative weights without missing values
+or value labels,
 with the same length as \code{var.row}. Note that \code{tab_xtab()}
 creates two-way tables only. A third variable passed as third
 argument is interpreted as weights. For one table per level of a
