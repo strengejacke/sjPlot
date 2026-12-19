@@ -228,7 +228,8 @@ test_that("tab_model() lists interactions of a brms model with mo() terms (#646)
   draws <- as.data.frame(brms::as_draws_df(m))
   pars <- c("b_var1:var4b", "b_var1:var5", "bsp_movar2:var4b", "bsp_movar2:var5")
   shown <- as.numeric(vapply(rows[c("var1:var4b", "var1:var5", "var2:var4b", "var2:var5")], `[`, character(1), 2))
-  expect_equal(shown, unname(round(vapply(pars, function(p) stats::median(draws[[p]]), numeric(1)), 2)), tolerance = 1e-8)
+  medians <- vapply(pars, function(p) stats::median(draws[[p]]), numeric(1))
+  expect_equal(shown, unname(round(medians, 2)), tolerance = 1e-8)
 })
 
 test_that("tab_model() shows one column pair per response of a multivariate brms model (#677)", {
@@ -279,10 +280,13 @@ test_that("tab_model() works for a multivariate cumulative brms model with resp_
     data = d, family = brms::cumulative("probit"), inits = 0, chains = 2, iter = 400,
     refresh = 0, seed = 1, backend = "cmdstanr", silent = 2
   ))
-  expect_no_warning(tab <- tab_model(
-    m, transform = NULL, show.ci = 0.89, collapse.ci = TRUE, p.style = NULL,
-    show.r2 = FALSE, show.re.var = FALSE, show.icc = FALSE
-  ))
+  tab <- withCallingHandlers(
+    tab_model(
+      m, transform = NULL, show.ci = 0.89, collapse.ci = TRUE, p.style = NULL,
+      show.r2 = FALSE, show.re.var = FALSE, show.icc = FALSE
+    ),
+    warning = function(w) fail(paste("unexpected warning:", conditionMessage(w)))
+  )
   rows <- tab_rows(tab)
   expect_false(anyDuplicated(names(rows)) > 0)
   draws <- as.data.frame(brms::as_draws_df(m))
@@ -295,9 +299,9 @@ test_that("tab_model() works for a multivariate cumulative brms model with resp_
   expect_false(nzchar(rows[["disc_Rating2_bottle2"]][2]))
   expect_true(nzchar(rows[["disc_Rating2_bottle2"]][3]))
   est <- as.numeric(sub("^(-?[0-9.]+).*", "\\1", rows[["tempwarm:contactyes"]][2:3]))
-  expect_equal(
-    est,
-    round(c(stats::median(draws[["b_Rating1_tempwarm:contactyes"]]), stats::median(draws[["b_Rating2_tempwarm:contactyes"]])), 2),
-    tolerance = 1e-8
+  medians <- vapply(
+    c("b_Rating1_tempwarm:contactyes", "b_Rating2_tempwarm:contactyes"),
+    function(p) stats::median(draws[[p]]), numeric(1)
   )
+  expect_equal(est, unname(round(medians, 2)), tolerance = 1e-8)
 })
