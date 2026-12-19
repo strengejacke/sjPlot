@@ -64,6 +64,7 @@ tab_model(
   collapse.ci = FALSE,
   collapse.se = FALSE,
   linebreak = TRUE,
+  align.ci = FALSE,
   col.order = c("est", "se", "std.est", "std.se", "ci", "std.ci", "ci.inner", "ci.outer",
     "stat", "std.stat", "p", "std.p", "df.error", "response.level"),
   digits = 2,
@@ -304,6 +305,16 @@ a separate table column.}
 CI resp. SE values. If \code{FALSE}, values are printed in the same line
 as estimate values.}
 
+\item{align.ci}{Logical, if \code{TRUE}, each lower and each upper confidence
+limit is wrapped in an inline block of the same minimum width (in
+\code{ch} units, the width of the digit zero) in each model column. With
+right-aligned cells
+(\code{CSS = list(css.centeralign = "text-align:right;")}), the decimal marks of
+both limits then line up, also if limits have a minus sign. Has no effect
+if \code{collapse.ci = TRUE}. Requires a renderer that supports
+\code{display:inline-block} and \code{min-width} (browsers do; Word may
+ignore them and show the unpadded limits).}
+
 \item{col.order}{Character vector, indicating which columns should be printed
 and in which order. Column names that are excluded from \code{col.order}
 are not shown in the table output. However, column names that are included,
@@ -438,6 +449,10 @@ Invisibly returns
      \item \code{css.colnames = '+color:green'} to add green color formatting to column names.
      \item \code{css.arc = 'color:blue;'} for a blue text color each 2nd row.
      \item \code{css.caption = '+color:red;'} to add red font-color to the default table caption style.
+     \item \code{css.centeralign = 'text-align:right;'} to right-align the columns with estimates, CIs and p-values.
+       With a fixed number of \code{digits}, this aligns the decimal marks in the estimate
+       and p-value columns. In CI columns, only the upper limits line up, because the
+       lower and upper limit share one string. Use \code{align.ci = TRUE} to align both limits.
    }
 }
 }
