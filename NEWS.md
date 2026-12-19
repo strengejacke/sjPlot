@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `tab_xtab()` checks `weight.by` (numeric, no value labels, missing or negative values). If `weight.by` fails these checks, the error states that `tab_xtab()` creates two-way tables only and points to `sjtab()` on grouped data for one table per level of a third variable (#97). A complete, non-negative numeric variable without value labels is still used as weights.
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
