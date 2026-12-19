@@ -15,7 +15,9 @@
 #'     \item{\code{type = "est"}}{Forest-plot of estimates. If the fitted model
 #'     only contains one predictor, slope-line is plotted.}
 #'     \item{\code{type = "re"}}{For mixed effects models, plots the random
-#'     effects.}
+#'     effects. For \code{mgcv::gam()} and \code{mgcv::bam()} models, plots the
+#'     coefficients of the random effect smooths (\code{bs = "re"}) with their
+#'     posterior standard errors.}
 #'     \item{\code{type = "std"}}{Forest-plot of standardized coefficients.}
 #'     \item{\code{type = "std2"}}{Forest-plot of standardized coefficients,
 #'     however, standardization is done by dividing by two SD (see 'Details').}
@@ -66,7 +68,13 @@
 #'       \emph{iris}-dataset: \code{terms = "Species"} would not work, instead
 #'       you would write \code{terms = "Species [versicolor,virginica]"} to
 #'       remove these two levels, or \code{terms = "Speciesversicolor"} if you
-#'       just want to remove the level \emph{versicolor} from the plot.}
+#'       just want to remove the level \emph{versicolor} from the plot.
+#'       For models with a zero-inflation component, a term name without
+#'       prefix is shown for both components. If any entry has the prefix
+#'       \code{"zi_"} (the coefficient names of \pkg{brms}), only the
+#'       zero-inflation coefficient is selected for these entries, and
+#'       entries without prefix select only conditional coefficients, e.g.
+#'       \code{terms = c("x", "zi_x:z")}.}
 #'     \item{\emph{Marginal Effects}}{Here \code{terms} indicates for which
 #'       terms marginal effects should be displayed. At least one term is
 #'       required to calculate effects, maximum length is three terms, where
@@ -110,6 +118,9 @@
 #'   Another example for the \emph{iris} dataset would be
 #'   \code{rm.terms = "Species [versicolor,virginica]"}. Note that the
 #'   \code{rm.terms}-argument does not apply to \emph{Marginal Effects} plots.
+#'   An entry with the prefix \code{"zi_"}, e.g. \code{rm.terms = "zi_x"},
+#'   removes only the zero-inflation coefficient; an entry without prefix
+#'   removes the coefficient from both components.
 #' @param group.terms Numeric vector with group indices, to group coefficients.
 #'   Each group of coefficients gets its own color (see 'Examples').
 #' @param order.terms Numeric vector, indicating in which order the coefficients

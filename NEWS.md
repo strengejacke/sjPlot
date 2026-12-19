@@ -1,5 +1,9 @@
 # sjPlot 2.9.0
 
+* `plot_model(type = "re")` plots the random effect smooths (`bs = "re"`) of `mgcv::gam()` and `mgcv::bam()` models (#675).
+
+* In `plot_model()`, entries of `terms` and `rm.terms` with the prefix `zi_` select only the zero-inflation coefficient of that name. Entries without prefix then select conditional coefficients only for `terms` (#782).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
