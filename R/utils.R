@@ -493,3 +493,69 @@ plotmath_num <- function(x) {
   }
   paste0("'", dec_mark(as.character(x)), "'")
 }
+
+
+# Match the coefficient names in `dat$term` against `terms`. For models with a
+# zero-inflation component, coefficient names of that component carry no prefix
+# in `dat$term` (e.g. "x" for both the conditional and the zero-inflation part).
+# A `terms` entry with the prefix "zi_" (the naming used by brms) selects only
+# the zero-inflation coefficient. If any entry has this prefix, entries without
+# prefix select only conditional coefficients when `plain_both` is `FALSE`
+# (`terms`), while they keep matching both components when `plain_both` is
+# `TRUE` (`rm.terms`).
+match_terms <- function(dat, terms, plain_both) {
+  matched <- dat$term %in% terms
+  has_prefix <- startsWith(terms, "zi_")
+  is_zi <- rep(FALSE, nrow(dat))
+  if (obj_has_name(dat, "wrap.facet")) {
+    is_zi <- grepl("zero", as.character(dat$wrap.facet), ignore.case = TRUE)
+  }
+  if (!any(has_prefix) || !any(is_zi)) return(matched)
+  zi_terms <- substring(terms[has_prefix], 4)
+  matched_zi <- dat$term %in% zi_terms
+  matched_cond <- dat$term %in% terms[!has_prefix]
+  if (plain_both) {
+    matched_cond | (is_zi & matched_zi)
+  } else {
+    ifelse(is_zi, matched_zi, matched_cond)
+  }
+}
+
+
+# Random effects of mgcv::gam() and mgcv::bam() models. The coefficients of
+# smooths with `bs = "re"` are the conditional modes of the random effects
+# (random intercept for `s(g, bs = "re")`, random slope of `x` for
+# `s(x, g, bs = "re")`). Standard errors are the posterior standard errors from
+# the Bayesian covariance matrix of the coefficients. Returns one data frame
+# per grouping factor, as `lme4::ranef()` does.
+gam_ranef <- function(model) {
+  is_re <- vapply(model$smooth, inherits, logical(1), what = "random.effect")
+  mf <- model$model
+  coefs <- stats::coef(model)
+  ses <- sqrt(diag(stats::vcov(model)))
+  estimates <- list()
+  se <- list()
+  for (s in model$smooth[is_re]) {
+    is_fac <- vapply(s$term, function(i) is.factor(mf[[i]]) || is.character(mf[[i]]), logical(1))
+    if (sum(is_fac) != 1L || !identical(s$by, "NA")) {
+      warning(sprintf("Random effect smooth `%s` is not supported and ignored.", s$label), call. = FALSE)
+      next
+    }
+    grp <- s$term[is_fac]
+    slope <- s$term[!is_fac]
+    nm <- if (length(slope)) paste(slope, collapse = ":") else "(Intercept)"
+    idx <- seq.int(s$first.para, s$last.para)
+    lev <- levels(factor(mf[[grp]]))
+    if (length(lev) != length(idx)) next
+    if (is.null(estimates[[grp]])) {
+      estimates[[grp]] <- data.frame(row.names = lev)
+      se[[grp]] <- data.frame(row.names = lev)
+    }
+    estimates[[grp]][[nm]] <- unname(coefs[idx])
+    se[[grp]][[nm]] <- unname(ses[idx])
+  }
+  if (!length(estimates)) {
+    stop("The model has no random effect smooths (`bs = \"re\"`).", call. = FALSE)
+  }
+  list(estimates = estimates, se = se)
+}

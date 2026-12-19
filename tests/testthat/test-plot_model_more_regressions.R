@@ -46,6 +46,36 @@ test_that("plot_model() works for mgcv::bam() with random effect smooths (#675)"
   expect_equal(p$data$estimate[p$data$term == "Days"], unname(stats::coef(m)["Days"]), tolerance = 1e-8)
 })
 
+test_that("plot_model(type = 're') plots the random effect smooths of gam() and bam() models (#675)", {
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("lme4")
+  data <- lme4::sleepstudy
+  for (fit in list(mgcv::bam, mgcv::gam)) {
+    m <- fit(
+      Reaction ~ Days + s(Subject, bs = "re") + s(Days, Subject, bs = "re"),
+      data = data,
+      method = "REML"
+    )
+    p <- suppressWarnings(plot_model(m, type = "re"))
+    expect_s3_class(p, "ggplot")
+    d <- p$data
+    b <- stats::coef(m)
+    se <- sqrt(diag(stats::vcov(m)))
+    # one row per subject and random effect; estimates are the smooth coefficients
+    expect_identical(nrow(d), 36L)
+    expect_equal(d$estimate[d$facet == "Subject (Intercept)"], unname(b[3:20]), tolerance = 1e-8)
+    expect_equal(d$estimate[d$facet == "Days"], unname(b[21:38]), tolerance = 1e-8)
+    expect_equal(d$conf.high[d$facet == "Days"], unname(b[21:38] + stats::qnorm(0.975) * se[21:38]), tolerance = 1e-8)
+  }
+  # the conditional modes agree with lme4
+  m <- mgcv::bam(Reaction ~ Days + s(Subject, bs = "re") + s(Days, Subject, bs = "re"), data = data, method = "REML")
+  d <- suppressWarnings(plot_model(m, type = "re"))$data
+  re <- lme4::ranef(lme4::lmer(Reaction ~ Days + (Days | Subject), data = data))$Subject
+  expect_gt(stats::cor(d$estimate[d$facet == "Subject (Intercept)"], re[["(Intercept)"]]), 0.99)
+  # models without random effect smooths give an error
+  expect_error(plot_model(mgcv::gam(Reaction ~ s(Days), data = data), type = "re"), "random effect smooths")
+})
+
 test_that("plot_model() for fixest shows significance stars that match the p-values (#805)", {
   skip_if_not_installed("fixest")
   set.seed(1)
@@ -65,14 +95,8 @@ test_that("plot_model() for fixest shows significance stars that match the p-val
   expect_true(any(nzchar(expected)))
 })
 
-test_that("plot_model(type = 'int' / 'pred') works for an mmrm three-way interaction (#965)", {
-  skip_on_cran()
-  skip_if_not_installed("mmrm")
-  skip_if(
-    utils::packageVersion("insight") < "1.7.0.20",
-    "insight with the fixes for mmrm models (easystats/insight#1335, #1336) is required"
-  )
-  # data of the issue
+# data of the issue strengejacke/sjPlot#965
+mmrm_issue_data <- function() {
   patient <- c(
     "106", "113", "114", "121", "17", "1", "3", "4", "120", "24", "6", "128", "123", "130", "105",
     "109", "126", "104", "13", "13", "20", "6", "17", "110", "15", "14", "7", "107", "5", "119",
@@ -104,6 +128,17 @@ test_that("plot_model(type = 'int' / 'pred') works for an mmrm three-way interac
   )
 
   d$PatientId <- factor(d$PatientId)
+  d
+}
+
+test_that("plot_model(type = 'int' / 'pred') works for an mmrm three-way interaction (#965)", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm")
+  skip_if(
+    utils::packageVersion("insight") < "1.7.0.20",
+    "insight with the fixes for mmrm models (easystats/insight#1335, #1336) is required"
+  )
+  d <- mmrm_issue_data()
   m <- mmrm::mmrm(PD ~ Method * Timepoint * PD_Bas + us(Timepoint | PatientId), data = d)
   expect_no_warning(suppressMessages(plot_model(m, type = "int", show.ci = TRUE)))
   p <- suppressMessages(plot_model(m, type = "int", show.ci = TRUE))
@@ -120,4 +155,82 @@ test_that("plot_model(type = 'int' / 'pred') works for an mmrm three-way interac
   bas <- mean(d$PD_Bas)
   eta <- b["(Intercept)"] + b["PD_Bas"] * bas + c(0, b["TimepointT2"] + b["TimepointT2:PD_Bas"] * bas)
   expect_equal(p3$data$predicted, unname(eta), tolerance = 1e-6)
+})
+
+test_that("terms and rm.terms select a zero-inflation coefficient with the zi_ prefix (#782)", {
+  skip_if_not_installed("glmmTMB")
+  m <- suppressWarnings(glmmTMB::glmmTMB(
+    count ~ mined * spp,
+    ziformula = ~ mined * spp,
+    family = poisson,
+    data = glmmTMB::Salamanders
+  ))
+  dat <- function(...) {
+    p <- suppressMessages(plot_model(m, ...))
+    paste(p$data$wrap.facet, p$data$term)
+  }
+  # a name without prefix keeps selecting both components
+  expect_identical(
+    sort(dat(terms = "minedno:sppPR")),
+    sort(c("conditional minedno:sppPR", "zero_inflated minedno:sppPR"))
+  )
+  # with a prefixed entry, plain entries select conditional coefficients only
+  expect_identical(
+    sort(dat(terms = c("minedno", "zi_minedno:sppPR"))),
+    sort(c("conditional minedno", "zero_inflated minedno:sppPR"))
+  )
+  expect_identical(dat(terms = "zi_sppPR"), "zero_inflated sppPR")
+  # rm.terms removes only the prefixed component
+  kept <- dat(rm.terms = "zi_minedno:sppPR")
+  expect_true("conditional minedno:sppPR" %in% kept)
+  expect_false("zero_inflated minedno:sppPR" %in% kept)
+  expect_true("zero_inflated minedno:sppDM" %in% kept)
+  expect_false(any(grepl("minedno:sppPR", dat(rm.terms = "minedno:sppPR"), fixed = TRUE)))
+})
+
+test_that("terms with the zi_ prefix work for a zero-inflated brms model (#782)", {
+  skip_on_cran()
+  skip_if_offline()
+  skip_if_not_installed("brms")
+  skip_if_not_installed("httr2")
+  m <- insight::download_model("brms_zi_1")
+  skip_if(is.null(m))
+  p <- suppressMessages(plot_model(m, terms = c("child", "zi_camper")))
+  expect_identical(
+    paste(p$data$wrap.facet, p$data$term),
+    c("Conditional Model child", "Zero-Inflated Model camper")
+  )
+  est <- brms::fixef(m)
+  expect_equal(
+    p$data$estimate,
+    unname(exp(c(est["child", "Estimate"], est["zi_camper", "Estimate"]))),
+    tolerance = 0.05
+  )
+})
+
+test_that("plot_model(type = 'int') works for gls() with varIdent() weights (#965)", {
+  skip_on_cran()
+  skip_if_not_installed("nlme")
+  d <- mmrm_issue_data()
+  m <- nlme::gls(
+    PD ~ Method * Timepoint * PD_Bas,
+    data = d,
+    correlation = nlme::corSymm(form = ~ as.numeric(Timepoint) | PatientId),
+    weights = nlme::varIdent(form = ~ 1 | Timepoint),
+    method = "REML"
+  )
+  # ggeffects needs the fix for factor-valued variance strata (strengejacke/ggeffects#742)
+  skip_if(
+    inherits(try(ggeffects::ggpredict(m, c("Method", "Timepoint")), silent = TRUE), "try-error"),
+    "installed ggeffects fails for gls() models with varIdent() weights"
+  )
+  p <- suppressMessages(plot_model(m, type = "int", show.ci = TRUE))
+  expect_type(p, "list")
+  expect_true(all(vapply(p, inherits, TRUE, what = "ggplot")))
+  # prediction for Method = A, Timepoint = T1 at the mean of PD_Bas equals the linear predictor
+  b <- stats::coef(m)
+  p2 <- suppressMessages(plot_model(m, type = "pred", terms = "Timepoint"))
+  eta <- b["(Intercept)"] + b["PD_Bas"] * mean(d$PD_Bas) +
+    c(0, b["TimepointT2"] + b["TimepointT2:PD_Bas"] * mean(d$PD_Bas))
+  expect_equal(p2$data$predicted, unname(eta), tolerance = 1e-6)
 })

@@ -87,15 +87,19 @@ plot_model_estimates <- function(model,
   # remove further estimates
 
   terms <- parse_terms(terms)
-  filter.remove <- dat$term %in% terms
-  if (!is.null(terms)) dat <- dplyr::filter(dat, !! filter.remove)
+  if (!is.null(terms)) {
+    filter.keep <- match_terms(dat, terms, plain_both = FALSE)
+    dat <- dplyr::filter(dat, !! filter.keep)
+  }
 
 
   # or select further estimates
 
   rm.terms <- parse_terms(rm.terms)
-  filter.remove <- !(dat$term %in% rm.terms)
-  if (!is.null(rm.terms)) dat <- dplyr::filter(dat, !! filter.remove)
+  if (!is.null(rm.terms)) {
+    filter.remove <- !match_terms(dat, rm.terms, plain_both = TRUE)
+    dat <- dplyr::filter(dat, !! filter.remove)
+  }
 
 
   # add p-asterisks to data
