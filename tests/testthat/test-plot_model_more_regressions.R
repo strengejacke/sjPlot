@@ -1,5 +1,6 @@
 test_that("plot_models() works for nlme::lme when intervals() fails (#602)", {
   skip_if_not_installed("nlme")
+  skip_if_not_installed("lme4")
   set.seed(5)
   d <- data.frame(g = factor(rep(1:6, each = 4)), x = rnorm(24), z = rnorm(24))
   d$y <- 1 + 0.5 * d$x + rnorm(24)
@@ -190,6 +191,7 @@ test_that("terms and rm.terms select a zero-inflation coefficient with the zi_ p
 
 test_that("terms with the zi_ prefix work for a zero-inflated brms model (#782)", {
   skip_on_cran()
+  skip_if_not_installed("curl")
   skip_if_offline()
   skip_if_not_installed("brms")
   skip_if_not_installed("httr2")
