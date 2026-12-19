@@ -201,6 +201,8 @@ test_that("tab_model() lists main effects and interactions of a mixed brms model
 
 test_that("tab_model() lists interactions of a brms model with mo() terms (#646)", {
   skip_on_cran()
+  # fits a Stan model (compilation and sampling take 100 s or more): opt in with SJPLOT_TEST_STAN=true
+  skip_if_not(identical(Sys.getenv("SJPLOT_TEST_STAN"), "true"), "SJPLOT_TEST_STAN is not set to true")
   skip_if_not_installed("brms")
   skip_if_not_installed("rstan")
   skip_if_not_installed("cmdstanr")
@@ -262,6 +264,8 @@ test_that("tab_model() shows one column pair per response of a multivariate brms
 
 test_that("tab_model() works for a multivariate cumulative brms model with resp_thres() (#677)", {
   skip_on_cran()
+  # fits a Stan model (compilation and sampling take 100 s or more): opt in with SJPLOT_TEST_STAN=true
+  skip_if_not(identical(Sys.getenv("SJPLOT_TEST_STAN"), "true"), "SJPLOT_TEST_STAN is not set to true")
   skip_if_not_installed("brms")
   skip_if_not_installed("rstan")
   skip_if_not_installed("cmdstanr")
@@ -283,7 +287,7 @@ test_that("tab_model() works for a multivariate cumulative brms model with resp_
     bf(mvbind(Rating1, Rating2) | resp_thres(4, gr = bottle) ~ temp * contact + (1 | o | judge)) +
       lf(disc ~ 0 + bottle, resp = "Rating1", cmc = FALSE) +
       lf(disc ~ 0 + bottle, resp = "Rating2", cmc = FALSE),
-    data = d, family = brms::cumulative("probit"), inits = 0, chains = 2, iter = 400,
+    data = d, family = brms::cumulative("probit"), init = 0, chains = 2, iter = 400,
     refresh = 0, seed = 1, backend = "cmdstanr", silent = 2
   ))
   tab <- withCallingHandlers(
