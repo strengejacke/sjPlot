@@ -124,12 +124,15 @@
 #'    \code{collapse.se = FALSE}, inserts a line break between estimate and
 #'    CI resp. SE values. If \code{FALSE}, values are printed in the same line
 #'    as estimate values.
-#' @param align.ci Logical, if \code{TRUE}, the integer part of the lower and of
-#'    the upper confidence limit is padded with figure spaces (\code{&#8199;}) to
-#'    the same width in each model column. With right-aligned cells
+#' @param align.ci Logical, if \code{TRUE}, each lower and each upper confidence
+#'    limit is wrapped in an inline block of the same minimum width (in
+#'    \code{ch} units, the width of the digit zero) in each model column. With
+#'    right-aligned cells
 #'    (\code{CSS = list(css.centeralign = "text-align:right;")}), the decimal marks of
-#'    both limits then line up. Has no effect if \code{collapse.ci = TRUE}.
-#'    Figure spaces have the width of a digit in most fonts.
+#'    both limits then line up, also if limits have a minus sign. Has no effect
+#'    if \code{collapse.ci = TRUE}. Requires a renderer that supports
+#'    \code{display:inline-block} and \code{min-width} (browsers do; Word may
+#'    ignore them and show the unpadded limits).
 #' @param show.reflvl Logical, if \code{TRUE}, an additional row is inserted to
 #'    the table before each predictor of type \code{\link{factor}}, which will
 #'    indicate the reference level of the related factor.
@@ -237,7 +240,7 @@
 #'      \item \code{css.centeralign = 'text-align:right;'} to right-align the columns with estimates, CIs and p-values.
 #'        With a fixed number of \code{digits}, this aligns the decimal marks in the estimate
 #'        and p-value columns. In CI columns, only the upper limits line up, because the
-#'        lower and upper limit share one string. Use \code{align.ci = TRUE} to pad both limits.
+#'        lower and upper limit share one string. Use \code{align.ci = TRUE} to align both limits.
 #'    }
 #' }
 #
@@ -395,15 +398,18 @@ tab_model <- function(
     formatted
   }
 
-  # pad the integer part with figure spaces to the width of the widest value
+  # wrap the value in a right-aligned inline block of the width of the widest
+  # value, so the decimal marks line up independent of the width of the minus
+  # sign. Not used if estimate and CI share one string (`collapse.ci = TRUE`).
   pad_number <- function(x) {
-    if (!isTRUE(align.ci)) {
+    if (!isTRUE(align.ci) || isTRUE(collapse.ci)) {
       return(format_number(x))
     }
-    width <- nchar(sub("\\..*$", "", sprintf("%.*f", digits, x)))
-    pad <- max(width, 0L, na.rm = TRUE) - width
-    pad[is.na(pad)] <- 0L
-    paste0(strrep("&#8199;", pad), format_number(x))
+    width <- max(nchar(sprintf("%.*f", digits, x)), 1L, na.rm = TRUE)
+    sprintf(
+      "<span style='display:inline-block;min-width:%dch;text-align:right;'>%s</span>",
+      width, format_number(x)
+    )
   }
 
   format_ci <- function(low, high) {
