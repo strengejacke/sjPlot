@@ -1,6 +1,6 @@
 # sjPlot 2.9.0
 
-* `tab_xtab()` checks `weight.by` and reports that only two-way tables are supported when a third variable is passed as third argument (#97).
+* `tab_xtab()` checks `weight.by` and reports that only two-way tables are supported when a third variable is passed as third argument  and points to `sjtab()` on grouped data for one table per level of a third variable (#97).
 
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
