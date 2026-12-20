@@ -1,5 +1,6 @@
 get_model <- function(name) {
   skip_on_cran()
+  skip_if_not_installed("curl")
   skip_if_offline()
   skip_if_not_installed("brms")
   model <- try(insight::download_model(name), silent = TRUE)
@@ -31,6 +32,12 @@ test_that("tab_model shows the variance ratio in its own row for brms models wit
 test_that("tab_model does not show the message when variance rows are not requested", {
   model <- get_model("brms_zi_2")
   expect_no_message(tab_model(model, show.icc = FALSE, show.re.var = FALSE))
+})
+
+test_that("tab_model shows the get_variance() message of distributional brms models only with variance rows", {
+  model <- get_model("brms_sigma_2")
+  expect_message(tab_model(model, show.icc = TRUE, show.re.var = TRUE), "sigma")
+  expect_no_message(tab_model(model, show.icc = FALSE, show.re.var = FALSE), message = "sigma")
 })
 
 test_that("tab_model keeps ICC and variance ratio in separate rows", {

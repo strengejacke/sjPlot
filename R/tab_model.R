@@ -698,7 +698,19 @@ tab_model <- function(
 
       if ((show.icc || show.re.var || show.r2) && is_mixed_model(model)) {
         if (inherits(model, "brmsfit")) {
-          vars <- suppressWarnings(insight::get_variance(model))
+          # messages of insight::get_variance() are shown only with variance rows.
+          # The alert below replaces them when no variances are returned.
+          msgs <- list()
+          vars <- withCallingHandlers(
+            suppressWarnings(insight::get_variance(model)),
+            message = function(m) {
+              msgs[[length(msgs) + 1L]] <<- m
+              invokeRestart("muffleMessage")
+            }
+          )
+          if (!is.null(vars) && (show.icc || show.re.var)) {
+            for (m in msgs) message(m)
+          }
           if (is.null(vars) && (show.icc || show.re.var)) {
             insight::format_alert(
               paste(
