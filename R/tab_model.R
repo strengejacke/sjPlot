@@ -68,7 +68,11 @@
 #'    different random effects structures. Default is \code{FALSE}, where the rows
 #'    are matched by position and the grouping factor is printed in the cell of the
 #'    value. Has no effect for a single model. The space between symbol and label
-#'    can be set with \code{css.rvlabel} (see section \code{CSS}).
+#'    can be set with \code{css.rvlabel} (see section \code{CSS}). If the grouping
+#'    labels do not identify the values of a model, for example the correlations of
+#'    several random slopes of one grouping factor, these rows are matched by
+#'    position. Correlations (rho01) are matched by grouping factor, so one row can
+#'    hold correlations with different random slopes.
 #' @param show.dev Logical, if \code{TRUE}, shows the deviance of the model.
 #' @param show.loglik Logical, if \code{TRUE}, shows the log-Likelihood of the model.
 #' @param show.ci Either logical, and if \code{TRUE}, the confidence intervals

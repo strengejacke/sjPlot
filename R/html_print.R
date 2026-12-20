@@ -909,9 +909,9 @@ re_value_cell <- function(value, s_css, colspan, suffix, as_int, digits.re) {
 }
 
 
-# label of a random effects row. With match.re = TRUE, it has type and grouping
-# label. Else, the grouping label is only shown for a single model, and only in
-# the first row of a type that has several rows.
+# label of a random effects row. With match.re = TRUE, it has the type and the
+# grouping label. Else, a single model has the grouping label in every row, and
+# several models have the type only in the first row of the type.
 re_row_label <- function(rv.string, label, match.re, single.model, i) {
   if (match.re && !sjmisc::is_empty(label)) {
     sprintf("%s <span class=\"rvlabel\"><sub>%s</sub></span>", rv.string, label)
@@ -949,11 +949,17 @@ create_random_effects <- function(rv.len, rv, rv.string, clean.rv, var.names, su
   match.re <- isTRUE(match.re) && length(rv) > 1
   if (match.re) {
     rv.labels <- re_group_labels(rv, pattern)
+    # labels must identify the values of each model, else rows are matched by
+    # position (e.g. unnamed correlations of several random slopes of one group)
+    match.re <- all(vapply(rv.labels, function(l) !anyDuplicated(l) && all(nzchar(l)), logical(1)))
+  }
+  if (match.re) {
     rv.keys <- unique(unlist(rv.labels))
     rv.len <- length(rv.keys)
   }
 
-  for (i in seq_len(rv.len)) {
+  # 1:rv.len keeps the default output unchanged if no model has the component
+  for (i in if (match.re) seq_len(rv.len) else 1:rv.len) {
 
     s_css <- "tdata leftalign summary"
     rv.name <- if (match.re) rv.keys[i] else gsub(pattern, "", names(rv[[1]][i]))

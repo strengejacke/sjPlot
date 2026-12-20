@@ -127,6 +127,18 @@ test_that("match.re matches by grouping factor, not by position, #408", {
   expect_match(out$knitr, "<span style=\"padding-left:1em;\"><sub>plate</sub></span>", fixed = TRUE)
 })
 
+test_that("match.re keeps all values if labels do not identify them, #408", {
+  ss <- lme4::sleepstudy
+  ss$Days2 <- ss$Days^2 / 10
+  m1 <- suppressMessages(lme4::lmer(Reaction ~ Days + (Days | Subject), ss))
+  m2 <- suppressWarnings(suppressMessages(lme4::lmer(Reaction ~ Days + Days2 + (Days + Days2 | Subject), ss)))
+  r2 <- attr(lme4::VarCorr(m2)$Subject, "correlation")[c("Days", "Days2"), "(Intercept)"]
+  out <- suppressMessages(tab_model(m1, m2, match.re = TRUE))
+  # several slopes of one group give unnamed correlations: all of them are shown
+  for (v in sprintf("%.2f", r2)) expect_match(out$page.content, paste0(">", v, "</td>"), fixed = TRUE)
+})
+
+
 test_that("match.re has no effect for a single model, #408", {
   m <- sleep_models()
   expect_identical(

@@ -156,7 +156,11 @@ model without that component gets an empty cell. This lines up models with
 different random effects structures. Default is \code{FALSE}, where the rows
 are matched by position and the grouping factor is printed in the cell of the
 value. Has no effect for a single model. The space between symbol and label
-can be set with \code{css.rvlabel} (see section \code{CSS}).}
+can be set with \code{css.rvlabel} (see section \code{CSS}). If the grouping
+labels do not identify the values of a model, for example the correlations of
+several random slopes of one grouping factor, these rows are matched by
+position. Correlations (rho01) are matched by grouping factor, so one row can
+hold correlations with different random slopes.}
 
 \item{show.fstat}{Logical, if \code{TRUE}, the F-statistic and its degrees of
 freedom for each model are printed in the table summary. This option is
