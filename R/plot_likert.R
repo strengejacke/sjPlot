@@ -3,8 +3,8 @@
 #'
 #' @description Plot likert scales as centered stacked bars.
 #'
-#' @note Note that only even numbers of categories are possible to plot, so the "positive"
-#'        and "negative" values can be splitted into two halfs. A neutral category (like "don't know")
+#' @note Note that by default only even numbers of categories are possible to plot, so the "positive"
+#'        and "negative" values can be splitted into two halfs. Use \code{cat.split} for other splits. A neutral category (like "don't know")
 #'        can be used, but must be indicated by \code{cat.neutral}. \cr \cr
 #'        The \code{catcount}-argument indicates how many item categories are in the
 #'        Likert scale. Normally, this argument can be ignored because the amount of
@@ -20,6 +20,13 @@
 #'          this won't count for \code{catcount} (e.g. "strongly disagree",
 #'          "disagree", "agree", "strongly agree" and neutral category "don't know"
 #'          would still mean that \code{catcount = 4}). See 'Note'.
+#' @param cat.split Integer, the number of categories, counted from the first
+#'          category, that are plotted on the first side of the zero line. The
+#'          remaining categories are plotted on the other side. Use this for
+#'          scales with an odd or asymmetric number of categories, e.g.
+#'          \code{cat.split = 2} for a five-point scale with two categories on
+#'          one side and three on the other side. The default \code{NULL}
+#'          splits the categories into two equal halves (see 'Note').
 #' @param cat.neutral If there's a neutral category (like "don't know" etc.), specify
 #'          the index number (value) for this category. Else, set \code{cat.neutral = NULL} (default).
 #'          The proportions of neutral category answers are plotted as grey bars on the left side of
@@ -174,6 +181,7 @@ plot_likert <- function(
   digits = 1,
   reverse.scale = FALSE,
   coord.flip = TRUE,
+  cat.split = NULL,
   sort.groups = TRUE, # Group Options
   legend.pos = "bottom",
   rel_heights = 1,
@@ -181,7 +189,7 @@ plot_likert <- function(
   cowplot.options = list(label_x = 0.01, hjust = 0, align = "v") # Fix for label position depending on label length bug in cowplot
 ) {
   # Select options to be passed to .plot_likert()
-  .likert_options <- as.list(environment())[5:32]
+  .likert_options <- mget(setdiff(names(formals(.plot_likert)), c("items", "title")))
 
   ## If now no groups are supplied only 1 group will be assumed. Check for cowplot is only performed if there are groups supplied.
   if (is.null(groups)) {
@@ -307,7 +315,8 @@ plot_likert <- function(
   expand.grid = TRUE,
   digits = 1,
   reverse.scale = FALSE,
-  coord.flip = TRUE
+  coord.flip = TRUE,
+  cat.split = NULL
 ) {
   # check param. if we have a single vector instead of
   # a data frame with several items, convert vector to data frame
@@ -356,6 +365,12 @@ plot_likert <- function(
     }
   } else {
     reverseOrder <- FALSE
+  }
+
+  # check split of categories
+
+  if (!is.null(cat.split) && (!is.numeric(cat.split) || length(cat.split) != 1 || cat.split < 1)) {
+    insight::format_error("`cat.split` must be a single positive number.")
   }
 
   # try to automatically set labels is not passed as argument
@@ -443,8 +458,9 @@ plot_likert <- function(
       }
     }
 
-    # is catcount odd or even? make catcount even
-    if (sjmisc::is_odd(catcount)) {
+    # is catcount odd or even? make catcount even, unless the split between
+    # both sides of the zero line is defined by the user
+    if (is.null(cat.split) && sjmisc::is_odd(catcount)) {
       # warn user about uneven category count, but only if
       # neutral category is not inside valid categories
       if (!neutral.between) {
@@ -456,6 +472,12 @@ plot_likert <- function(
 
       catcount <- catcount - 1
     }
+  }
+
+  if (!is.null(cat.split) && cat.split >= catcount) {
+    insight::format_error(
+      "`cat.split` must be smaller than the number of categories (`catcount`)."
+    )
   }
 
   # set legend labels, if we have none yet
@@ -578,7 +600,11 @@ plot_likert <- function(
   # determine split between pos and neg values
 
   # lower.half <- rev(seq(catcount / 2))
-  lower.half <- rev(seq(ceiling(catcount / 2)))
+  if (is.null(cat.split)) {
+    lower.half <- rev(seq(ceiling(catcount / 2)))
+  } else {
+    lower.half <- rev(seq_len(cat.split))
+  }
   # upper.half <- 1 + catcount - lower.half
   upper.half <- setdiff(seq.int(catcount), lower.half)
 

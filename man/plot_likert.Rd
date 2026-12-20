@@ -37,6 +37,7 @@ plot_likert(
   digits = 1,
   reverse.scale = FALSE,
   coord.flip = TRUE,
+  cat.split = NULL,
   sort.groups = TRUE,
   legend.pos = "bottom",
   rel_heights = 1,
@@ -163,6 +164,14 @@ estimates or values.}
 
 \item{coord.flip}{logical, if \code{TRUE}, the x and y axis are swapped.}
 
+\item{cat.split}{Integer, the number of categories, counted from the first
+category, that are plotted on the first side of the zero line. The
+remaining categories are plotted on the other side. Use this for
+scales with an odd or asymmetric number of categories, e.g.
+\code{cat.split = 2} for a five-point scale with two categories on
+one side and three on the other side. The default \code{NULL}
+splits the categories into two equal halves (see 'Note').}
+
 \item{sort.groups}{(optional, only used if groups are supplied) logical, if groups should be sorted according to the values supplied to \code{groups}. Defaults to \code{TRUE}.}
 
 \item{legend.pos}{(optional, only used if groups are supplied) Defines the legend position. Possible values are \code{c("bottom", "top", "both", "all", "none")}.
@@ -185,8 +194,8 @@ A ggplot-object.
 Plot likert scales as centered stacked bars.
 }
 \note{
-Note that only even numbers of categories are possible to plot, so the "positive"
-       and "negative" values can be splitted into two halfs. A neutral category (like "don't know")
+Note that by default only even numbers of categories are possible to plot, so the "positive"
+       and "negative" values can be splitted into two halfs. Use \code{cat.split} for other splits. A neutral category (like "don't know")
        can be used, but must be indicated by \code{cat.neutral}. \cr \cr
        The \code{catcount}-argument indicates how many item categories are in the
        Likert scale. Normally, this argument can be ignored because the amount of
