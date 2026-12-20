@@ -1,6 +1,6 @@
 # sjPlot 2.9.0
 
-* `tab_fa()` no longer fails for one-factor solutions (#794).
+* `tab_fa()` no longer fails for one-factor solutions, or for `method = "pa"` with `show.comm = TRUE` (#794). The communality column and its total now show the communalities (h2) that `psych::fa()` prints, which changes the values for `"wls"`, `"gls"`, `"minchi"` and `"minrank"`.
 
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 

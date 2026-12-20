@@ -342,8 +342,10 @@ tab_fa <- function(data,
   # -------------------------------------
   # data rows
   # -------------------------------------
-  # communalities are not reordered by psych::fa.sort(), so match by item name
-  communalities <- fadata$communalities
+  # communalities are not reordered by psych::fa.sort(), so match by item name.
+  # `communality` has one value per item for all methods. For fm = "pa",
+  # `communalities` is a single number (#794).
+  communalities <- fadata$communality
   if (!is.null(names(communalities))) communalities <- communalities[rownames(df)]
   # iterate all rows of df
   for (i in seq_len(nrow(df))) {
@@ -393,7 +395,7 @@ tab_fa <- function(data,
     page.content <- paste0(page.content, "  <tr>\n")
     page.content <- paste0(page.content, "    <td class=\"tdata kmo\">Total Communalities</td>\n")
     page.content <- paste0(page.content, sprintf("    <td class=\"tdata centeralign kmo\" colspan=\"%i\"></td>\n", ncol(df)))
-    page.content <- paste0(page.content, sprintf("    <td class=\"tdata centeralign kmo\">%.*f</td>\n", digits, sum(fadata$communalities)))
+    page.content <- paste0(page.content, sprintf("    <td class=\"tdata centeralign kmo\">%.*f</td>\n", digits, sum(communalities)))
     page.content <- paste0(page.content, "  </tr>\n")
   }
 
