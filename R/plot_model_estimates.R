@@ -4,6 +4,7 @@ plot_model_estimates <- function(model,
                                  se,
                                  terms,
                                  group.terms,
+                                 group.facets = FALSE,
                                  rm.terms,
                                  sort.est,
                                  title,
@@ -124,6 +125,11 @@ plot_model_estimates <- function(model,
       group.terms <- NULL
     }
   }
+
+
+  # group headings need user-defined groups
+
+  group.facets <- isTRUE(group.facets) && !is.null(group.terms)
 
 
   # make term name categorical, for axis labelling
@@ -289,6 +295,7 @@ plot_model_estimates <- function(model,
         vline.color = vline.color,
         value.size = value.size,
         facets = facets,
+        group.facets = group.facets,
         ci.style = ci.style,
         ...
       )

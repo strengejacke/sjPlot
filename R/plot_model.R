@@ -111,7 +111,15 @@
 #'   \code{rm.terms = "Species [versicolor,virginica]"}. Note that the
 #'   \code{rm.terms}-argument does not apply to \emph{Marginal Effects} plots.
 #' @param group.terms Numeric vector with group indices, to group coefficients.
-#'   Each group of coefficients gets its own color (see 'Examples').
+#'   Each group of coefficients gets its own color (see 'Examples'). If
+#'   \code{group.terms} is a character vector, its values are used as group
+#'   names, see \code{group.facets}.
+#' @param group.facets Logical, if \code{TRUE} and \code{group.terms} is
+#'   specified, each group of coefficients is shown in its own panel with the
+#'   group name as heading. Panels are stacked vertically and share the
+#'   estimate axis. Only used for plot-types \code{"est"}, \code{"std"} and
+#'   \code{"std2"}, and ignored for models with zero-inflation facets.
+#'   Defaults to \code{FALSE}, which keeps all coefficients in one panel.
 #' @param order.terms Numeric vector, indicating in which order the coefficients
 #'   should be plotted. See examples in
 #'   \href{https://strengejacke.github.io/sjPlot/articles/plot_model_estimates.html}{this package-vignette}.
@@ -426,6 +434,14 @@
 #' # grouped coefficients
 #' plot_model(m, group.terms = c(1, 2, 3, 3, 3, 4, 4))
 #'
+#' # grouped coefficients, each group with its own heading
+#' plot_model(
+#'   m,
+#'   group.terms = c("Continuous", "Continuous", "Dependency", "Dependency",
+#'                   "Dependency", "Education", "Education"),
+#'   group.facets = TRUE
+#' )
+#'
 #' # keep only selected terms in the model: pos_v_4, the
 #' # levels 3 and 4 of factor e42dep and levels 2 and 3 for c172code
 #' plot_model(m, terms = c("pos_v_4", "e42dep [3,4]", "c172code [2,3]"))
@@ -521,6 +537,7 @@ plot_model <- function(model,
                        bpe.color = "white",
                        ci.style = c("whisker", "bar"),
                        std.response = TRUE,
+                       group.facets = FALSE,
                        ...
                        ) {
 
@@ -626,6 +643,7 @@ plot_model <- function(model,
       model = model,
       terms = terms,
       group.terms = group.terms,
+      group.facets = group.facets,
       rm.terms = rm.terms,
       sort.est = sort.est,
       title = title,
