@@ -84,6 +84,7 @@ test_that("Likert labels share the configured text color and alpha (#775)", {
 })
 
 test_that("plot_likert() splits categories at cat.split", {
+  skip_if_not_installed("haven")
   items <- data.frame(
     q1 = rep(1:5, times = c(2, 3, 4, 5, 6)),
     q2 = rep(1:5, times = c(6, 5, 4, 3, 2))
