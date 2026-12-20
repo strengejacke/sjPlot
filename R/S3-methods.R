@@ -22,6 +22,10 @@ print.sjTable <- function(x, ...) {
 #' @importFrom knitr knit_print asis_output
 #' @export
 knit_print.sjTable <-  function(x, ...) {
+  # also write the table if a file was requested
+  if (is.character(x$file) && length(x$file) == 1L && nzchar(x$file)) {
+    write(x$knitr, file = x$file)
+  }
   out <- x$knitr
   out <- replace_umlauts(out)
   knitr::asis_output(out)

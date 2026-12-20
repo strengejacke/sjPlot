@@ -261,6 +261,21 @@ plot_point_estimates <- function(
   # set axis labels
 
   if (!is.null(axis.labels)) {
+    # unnamed labels are matched by position, so the length must fit
+    n_terms <- dplyr::n_distinct(dat$term)
+    if (is.null(names(axis.labels)) && length(axis.labels) != n_terms) {
+      insight::format_warning(
+        sprintf(
+          paste(
+            "`axis.labels` has %i elements, but %i coefficients are plotted.",
+            "Unnamed labels are matched by position, so labels may be missing",
+            "or assigned to the wrong coefficient.",
+            "Use a vector with one label per coefficient, or a named vector."
+          ),
+          length(axis.labels), n_terms
+        )
+      )
+    }
     p <- p + ggplot2::scale_x_discrete(labels = axis.labels)
   }
 

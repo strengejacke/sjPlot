@@ -57,11 +57,41 @@ tidy_model <- function(
       ci_method <- "eti"
     }
 
-    if (has_robust) {
-      model_params <- parameters::model_parameters(model, ci = ci.lvl, component = component, bootstrap = bootstrap, iterations = iterations, vcov = robust$vcov.fun, vcov_args = robust$vcov.args, ci_method = ci_method, p_adjust = p_adjust, effects = "fixed", keep = keep, drop = drop, verbose = FALSE)
-    } else {
-      model_params <- parameters::model_parameters(model, ci = ci.lvl, component = component, bootstrap = bootstrap, iterations = iterations, ci_method = ci_method, p_adjust = p_adjust, effects = "fixed", keep = keep, drop = drop, verbose = FALSE)
-    }
+    model_params <- tryCatch(
+      if (has_robust) {
+        parameters::model_parameters(
+          model, ci = ci.lvl, component = component, bootstrap = bootstrap,
+          iterations = iterations, vcov = robust$vcov.fun, vcov_args = robust$vcov.args,
+          ci_method = ci_method, p_adjust = p_adjust, effects = "fixed",
+          keep = keep, drop = drop, verbose = FALSE
+        )
+      } else {
+        parameters::model_parameters(
+          model, ci = ci.lvl, component = component, bootstrap = bootstrap,
+          iterations = iterations, ci_method = ci_method, p_adjust = p_adjust,
+          effects = "fixed", keep = keep, drop = drop, verbose = FALSE
+        )
+      },
+      error = function(e) {
+        # lmerTest::as_lmerModLmerTest() re-evaluates the model call
+        if (grepl("Unable to extract deviance function", conditionMessage(e), fixed = TRUE)) {
+          insight::format_error(
+            sprintf(
+              paste(
+                "Can't compute degrees of freedom with the method \"%s\".",
+                "The package `lmerTest` refits the model from its call, which failed.",
+                "This happens when the data or objects used in the call to `lmer()`",
+                "were changed or removed after the model was fitted.",
+                "Refit the model with the current data, or use `df.method = \"wald\"` in `tab_model()`",
+                "or `p.val = \"wald\"` in `plot_model()`."
+              ),
+              ci_method
+            )
+          )
+        }
+        stop(e)
+      }
+    )
     out <- insight::standardize_names(model_params, style = "broom")
 
     # warning for p-values?
@@ -143,12 +173,13 @@ tidy_stan_model <- function(model, ci.lvl, tf, type, bpe, show.zeroinf, facets, 
   d2 <- bayestestR::ci(model, ci = p.inner, effects = ty, component = "all")
 
   if (!is.null(tf)) {
-    funtrans <- match.fun(tf)
-
-    d1$CI_low <- funtrans(d1$CI_low)
-    d1$CI_high <- funtrans(d1$CI_high)
-    d2$CI_low <- funtrans(d2$CI_low)
-    d2$CI_high <- funtrans(d2$CI_high)
+    tr1 <- transform_ci(d1$CI_low, d1$CI_low, d1$CI_high, tf, d1$Parameter)
+    d1$CI_low <- tr1$conf.low
+    d1$CI_high <- tr1$conf.high
+    # the inner interval lies within the outer one, which is checked above
+    tr2 <- transform_ci(d2$CI_low, d2$CI_low, d2$CI_high, tf, d2$Parameter, warn = FALSE)
+    d2$CI_low <- tr2$conf.low
+    d2$CI_high <- tr2$conf.high
   }
 
   # bind columns, so we have inner and outer hdi interval
