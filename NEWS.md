@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* The grouping labels next to random effect variances in `tab_model()` with several models are wrapped in a `<span class="rvlabel">`, so that they can be separated from the values with `CSS = list(css.rvlabel = "padding-left:1em;")`. The default look is unchanged (#408). With `match.re = TRUE`, random effect rows of several mixed models are matched by type and grouping factor, and the label moves into the row label cell, so that models with different random effects structures line up (#408).
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
