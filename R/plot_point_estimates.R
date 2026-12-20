@@ -18,6 +18,7 @@ plot_point_estimates <- function(
   value.size,
   facets,
   ci.style,
+  group.facets = FALSE,
   ...
 ) {
   # some defaults...
@@ -258,6 +259,31 @@ plot_point_estimates <- function(
       )
   }
 
+  # group headings: panels in order of appearance of the groups
+
+  is_zeroinf <- obj_has_name(dat, "wrap.facet") &&
+    dplyr::n_distinct(dat$wrap.facet, na.rm = TRUE) > 1
+  use_group_facets <- isTRUE(group.facets) && !multinomial && !is_zeroinf
+
+  if (use_group_facets) {
+    dat$group.facet <- factor(dat$group, levels = unique(dat$group))
+    # numeric positions of the stan geoms restart in each panel
+    dat$xpos <- stats::ave(
+      as.integer(dat$term),
+      dat$group.facet,
+      FUN = function(i) match(i, sort(unique(i)))
+    )
+    dat$xmin <- dat$xpos - (geom.size * size.inner)
+    dat$xmax <- dat$xpos + (geom.size * size.inner)
+    p$data <- dat
+    # unnamed axis labels are matched by position, which breaks when each
+    # panel only shows its own terms
+    unnamed <- !is.null(axis.labels) && is.null(names(axis.labels))
+    if (unnamed && length(axis.labels) == nlevels(dat$term)) {
+      names(axis.labels) <- levels(dat$term)
+    }
+  }
+
   # set axis labels
 
   if (!is.null(axis.labels)) {
@@ -300,9 +326,22 @@ plot_point_estimates <- function(
 
   # facets?
 
-  if (
-    obj_has_name(dat, "facet") && dplyr::n_distinct(dat$facet, na.rm = TRUE) > 1
-  ) {
+  has_facet <- obj_has_name(dat, "facet") &&
+    dplyr::n_distinct(dat$facet, na.rm = TRUE) > 1
+  if (use_group_facets) {
+    p <- p +
+      ggplot2::facet_grid(
+        rows = ggplot2::vars(.data$group.facet),
+        cols = if (has_facet) ggplot2::vars(.data$facet),
+        scales = "free_y",
+        space = "free_y",
+        switch = "y"
+      ) +
+      ggplot2::theme(
+        strip.placement = "outside",
+        strip.text.y.left = ggplot2::element_text(angle = 0, hjust = 1)
+      )
+  } else if (has_facet) {
     p <- p +
       ggplot2::facet_grid(~facet)
   } else if (has_zeroinf) {
