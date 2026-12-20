@@ -73,6 +73,8 @@ test_that("custplot vignette: coefficient labels, limits, saving, ribbons (#745,
 
 test_that("custplot vignette: three-way, overlay, breaks, slim plot data (#932, #662, #763, #761)", {
   skip_on_cran()
+  # faq_env() runs all faq chunks of custplot.Rmd, including the patchwork chunks
+  skip_if_not_installed("patchwork")
   skip_if_not_installed("ggeffects")
   old_theme <- ggplot2::theme_get()
   on.exit(reset_plot_state(old_theme), add = TRUE)
@@ -240,6 +242,7 @@ test_that("log-transformed geeglm models back-transform the intervals (#835)", {
 
 test_that("tab_bayes vignette: tab_model() reports variances for brms models (#935)", {
   skip_on_cran()
+  skip_if_not_installed("curl")
   skip_if_offline()
   skip_if_not_installed("brms")
   skip_if_not_installed("httr2")
