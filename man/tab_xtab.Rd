@@ -32,6 +32,9 @@ tab_xtab(
   tdcol.col = "#339933",
   emph.total = FALSE,
   emph.color = "#f8f8f8",
+  separate.cols = FALSE,
+  string.stats = c(obs = "N", exp = "Expected", row = "Row \%", col = "Col \%", cell =
+    "Total \%"),
   prc.sign = "&nbsp;&#37;",
   hundret = "100.0",
   CSS = NULL,
@@ -69,6 +72,9 @@ sjt.xtab(
   tdcol.col = "#339933",
   emph.total = FALSE,
   emph.color = "#f8f8f8",
+  separate.cols = FALSE,
+  string.stats = c(obs = "N", exp = "Expected", row = "Row \%", col = "Col \%", cell =
+    "Total \%"),
   prc.sign = "&nbsp;&#37;",
   hundret = "100.0",
   CSS = NULL,
@@ -148,6 +154,17 @@ different background color. See \code{emph.color}.}
 
 \item{emph.color}{Logical, if \code{emph.total = TRUE}, this color value will be used
 for painting the background of the total column and row. Default is a light grey.}
+
+\item{separate.cols}{Logical, if \code{TRUE}, each statistic that is shown
+(observed and expected values, row, column and cell percentages) gets
+its own column below each category of \code{var.col} and below the
+total, with a sub-heading from \code{string.stats}, instead of being
+printed below each other in one cell. Default is \code{FALSE}.}
+
+\item{string.stats}{Named character vector with the sub-headings used when
+\code{separate.cols = TRUE}. The names are \code{"obs"}, \code{"exp"},
+\code{"row"}, \code{"col"} and \code{"cell"}. Missing names use the
+defaults.}
 
 \item{prc.sign}{The percentage sign that is printed in the table cells, in HTML-format.
 Default is \code{"&nbsp;\%"}, hence the percentage sign has a non-breaking-space after
