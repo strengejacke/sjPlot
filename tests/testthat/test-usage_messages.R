@@ -156,6 +156,7 @@ test_that("random effects intervals with a non-monotone transformation warn (#94
 
 test_that("Stan models warn once for a non-monotone transformation (#943)", {
   skip_on_cran()
+  skip_if_not_installed("curl")
   skip_if_offline()
   skip_if_not_installed("brms")
   skip_if_not_installed("httr2")
