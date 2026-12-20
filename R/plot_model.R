@@ -118,8 +118,9 @@
 #'   specified, each group of coefficients is shown in its own panel with the
 #'   group name as heading. Panels are stacked vertically and share the
 #'   estimate axis. Only used for plot-types \code{"est"}, \code{"std"} and
-#'   \code{"std2"}, and ignored for models with zero-inflation facets.
-#'   Defaults to \code{FALSE}, which keeps all coefficients in one panel.
+#'   \code{"std2"}, and ignored for models with zero-inflation facets and for
+#'   multinomial models with \code{grid = FALSE}. Defaults to \code{FALSE},
+#'   which keeps all coefficients in one panel.
 #' @param order.terms Numeric vector, indicating in which order the coefficients
 #'   should be plotted. See examples in
 #'   \href{https://strengejacke.github.io/sjPlot/articles/plot_model_estimates.html}{this package-vignette}.

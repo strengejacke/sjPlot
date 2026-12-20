@@ -6,7 +6,7 @@ plot_type_est <- function(
   model,
   terms,
   group.terms,
-  group.facets = FALSE,
+  group.facets,
   rm.terms,
   sort.est,
   title,

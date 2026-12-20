@@ -267,6 +267,14 @@ plot_point_estimates <- function(
 
   if (use_group_facets) {
     dat$group.facet <- factor(dat$group, levels = unique(dat$group))
+    # numeric positions of the stan geoms restart in each panel
+    dat$xpos <- stats::ave(
+      as.integer(dat$term),
+      dat$group.facet,
+      FUN = function(i) match(i, sort(unique(i)))
+    )
+    dat$xmin <- dat$xpos - (geom.size * size.inner)
+    dat$xmax <- dat$xpos + (geom.size * size.inner)
     p$data <- dat
     # unnamed axis labels are matched by position, which breaks when each
     # panel only shows its own terms
