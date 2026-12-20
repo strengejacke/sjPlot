@@ -7,6 +7,7 @@ table_cells <- function(tab) {
 }
 
 test_that("plot_likert() assigns the palette in category order for 10 categories (#274)", {
+  skip_if_not_installed("ggrepel")
   # distinct frequencies identify the category of each bar segment
   counts <- 4 + 2 * (1:10)
   d <- data.frame(q = rep(1:10, times = counts))
@@ -28,6 +29,7 @@ test_that("plot_likert() assigns the palette in category order for 10 categories
 })
 
 test_that("plot_likert(legend.labels) shows the supplied labels (#773)", {
+  skip_if_not_installed("ggrepel")
   set.seed(2)
   d <- data.frame(q1 = sample.int(4, 100, TRUE), q2 = sample.int(4, 100, TRUE))
   labs <- c("Strongly Disagree", "Disagree", "Agree", "Strongly Agree")
