@@ -146,6 +146,35 @@ test_that("plot_marginal_effects vignette: interaction slopes and transformed ou
   expect_equal(env$p_sqrt$data$predicted, unname(expected), tolerance = 1e-6)
 })
 
+test_that("plot_marginal_effects vignette: scaled predictors (#851)", {
+  skip_on_cran()
+  skip_if_not_installed("ggeffects")
+  env <- suppressWarnings(suppressMessages(faq_env("plot_marginal_effects.Rmd")))
+  mf <- stats::model.frame(env$m_copy)
+
+  # a function in brackets is applied to the sorted unique values, and the
+  # predictions are computed at the results
+  pr_exp <- ggeffects::ggpredict(env$m_copy, terms = "c12hour_z [exp]")
+  expect_equal(pr_exp$x, exp(sort(unique(mf$c12hour_z))), tolerance = 1e-8)
+  nd <- data.frame(c12hour_z = pr_exp$x, c161sex = mean(mf$c161sex))
+  expect_equal(unname(pr_exp$predicted), unname(stats::predict(env$m_copy, nd)), tolerance = 1e-8)
+
+  # scale() in the formula: predictions for hours in original units equal those
+  # of the model with the scaled copy at the same hours
+  at_hours <- c(0, 50, 100)
+  pr_hours <- ggeffects::ggpredict(env$m_scaled, terms = "c12hour [0, 50, 100]")
+  expect_equal(pr_hours$x, at_hours)
+  nd <- data.frame(c12hour_z = (at_hours - env$z_center) / env$z_scale, c161sex = mean(mf$c161sex))
+  expect_equal(unname(pr_hours$predicted), unname(stats::predict(env$m_copy, nd)), tolerance = 1e-8)
+  expect_gt(max(ggplot2::layer_data(env$p_scaled, 1)$x), 100)
+
+  # the breaks of the plot of the scaled copy are at the scaled values of the hours
+  breaks <- ggplot2::ggplot_build(env$p_copy)$layout$panel_params[[1]]$x$get_breaks()
+  shown <- !is.na(breaks)
+  expect_gte(sum(shown), 3)
+  expect_equal(breaks[shown] * env$z_scale + env$z_center, env$hours[shown], tolerance = 1e-8)
+})
+
 
 test_that("plot_model_estimates vignette: p-values of rlm models (#942)", {
   skip_on_cran()
