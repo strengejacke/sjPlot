@@ -240,3 +240,154 @@ sjPlot::set_theme(
 
 plot_grpfrq(efc$e42dep, efc$e16sex)
 ```
+
+
+## Customizing `plot_model()` output
+
+`plot_model()` returns ggplot objects. Everything in **ggplot2** and in packages that extend it, like **patchwork**, applies to them. The following examples answer questions that come up often. The code of each chunk is also run in the package tests.
+
+```{r faq-setup}
+# reset theme
+sjPlot::set_theme(base = theme_grey())
+data(efc)
+efc$c172code <- as.factor(efc$c172code)
+fit1 <- lm(barthtot ~ c160age + c12hour + c161sex + c172code, data = efc)
+fit2 <- lm(neg_c_7 ~ c160age + c12hour + c161sex + c172code, data = efc)
+```
+
+### Own coefficient labels
+
+If the data are not labelled, or if the labels are not wanted, set `auto.label = FALSE` and pass the new labels in `axis.labels`. A named vector assigns each label to the coefficient with that name, whatever the order of the coefficients is. An unnamed vector needs one label per plotted coefficient, otherwise `plot_model()` warns.
+
+```{r faq-axis-labels}
+p_labels <- plot_model(
+  fit1,
+  auto.label = FALSE,
+  axis.labels = c(
+    c160age = "Q1: Age",
+    c12hour = "Q2: Care hours",
+    c161sex = "Q3: Sex",
+    c172code2 = "Q4: Education, level 2",
+    c172code3 = "Q4: Education, level 3"
+  )
+)
+p_labels
+```
+
+### Several plots with their own axis limits
+
+`axis.lim` sets the limits of the estimate axis for a single call. Create each plot with its own limits and arrange the plots with **patchwork**. `plot_grid()` from **sjPlot** does the same for a list of plots.
+
+```{r faq-axis-limits, eval = requireNamespace("patchwork", quietly = TRUE)}
+p_lim1 <- plot_model(fit1, axis.lim = c(-20, 20))
+p_lim2 <- plot_model(fit2, axis.lim = c(-4, 4))
+p_both <- patchwork::wrap_plots(p_lim1, p_lim2)
+p_both
+```
+
+With `plot_models()`, all models share one axis.
+
+### Saving several plots in one file
+
+Combine the plots, then save the combined plot with `ggplot2::ggsave()`. Use `dpi` for the resolution of the saved file. Each plot can have its own title, because the plots are created in separate calls.
+
+```{r faq-save, eval = requireNamespace("patchwork", quietly = TRUE)}
+p_a <- plot_model(fit1, type = "pred", terms = "c12hour", title = "Care hours")
+p_b <- plot_model(fit1, type = "pred", terms = "c160age", title = "Age")
+p_ab <- patchwork::wrap_plots(p_a, p_b)
+
+plot_file <- tempfile(fileext = ".png")
+ggplot2::ggsave(plot_file, plot = p_ab, width = 24, height = 10, units = "cm", dpi = 300)
+```
+
+`save_plot()` saves a single plot with settings for print publication.
+
+### Confidence bands of marginal effects
+
+For marginal effects plots, `colors` sets the color of the line and the band, and `alpha` sets the opacity of the band. Further arguments of `ggeffects::plot()` are passed on.
+
+```{r faq-ribbon}
+m_ribbon <- lm(neg_c_7 ~ c12hour + c161sex, data = efc)
+p_ribbon <- plot_model(m_ribbon, type = "pred", terms = "c12hour", colors = "steelblue", alpha = 0.4)
+p_ribbon
+```
+
+For several lines, change the colors of lines and bands together with `scale_color_manual()` and `scale_fill_manual()`.
+
+### Three-way interactions in a single panel
+
+`plot_model(type = "pred")` with three terms draws one panel for each value of the third term. To show all combinations in one panel, take the predictions with `ggeffects::ggpredict()` and combine the grouping columns `group` and `facet`.
+
+```{r faq-three-way}
+d3 <- efc[, c("neg_c_7", "c12hour", "e17age", "c160age")]
+d3$age_z <- as.numeric(scale(d3$e17age))
+d3$age2_z <- as.numeric(scale(d3$c160age))
+m3 <- lm(neg_c_7 ~ c12hour * age_z * age2_z, data = d3)
+
+pred3 <- as.data.frame(
+  ggeffects::ggpredict(m3, terms = c("c12hour [0:100 by=20]", "age_z [-1, 1]", "age2_z [-1, 1]"))
+)
+pred3$combination <- paste0("age_z = ", pred3$group, ", age2_z = ", pred3$facet)
+
+p3 <- ggplot(pred3, aes(x = x, y = predicted, colour = combination, fill = combination)) +
+  geom_ribbon(aes(ymin = conf.low, ymax = conf.high), alpha = 0.1, colour = NA) +
+  geom_line() +
+  labs(x = "Care hours", y = "Predicted value", colour = NULL, fill = NULL)
+p3
+```
+
+### Overlaying subsets of coefficients
+
+`plot_models()` places coefficients of different models in one plot. To show two subsets of the coefficients of one model on the same rows, take the coefficients with `get_model_data()` and draw them with **ggplot2**. The example plots the intercept and the slope of each group on one row.
+
+```{r faq-overlay}
+mtcars$cyl_f <- factor(mtcars$cyl)
+m_over <- lm(mpg ~ 0 + cyl_f + cyl_f:wt, data = mtcars)
+est <- get_model_data(m_over, type = "est")
+est$group <- sub(":wt", "", sub("cyl_f", "", est$term, fixed = TRUE), fixed = TRUE)
+est$parameter <- ifelse(grepl(":wt", est$term, fixed = TRUE), "Slope of wt", "Intercept")
+
+p_over <- ggplot(est, aes(x = estimate, y = group, colour = parameter)) +
+  geom_pointrange(
+    aes(xmin = conf.low, xmax = conf.high),
+    position = position_dodge(width = 0.4)
+  ) +
+  labs(x = "Estimate", y = "Number of cylinders", colour = NULL)
+p_over
+```
+
+### Axis breaks
+
+The scales of the returned plot can be replaced. In this example, the x axis shows whole numbers only and has no space before the first and after the last value. Use `ggplot2::ggsave()` with `dpi` for the resolution of saved plots.
+
+```{r faq-breaks}
+m_breaks <- lm(mpg ~ wt, data = mtcars)
+p_breaks <- plot_model(m_breaks, type = "pred", terms = "wt [n=100]") +
+  scale_x_continuous(breaks = 2:5, expand = c(0, 0))
+p_breaks
+```
+
+### Keeping the plot data without the model
+
+A fitted model can be large. Predictions of `ggeffects::ggpredict()` are small data frames, and `plot()` draws them without the model. Coefficients from `get_model_data()` can be saved the same way and drawn with **ggplot2**, as in the example above.
+
+```{r faq-slim}
+pred_small <- ggeffects::ggpredict(m_ribbon, terms = "c12hour")
+slim_file <- tempfile(fileext = ".rds")
+saveRDS(pred_small, slim_file)
+p_slim <- plot(readRDS(slim_file))
+p_slim
+```
+
+A coefficient plot from `plot_model()` contains the model. Saving the plot therefore saves the model. `ggplot2::ggplotGrob()` converts the plot into a drawing that holds only its graphical elements. `grid::grid.draw()` draws the saved drawing in a session that has loaded **ggplot2**. Without **ggplot2**, `grid::grid.draw()` draws an empty page. The drawing can no longer be changed with **ggplot2** functions.
+
+```{r faq-slim-grob}
+p_coef <- plot_model(m_ribbon)
+grob_file <- tempfile(fileext = ".rds")
+saveRDS(ggplot2::ggplotGrob(p_coef), grob_file)
+
+# in the document that draws the saved file
+library(ggplot2)
+grid::grid.newpage()
+grid::grid.draw(readRDS(grob_file))
+```

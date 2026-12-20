@@ -1,5 +1,6 @@
 # sjPlot 2.9.0
 
+* Added examples for frequently asked questions to the vignettes: own coefficient labels, axis limits, saving combined plots, confidence bands, three-way interactions in one panel, overlaid coefficients, axis breaks, p-values of `rlm()` models, group slopes of interactions, transformed outcomes, log-transformed outcomes in marginal effects plots and variance components of brms models (#745, #735, #843, #893, #932, #662, #763, #942, #934, #935, #835, #967).
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).

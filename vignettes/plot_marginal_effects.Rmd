@@ -97,25 +97,20 @@ plot_model(fit, type = "pred", terms = c("c12hour [30, 50, 80]", "c172code [1,3]
 
 Note that in the above plot, although the values 30, 50 and 80 only are selected from _c12hour_, the continuous scale automatically adds panel grids every 5 units along the x-axis.
 
-Defining own values is especially useful when variables are, for instance, log-transformed. `plot_model()` then typically only uses the range of the log-transformed variable, which is in most cases not what we want. In such situation, specify the range in the `terms`-argument.
+Defining own values also works for transformed predictors. With `log(hp)` in the formula, `plot_model()` uses the values of `hp` in its own units. The predictions are computed with `log(hp)`. The brackets limit the values to a range.
 
 ```{r}
 data(mtcars)
 mpg_model <- lm(mpg ~ log(hp), data = mtcars)
 
-# x-values and predictions based on the log(hp)-values
+# x-values are hp-values, predictions use log(hp)
 plot_model(mpg_model, type = "pred", terms = "hp")
 
 # x-values and predictions based on hp-values from 50 to 150
 plot_model(mpg_model, type = "pred", terms = "hp [50:150]")
 ```
 
-The brackets in the `terms`-argument also accept the name of a valid function, to (back-)transform predicted valued. In this example, an alternative would be to specify that values should be exponentiated, which is indicated by `[exp]` in the `terms`-argument:
-
-```{r}
-# x-values and predictions based on exponentiated hp-values
-plot_model(mpg_model, type = "pred", terms = "hp [exp]")
-```
+The brackets in the `terms`-argument also accept the name of a function. The section [Scaled predictors](#scaled-predictors) describes how the function changes the values for the predictions.
 
 
 ## Polynomial terms and splines
@@ -157,3 +152,109 @@ plot_model(fit, type = "eff", terms = "c12hour")
 # Interaction terms
 
 Plotting interaction terms are described in a [separate vignette](plot_interactions.html).
+
+# Coefficients and predictions of interaction terms
+
+The coefficients of an interaction model are not the slopes in each group. In `mpg ~ wt * am`, the coefficient of `wt` is the slope for `am = 0`. The slope for `am = 1` is the sum of the coefficients of `wt` and `wt:am`. The plot of the predictions shows these group slopes. The code below computes the slope for each group from the coefficients and from the predictions of `plot_model()`. Both agree.
+
+```{r faq-interaction-slopes}
+m_int <- lm(mpg ~ wt * am, data = mtcars)
+b <- coef(m_int)
+slopes_coef <- c(`am = 0` = unname(b["wt"]), `am = 1` = unname(b["wt"] + b["wt:am"]))
+
+p_int <- plot_model(m_int, type = "pred", terms = c("wt [2, 4]", "am [0, 1]"))
+pred_int <- p_int$data
+slopes_pred <- vapply(
+  split(pred_int$predicted, pred_int$group),
+  function(y) (y[2] - y[1]) / 2,
+  numeric(1)
+)
+
+slopes_coef
+slopes_pred
+```
+
+# Transformed outcomes
+
+The coefficients of a model with a transformed outcome, like `lm(sqrt(y) ~ x)`, are differences on the transformed scale. Applying the inverse transformation to a coefficient or its interval, for example squaring it, does not give a difference on the original scale. `plot_model(type = "est", transform = ...)` applies the function to the estimates and the interval limits separately. It warns if the function is not monotone over an interval, because the transformed interval then does not belong to the transformed estimate. To show the effect on the original scale, plot predictions. `plot_model(type = "pred")` back-transforms the predictions of the common outcome transformations.
+
+```{r faq-sqrt-outcome}
+set.seed(1)
+x <- rnorm(100)
+y <- (5 + x + rnorm(100, sd = 0.3))^2
+m_sqrt <- lm(sqrt(y) ~ x)
+
+p_sqrt <- plot_model(m_sqrt, type = "pred", terms = "x [-1, 0, 1]")
+p_sqrt
+```
+
+The predictions in `p_sqrt$data` are on the original scale of `y`.
+
+# Log-transformed outcomes: intervals, colors and order of levels
+
+If the transformation is part of the model formula, as in `lm(log(y) ~ group + x)`, `plot_model(type = "pred")` back-transforms the predictions and the confidence intervals. The message "Standard errors are still on the transformed scale" refers to the column `std.error` of the prediction data. The intervals are on the original scale. The colors of the groups are set with `colors`. The order of the levels of a factor on the x-axis and in the legend follows `levels()` of the factor, so reorder the levels before fitting the model.
+
+```{r faq-log-outcome}
+set.seed(1)
+d_log <- data.frame(
+  group = factor(sample(c("a", "b", "c"), 120, replace = TRUE), levels = c("c", "b", "a")),
+  x = rnorm(120)
+)
+d_log$y <- exp(1 + 0.4 * (d_log$group == "b") + 0.2 * d_log$x + rnorm(120, sd = 0.3))
+m_log <- lm(log(y) ~ group + x, data = d_log)
+
+p_log <- plot_model(
+  m_log,
+  type = "pred",
+  terms = c("x [-1, 0, 1]", "group"),
+  colors = c("red", "blue", "darkgreen")
+)
+p_log_group <- plot_model(m_log, type = "pred", terms = "group")
+p_log_group$data[, c("x", "predicted", "conf.low", "conf.high")]
+```
+
+If the transformed outcome is stored in a column of the data, as in `lm(log_y ~ group + x)`, the model contains no information about the transformation. The predictions are then on the transformed scale and the axis title shows the name of the column. Back-transform `predicted`, `conf.low` and `conf.high` with the inverse function. This gives the same values as the transformation inside the formula. A constant in the transformation, as in `log(y + 0.01)`, is removed after `exp()`.
+
+```{r faq-log-column}
+d_log$log_y <- log(d_log$y)
+m_col <- lm(log_y ~ group + x, data = d_log)
+pred_col <- plot_model(m_col, type = "pred", terms = "group")$data
+pred_col$predicted_original <- exp(pred_col$predicted)
+pred_col$conf.low_original <- exp(pred_col$conf.low)
+pred_col$conf.high_original <- exp(pred_col$conf.high)
+
+d_log$log_y_offset <- log(d_log$y + 0.01)
+m_off <- lm(log_y_offset ~ group + x, data = d_log)
+pred_off <- plot_model(m_off, type = "pred", terms = "group")$data
+pred_off$predicted_original <- exp(pred_off$predicted) - 0.01
+m_off_formula <- lm(log(y + 0.01) ~ group + x, data = d_log)
+pred_off_formula <- plot_model(m_off_formula, type = "pred", terms = "group")$data
+```
+
+# Scaled predictors
+
+A function name in the brackets of `terms`, as in `terms = "x [exp]"`, is applied to the sorted unique values of the predictor. The predictions are computed at the resulting values. The axis shows these values. The unique values carry no attributes. `attr(x, "scaled:scale")` therefore returns `NULL`. The product `x * NULL` is an empty vector. `plot_model()` then has no values for the predictions and stops with an error. A function with the mean and the standard deviation as fixed numbers returns values in the original units. The model treats these values as z-scores. The predictions are therefore wrong.
+
+To show a scaled predictor in its original units, use `scale()` in the model formula. The model stores the mean and the standard deviation of the predictor. `plot_model()` then computes the predictions for values in the original units.
+
+```{r faq-scaled-formula}
+data(efc)
+m_scaled <- lm(neg_c_7 ~ scale(c12hour) + c161sex, data = efc)
+p_scaled <- plot_model(m_scaled, type = "pred", terms = "c12hour")
+p_scaled
+```
+
+A model can also use a scaled copy of the predictor. The axis breaks are then placed at the scaled values of chosen hours and labelled with these hours.
+
+```{r faq-scaled-copy}
+d_scaled <- efc
+d_scaled$c12hour_z <- as.vector(scale(d_scaled$c12hour))
+z_center <- mean(d_scaled$c12hour, na.rm = TRUE)
+z_scale <- sd(d_scaled$c12hour, na.rm = TRUE)
+m_copy <- lm(neg_c_7 ~ c12hour_z + c161sex, data = d_scaled)
+hours <- c(0, 50, 100, 150)
+p_copy <- plot_model(m_copy, type = "pred", terms = "c12hour_z") +
+  scale_x_continuous(breaks = (hours - z_center) / z_scale, labels = hours) +
+  labs(x = "average number of hours of care per week")
+p_copy
+```
