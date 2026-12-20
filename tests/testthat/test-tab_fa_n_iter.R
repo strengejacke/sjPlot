@@ -15,6 +15,21 @@ test_that("tab_fa accepts psych::fa() results with n.iter > 1", {
   }
 })
 
+test_that("tab_fa accepts psych::fa.poly() results", {
+  skip_if_not_installed("psych")
+  # psych documents fa.poly() as deprecated
+  skip_if_not("fa.poly" %in% getNamespaceExports("psych"), "psych::fa.poly() is not available")
+
+  dat <- stats::na.omit(psych::bfi[1:500, 1:10])
+  fa_poly <- suppressWarnings(psych::fa.poly(dat, nfactors = 2, rotate = "varimax"))
+  fa_cor_poly <- suppressWarnings(psych::fa(dat, nfactors = 2, rotate = "varimax", cor = "poly"))
+
+  expect_identical(
+    suppressMessages(tab_fa(fa_poly))$page.content,
+    suppressMessages(tab_fa(fa_cor_poly))$page.content
+  )
+})
+
 test_that("tab_fa gives an informative error for unsupported input", {
   skip_if_not_installed("psych")
 

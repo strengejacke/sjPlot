@@ -102,6 +102,8 @@ tab_fa <- function(data,
   # ----------------------------
   # psych::fa() returns class "fa.ci" for n.iter > 1
   if (inherits(data, c("fa", "fa.ci"))) {
+    # psych::fa.poly() (deprecated) returns the factor analysis in element "fa"
+    if (inherits(data[["fa"]], "fa")) data <- data[["fa"]]
     if (sort == TRUE) {
       fadata <- psych::fa.sort(data) #resort loadings
     } else {
