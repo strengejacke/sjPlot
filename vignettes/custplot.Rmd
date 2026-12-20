@@ -378,3 +378,16 @@ saveRDS(pred_small, slim_file)
 p_slim <- plot(readRDS(slim_file))
 p_slim
 ```
+
+A coefficient plot from `plot_model()` contains the model. Saving the plot therefore saves the model. `ggplot2::ggplotGrob()` converts the plot into a drawing that holds only its graphical elements. `grid::grid.draw()` draws the saved drawing in a session that has loaded **ggplot2**. Without **ggplot2**, `grid::grid.draw()` draws an empty page. The drawing can no longer be changed with **ggplot2** functions.
+
+```{r faq-slim-grob}
+p_coef <- plot_model(m_ribbon)
+grob_file <- tempfile(fileext = ".rds")
+saveRDS(ggplot2::ggplotGrob(p_coef), grob_file)
+
+# in the document that draws the saved file
+library(ggplot2)
+grid::grid.newpage()
+grid::grid.draw(readRDS(grob_file))
+```

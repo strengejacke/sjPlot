@@ -21,6 +21,10 @@ faq_env <- function(vignette, ...) {
       attached <- c(attached, entry)
     }
   }
+  # chunks that draw do so on a null device, so no Rplots.pdf is written
+  grDevices::pdf(NULL)
+  null_device <- grDevices::dev.cur()
+  on.exit(if (null_device %in% grDevices::dev.list()) grDevices::dev.off(null_device), add = TRUE)
   env <- new.env(parent = globalenv())
   for (s in starts) {
     e <- ends[ends > s][1]
@@ -105,6 +109,26 @@ test_that("custplot vignette: three-way, overlay, breaks, slim plot data (#932, 
     tolerance = 1e-8
   )
   unlink(env$slim_file)
+
+  # #761: the coefficient plot holds the model, its saved drawing holds no
+  # environment and is small. In this harness, the formula environment of the
+  # model holds all chunk objects, so the model and the plot serialize to about
+  # the same size, and the drawing is compared with the plot.
+  count_env <- function(x) {
+    n <- 0L
+    invisible(serialize(x, NULL, refhook = function(e) {
+      n <<- n + 1L
+      NULL
+    }))
+    n
+  }
+  drawing <- readRDS(env$grob_file)
+  expect_s3_class(drawing, "gtable")
+  expect_identical(env$p_coef$plot_env$model, env$m_ribbon)
+  expect_gt(count_env(env$p_coef), 0L)
+  expect_identical(count_env(drawing), 0L)
+  expect_lt(length(serialize(drawing, NULL)), length(serialize(env$p_coef, NULL)) / 10)
+  unlink(env$grob_file)
 })
 
 
