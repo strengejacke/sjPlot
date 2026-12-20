@@ -292,26 +292,27 @@ tab_pca <- function(data,
   # for a factor are taken for the reliability test. The result is
   # an alpha value for each factor dimension
   # --------------------------------------------------------
-  getCronbach <- function(dataframe, itemloadings) {
-    # clear vector
-    cbv <- c()
-    # iterate all highest factor loadings of items
-    for (n in seq_len(length(unique(itemloadings)))) {
+  getCronbach <- function(dataframe, itemloadings, nfactors) {
+    # one alpha value per component, also for components without items
+    vapply(seq_len(nfactors), function(n) {
       # calculate cronbach's alpha for those cases that all have the
       # highest loading on the same factor
-      cbv <- c(cbv, performance::cronbachs_alpha(stats::na.omit(dataframe[, which(itemloadings == n)])))
-    }
-    # cbv now contains the factor numbers and the related alpha values
-    # for each "factor dimension scale"
-    return(cbv)
+      items <- which(itemloadings == n)
+      # alpha needs at least two items (#584)
+      if (length(items) < 2) {
+        return(NA_real_)
+      }
+      as.numeric(performance::cronbachs_alpha(stats::na.omit(dataframe[, items, drop = FALSE])))
+    }, numeric(1))
   }
   # ----------------------------------
   # Cronbach's Alpha can only be calculated when having a data frame
   # with each component / variable as column
   # ----------------------------------
   if (dataframeparam) {
-    # get alpha values
-    alphaValues <- getCronbach(data, getItemLoadings(df))
+    # get alpha values, if they are shown
+    alphaValues <- NULL
+    if (show.cronb) alphaValues <- getCronbach(data, getItemLoadings(df), ncol(df))
   } else {
     message("Cronbach's Alpha can only be calculated when having a data frame with each component / variable as column.")
     alphaValues <- NULL
@@ -443,9 +444,12 @@ tab_pca <- function(data,
     page.content <- paste0(page.content, "    <td class=\"tdata cronbach\">Cronbach's &alpha;</td>\n")
     # iterate alpha-values
     for (i in seq_len(length(alphaValues))) {
-      page.content <- paste0(page.content, sprintf("    <td class=\"tdata centeralign cronbach\">%.*f</td>\n",
-                                                   digits,
-                                                   alphaValues[i]))
+      # factors with fewer than two items have no alpha value
+      alpha_value <- if (is.na(alphaValues[i])) "" else sprintf("%.*f", digits, alphaValues[i])
+      page.content <- paste0(
+        page.content,
+        sprintf("    <td class=\"tdata centeralign cronbach\">%s</td>\n", alpha_value)
+      )
     }
     # check if msa column should be shown
     if (show.msa) page.content <- paste0(page.content, "    <td class=\"tdata centeralign cronbach\"></td>\n")

@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `tab_fa()` and `tab_pca()` no longer fail when a factor has a single item, also with `show.cronb = FALSE` (#584). Cronbach's alpha is now computed only for `show.cronb = TRUE`. The alpha row has one cell per factor, and factors with fewer than two items get an empty cell.
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).
