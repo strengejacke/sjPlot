@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* `tab_fa()` now accepts results of `psych::fa()` with `n.iter > 1` (class `fa.ci`), which failed with "object 'fadata' not found", and results of the deprecated `psych::fa.poly()`, which gave an empty table. Inputs that are neither data frames nor `psych::fa()` results now give an informative error.
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).

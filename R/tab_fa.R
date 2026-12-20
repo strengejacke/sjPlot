@@ -1,13 +1,14 @@
 #' @title Summary of factor analysis as HTML table
 #' @name tab_fa
 #'
-#' @description Performs a factor analysis on a data frame or matrix
+#' @description Performs a factor analysis on a data frame
 #'                and displays the factors as HTML
 #'                table, or saves them as file. \cr \cr In case a data frame is used as
 #'                parameter, the Cronbach's Alpha value for each factor scale will be calculated,
 #'                i.e. all variables with the highest loading for a factor are taken for the
 #'                reliability test. The result is an alpha value for each factor dimension.
 #'
+#' @param data A data frame, or an object returned by \code{\link[psych]{fa}}.
 #' @param show.comm Logical, if \code{TRUE}, show the communality column in the table.
 #' @param method the factoring method to be used. \code{"ml"} will do a maximum likelihood factor analysis (default).
 #'         \code{"minres"} will do a minimum residual (OLS),
@@ -99,7 +100,10 @@ tab_fa <- function(data,
   # check if user has passed a data frame
   # or a pca object
   # ----------------------------
-  if (inherits(data, "fa")) {
+  # psych::fa() returns class "fa.ci" for n.iter > 1
+  if (inherits(data, c("fa", "fa.ci"))) {
+    # psych::fa.poly() (deprecated) returns the factor analysis in element "fa"
+    if (inherits(data[["fa"]], "fa")) data <- data[["fa"]]
     if (sort == TRUE) {
       fadata <- psych::fa.sort(data) #resort loadings
     } else {
@@ -122,6 +126,8 @@ tab_fa <- function(data,
       }
     }
     dataframeparam <- TRUE
+  } else {
+    stop("`data` must be a data frame or an object returned by `psych::fa()`.", call. = FALSE)
   }
 
 

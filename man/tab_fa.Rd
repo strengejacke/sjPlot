@@ -26,7 +26,7 @@ tab_fa(
 )
 }
 \arguments{
-\item{data}{A data frame that should be used to compute a PCA, or a \code{\link{prcomp}} object.}
+\item{data}{A data frame, or an object returned by \code{\link[psych]{fa}}.}
 
 \item{rotation}{Rotation of the factor loadings. May be one of
 \code{"varimax", "quartimax", "promax", "oblimin", "simplimax", "cluster"}
@@ -110,7 +110,7 @@ Invisibly returns
            for further use.
 }
 \description{
-Performs a factor analysis on a data frame or matrix
+Performs a factor analysis on a data frame
                and displays the factors as HTML
                table, or saves them as file. \cr \cr In case a data frame is used as
                parameter, the Cronbach's Alpha value for each factor scale will be calculated,
