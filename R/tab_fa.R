@@ -99,7 +99,8 @@ tab_fa <- function(data,
   # check if user has passed a data frame
   # or a pca object
   # ----------------------------
-  if (inherits(data, "fa")) {
+  # psych::fa() returns class "fa.ci" for n.iter > 1
+  if (inherits(data, c("fa", "fa.ci"))) {
     if (sort == TRUE) {
       fadata <- psych::fa.sort(data) #resort loadings
     } else {
@@ -122,6 +123,8 @@ tab_fa <- function(data,
       }
     }
     dataframeparam <- TRUE
+  } else {
+    stop("`data` must be a data frame or an object returned by `psych::fa()`.", call. = FALSE)
   }
 
 
