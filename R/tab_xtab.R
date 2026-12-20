@@ -599,7 +599,8 @@ tab_xtab <- function(var.row,
                            knitr = knitr,
                            header = table.header,
                            file = file,
-                           viewer = use.viewer))
+                           viewer = use.viewer,
+                           viewer.with.file = !missing(use.viewer)))
 }
 
 

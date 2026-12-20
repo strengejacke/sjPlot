@@ -502,7 +502,8 @@ tab_fa <- function(data,
       factor.index = factorindex,
       removed.items = removableItems,
       file = file,
-      viewer = use.viewer
+      viewer = use.viewer,
+      viewer.with.file = !missing(use.viewer)
     )
   )
 }

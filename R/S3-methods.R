@@ -1,12 +1,18 @@
 #' @export
 print.sjTable <- function(x, ...) {
   # check if we have filename specified
-  if (!is.null(x$file)) {
+  has_file <- !is.null(x$file)
+  if (has_file) {
     # write file
     write(x$knitr, file = x$file)
-  } else {
+  }
+  # show the table if no file was requested. If a file was requested, show
+  # it only when the viewer was requested explicitly (interactive sessions)
+  show_table <- !has_file ||
+    (is_interactive() && isTRUE(x$viewer) && isTRUE(x$viewer.with.file))
+  if (show_table) {
     x$page.complete <- replace_umlauts(x$page.complete)
-    # else open in viewer pane
+    # open in viewer pane or browser
     htmlFile <- tempfile(fileext = ".html")
     write(x$page.complete, file = htmlFile)
     # check whether we have RStudio Viewer
@@ -27,6 +33,9 @@ knit_print.sjTable <-  function(x, ...) {
   knitr::asis_output(out)
   # knitr::asis_output(input$knitr)
 }
+
+
+is_interactive <- function() interactive()
 
 
 replace_umlauts <- function(x) {

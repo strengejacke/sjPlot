@@ -171,7 +171,9 @@ opened either in the IDE's viewer pane or the default web browser.}
 
 \item{use.viewer}{Logical, if \code{TRUE}, the HTML table is shown in the IDE's
 viewer pane. If \code{FALSE} or no viewer available, the HTML table is
-opened in a web browser.}
+opened in a web browser. If \code{file} is set, the table is shown in an
+interactive session only when \code{use.viewer = TRUE} is given
+explicitly, in addition to being saved.}
 
 \item{remove.spaces}{Logical, if \code{TRUE}, leading spaces are removed from all lines in the final string
 that contains the html-data. Use this, if you want to remove parantheses for html-tags. The html-source

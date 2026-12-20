@@ -170,7 +170,9 @@
 #'    opened either in the IDE's viewer pane or the default web browser.
 #' @param use.viewer Logical, if \code{TRUE}, the HTML table is shown in the IDE's
 #'    viewer pane. If \code{FALSE} or no viewer available, the HTML table is
-#'    opened in a web browser.
+#'    opened in a web browser. If \code{file} is set, the table is shown in an
+#'    interactive session only when \code{use.viewer = TRUE} is given
+#'    explicitly, in addition to being saved.
 #'
 #' @inheritParams plot_models
 #' @inheritParams plot_model
@@ -1233,7 +1235,7 @@ tab_model <- function(
     footnote <- NULL
 
 
-  tab_model_df(
+  model_table <- tab_model_df(
     x = dat,
     zeroinf = zeroinf,
     is.zeroinf = is.zeroinf,
@@ -1262,6 +1264,10 @@ tab_model <- function(
     digits.re = digits.re,
     encoding = encoding
   )
+
+  # remember whether use.viewer was requested explicitly
+  model_table$viewer.with.file <- !missing(use.viewer)
+  model_table
 }
 
 

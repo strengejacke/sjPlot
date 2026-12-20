@@ -385,7 +385,9 @@ opened either in the IDE's viewer pane or the default web browser.}
 
 \item{use.viewer}{Logical, if \code{TRUE}, the HTML table is shown in the IDE's
 viewer pane. If \code{FALSE} or no viewer available, the HTML table is
-opened in a web browser.}
+opened in a web browser. If \code{file} is set, the table is shown in an
+interactive session only when \code{use.viewer = TRUE} is given
+explicitly, in addition to being saved.}
 
 \item{encoding}{Character vector, indicating the charset encoding used
 for variable and value labels. Default is \code{"UTF-8"}. For Windows

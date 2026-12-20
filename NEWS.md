@@ -1,5 +1,7 @@
 # sjPlot 2.9.0
 
+* The `tab_*()` functions and `view_df()` show the table in the viewer in interactive sessions when `use.viewer = TRUE` is given together with `file` (#565). `tab_itemscale()` now respects `use.viewer`. Before, `use.viewer = FALSE` was ignored.
+
 * `tab_model()` uses `dv.labels` for a single multivariate model. Fixed the default column labels of such models with three or more responses, which could be shown above the wrong columns (#788).
 
 * Added `string.re` to `tab_model()` to change the heading of the random effects section (#664).

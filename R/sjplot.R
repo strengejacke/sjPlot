@@ -182,7 +182,8 @@ sjtab <- function(data, ..., fun = c("xtab", "stackfrq")) {
         page.complete = final.table,
         knitr = final.knitr,
         file = eval(args[["file"]]),
-        viewer = if (is.null(args[["use.viewer"]])) TRUE else eval(args[["use.viewer"]])
+        viewer = if (is.null(args[["use.viewer"]])) TRUE else eval(args[["use.viewer"]]),
+        viewer.with.file = !is.null(args[["use.viewer"]])
       )
     ))
   } else {

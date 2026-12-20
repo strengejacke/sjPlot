@@ -396,7 +396,8 @@ tab_stackfrq <- function(items,
                            header = table.header,
                            knitr = knitr,
                            file = file,
-                           viewer = use.viewer))
+                           viewer = use.viewer,
+                           viewer.with.file = !missing(use.viewer)))
 }
 
 

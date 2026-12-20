@@ -162,7 +162,8 @@ tab_df <- function(x,
       page.complete = page.complete,
       knitr = knitr,
       file = file,
-      viewer = use.viewer
+      viewer = use.viewer,
+      viewer.with.file = !missing(use.viewer)
     )
   )
 }
@@ -266,7 +267,8 @@ tab_dfs <- function(x,
       page.complete = page.complete,
       knitr = knitr,
       file = file,
-      viewer = use.viewer
+      viewer = use.viewer,
+      viewer.with.file = !missing(use.viewer)
     )
   )
 }
