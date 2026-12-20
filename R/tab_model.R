@@ -61,6 +61,14 @@
 #'    coefficient for mixed models. See \code{\link[performance]{icc}} for details.
 #' @param show.ngroups Logical, if \code{TRUE}, shows number of random effects groups
 #'    for mixed models.
+#' @param match.re Logical, if \code{TRUE}, the random effects rows of several
+#'    mixed models are matched by type and grouping factor. The row label then shows
+#'    both (e.g. \code{tau00 Subject}), the model cells show only the values, and a
+#'    model without that component gets an empty cell. This lines up models with
+#'    different random effects structures. Default is \code{FALSE}, where the rows
+#'    are matched by position and the grouping factor is printed in the cell of the
+#'    value. Has no effect for a single model. The space between symbol and label
+#'    can be set with \code{css.rvlabel} (see section \code{CSS}).
 #' @param show.dev Logical, if \code{TRUE}, shows the deviance of the model.
 #' @param show.loglik Logical, if \code{TRUE}, shows the log-Likelihood of the model.
 #' @param show.ci Either logical, and if \code{TRUE}, the confidence intervals
@@ -228,7 +236,7 @@
 #'      \item \code{css.colnames = '+color:green'} to add green color formatting to column names.
 #'      \item \code{css.arc = 'color:blue;'} for a blue text color each 2nd row.
 #'      \item \code{css.caption = '+color:red;'} to add red font-color to the default table caption style.
-#'      \item \code{css.rvlabel = 'padding-left:1em;'} to add space between the value and the grouping label (e.g. \code{Subject}) of random effect variances, when several models are shown side by side.
+#'      \item \code{css.rvlabel = 'padding-left:1em;'} to add space between the value and the grouping label (e.g. \code{Subject}) of random effect variances, when several models are shown side by side. With \code{match.re = TRUE}, the label is part of the row label and the class adds space between the symbol and the label.
 #'    }
 #' }
 #
@@ -254,6 +262,7 @@ tab_model <- function(
   show.icc = TRUE,
   show.re.var = TRUE,
   show.ngroups = TRUE,
+  match.re = FALSE,
   show.fstat = FALSE,
   show.aic = FALSE,
   show.aicc = FALSE,
@@ -1254,6 +1263,7 @@ tab_model <- function(
     n.models = length(model.list),
     show.re.var = show.re.var,
     show.icc = show.icc,
+    match.re = match.re,
     string.re = string.re,
     CSS = CSS,
     file = file,

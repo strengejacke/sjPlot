@@ -292,6 +292,7 @@ tab_model_df <- function(x,
                          col.header = NULL,
                          show.re.var = FALSE,
                          show.icc = FALSE,
+                         match.re = FALSE,
                          string.re = "Random Effects",
                          digits.rsq = 3,
                          digits.re = 2,
@@ -537,7 +538,8 @@ tab_model_df <- function(x,
         var.names = colnames(x),
         summary.css = summary.css,
         n.cols = ncol(x),
-        digits.re = digits.re
+        digits.re = digits.re,
+        match.re = match.re
     ))
 
 
@@ -560,7 +562,8 @@ tab_model_df <- function(x,
           var.names = colnames(x),
           summary.css = summary.css,
           n.cols = ncol(x),
-          digits.re = digits.re
+          digits.re = digits.re,
+          match.re = match.re
       ))
 
       rho01 <- purrr::map(variance.list, ~ .x$cor.slope_intercept)
@@ -576,7 +579,8 @@ tab_model_df <- function(x,
           var.names = colnames(x),
           summary.css = summary.css,
           n.cols = ncol(x),
-          digits.re = digits.re
+          digits.re = digits.re,
+          match.re = match.re
       ))
 
     }
@@ -620,7 +624,8 @@ tab_model_df <- function(x,
         summary.css = summary.css,
         n.cols = ncol(x),
         delim = "ngrps.",
-        as_int = TRUE
+        as_int = TRUE,
+        match.re = match.re
       ))
 
   }
@@ -886,20 +891,73 @@ tab_model_df <- function(x,
 }
 
 
-create_random_effects <- function(rv.len, rv, rv.string, clean.rv, var.names, summary.css, n.cols, delim = "_", as_int = FALSE, digits.re = 2) {
+# grouping labels of the values of each model, without the type prefix
+re_group_labels <- function(rv, pattern) {
+  lapply(rv, function(r) {
+    if (is.null(names(r))) rep("", length(r)) else gsub(pattern, "", names(r))
+  })
+}
+
+
+# table cell with a random effect value
+re_value_cell <- function(value, s_css, colspan, suffix, as_int, digits.re) {
+  if (as_int) {
+    sprintf("    <td class=\"%s\" colspan=\"%i\">%i%s</td>\n", s_css, as.integer(colspan), as.integer(value), suffix)
+  } else {
+    sprintf("    <td class=\"%s\" colspan=\"%i\">%.*f%s</td>\n", s_css, as.integer(colspan), digits.re, value, suffix)
+  }
+}
+
+
+# label of a random effects row. With match.re = TRUE, it has type and grouping
+# label. Else, the grouping label is only shown for a single model, and only in
+# the first row of a type that has several rows.
+re_row_label <- function(rv.string, label, match.re, single.model, i) {
+  if (match.re && !sjmisc::is_empty(label)) {
+    sprintf("%s <span class=\"rvlabel\"><sub>%s</sub></span>", rv.string, label)
+  } else if (!match.re && single.model && !sjmisc::is_empty(label)) {
+    sprintf("%s <sub>%s</sub>", rv.string, label)
+  } else if (!match.re && i > 1) {
+    ""
+  } else {
+    rv.string
+  }
+}
+
+
+# grouping label next to the value of a model, if the rows are matched by position
+re_value_suffix <- function(label, match.re, n.models) {
+  if (n.models > 1 && !match.re && !sjmisc::is_empty(label)) {
+    sprintf(" <span class=\"rvlabel\"><sub>%s</sub></span>", label)
+  } else {
+    ""
+  }
+}
+
+
+re_is_missing <- function(r, pos) {
+  is.null(r) || is.na(pos) || is.na(r[pos]) || sjmisc::is_empty(r[pos])
+}
+
+
+create_random_effects <- function(rv.len, rv, rv.string, clean.rv, var.names, summary.css, n.cols, delim = "_", as_int = FALSE, digits.re = 2, match.re = FALSE) {
   page.content <- ""
   pattern <- paste0("^", clean.rv, delim)
 
-  for (i in 1:rv.len) {
+  # match.re: rows are the union of grouping labels of all models, so that
+  # components are matched by type and label instead of by position
+  match.re <- isTRUE(match.re) && length(rv) > 1
+  if (match.re) {
+    rv.labels <- re_group_labels(rv, pattern)
+    rv.keys <- unique(unlist(rv.labels))
+    rv.len <- length(rv.keys)
+  }
+
+  for (i in seq_len(rv.len)) {
 
     s_css <- "tdata leftalign summary"
-    rvs <- rv.string
-    rv.name <- gsub(pattern, "", names(rv[[1]][i]))
-
-    if (length(rv) == 1 && !sjmisc::is_empty(rv.name))
-      rvs <- sprintf("%s <sub>%s</sub>", rv.string, rv.name)
-    else if (i > 1)
-      rvs <- ""
+    rv.name <- if (match.re) rv.keys[i] else gsub(pattern, "", names(rv[[1]][i]))
+    rvs <- re_row_label(rv.string, rv.name, match.re, length(rv) == 1, i)
 
     page.content <- paste0(
       page.content,
@@ -914,7 +972,10 @@ create_random_effects <- function(rv.len, rv, rv.string, clean.rv, var.names, su
       else
         colspan <- length(string_ends_with(sprintf("_%i", j), x = var.names))
 
-      if (is.null(rv[[j]]) || is.na(rv[[j]][i]) || sjmisc::is_empty(rv[[j]][i])) {
+      # position of the value in model j
+      pos <- if (match.re) match(rv.keys[i], rv.labels[[j]])[1] else i
+
+      if (re_is_missing(rv[[j]], pos)) {
 
         page.content <- paste0(
           page.content,
@@ -923,37 +984,12 @@ create_random_effects <- function(rv.len, rv, rv.string, clean.rv, var.names, su
 
       } else {
 
-        rv.name <- gsub(pattern, "", names(rv[[j]][i]))
+        suffix <- re_value_suffix(gsub(pattern, "", names(rv[[j]][pos])), match.re, length(rv))
 
-        if (length(rv) > 1 && !sjmisc::is_empty(rv.name))
-          suffix <- sprintf(" <span class=\"rvlabel\"><sub>%s</sub></span>", rv.name)
-        else
-          suffix <- ""
-
-        if (as_int) {
-          page.content <- paste0(
-            page.content,
-            sprintf(
-              "    <td class=\"%s\" colspan=\"%i\">%i%s</td>\n",
-              s_css,
-              as.integer(colspan),
-              as.integer(rv[[j]][i]),
-              suffix
-            )
-          )
-        } else {
-          page.content <- paste0(
-            page.content,
-            sprintf(
-              "    <td class=\"%s\" colspan=\"%i\">%.*f%s</td>\n",
-              s_css,
-              as.integer(colspan),
-              digits.re,
-              rv[[j]][i],
-              suffix
-            )
-          )
-        }
+        page.content <- paste0(
+          page.content,
+          re_value_cell(rv[[j]][pos], s_css, colspan, suffix, as_int, digits.re)
+        )
 
       }
     }

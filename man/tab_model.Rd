@@ -22,6 +22,7 @@ tab_model(
   show.icc = TRUE,
   show.re.var = TRUE,
   show.ngroups = TRUE,
+  match.re = FALSE,
   show.fstat = FALSE,
   show.aic = FALSE,
   show.aicc = FALSE,
@@ -147,6 +148,15 @@ for mixed models. See \code{\link[insight]{get_variance}} for details.}
 
 \item{show.ngroups}{Logical, if \code{TRUE}, shows number of random effects groups
 for mixed models.}
+
+\item{match.re}{Logical, if \code{TRUE}, the random effects rows of several
+mixed models are matched by type and grouping factor. The row label then shows
+both (e.g. \code{tau00 Subject}), the model cells show only the values, and a
+model without that component gets an empty cell. This lines up models with
+different random effects structures. Default is \code{FALSE}, where the rows
+are matched by position and the grouping factor is printed in the cell of the
+value. Has no effect for a single model. The space between symbol and label
+can be set with \code{css.rvlabel} (see section \code{CSS}).}
 
 \item{show.fstat}{Logical, if \code{TRUE}, the F-statistic and its degrees of
 freedom for each model are printed in the table summary. This option is
@@ -438,7 +448,7 @@ Invisibly returns
      \item \code{css.colnames = '+color:green'} to add green color formatting to column names.
      \item \code{css.arc = 'color:blue;'} for a blue text color each 2nd row.
      \item \code{css.caption = '+color:red;'} to add red font-color to the default table caption style.
-     \item \code{css.rvlabel = 'padding-left:1em;'} to add space between the value and the grouping label (e.g. \code{Subject}) of random effect variances, when several models are shown side by side.
+     \item \code{css.rvlabel = 'padding-left:1em;'} to add space between the value and the grouping label (e.g. \code{Subject}) of random effect variances, when several models are shown side by side. With \code{match.re = TRUE}, the label is part of the row label and the class adds space between the symbol and the label.
    }
 }
 }
