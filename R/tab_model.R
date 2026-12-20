@@ -59,6 +59,11 @@
 #'    for mixed models. See \code{\link[insight]{get_variance}} for details.
 #' @param show.icc Logical, if \code{TRUE}, prints the intraclass correlation
 #'    coefficient for mixed models. See \code{\link[performance]{icc}} for details.
+#'    For univariate \code{brms} models without variance components from
+#'    \code{\link[insight]{get_variance}} (for example zero-inflated models), the
+#'    row "ICC (variance decomposition)" shows the ratio of posterior predictive
+#'    variances from \code{\link[performance]{variance_decomposition}}. This ratio
+#'    works on the response scale and is not comparable to the adjusted ICC.
 #' @param show.ngroups Logical, if \code{TRUE}, shows number of random effects groups
 #'    for mixed models.
 #' @param show.dev Logical, if \code{TRUE}, shows the deviance of the model.
@@ -693,20 +698,41 @@ tab_model <- function(
 
       if ((show.icc || show.re.var || show.r2) && is_mixed_model(model)) {
         if (inherits(model, "brmsfit")) {
-          vars <- suppressWarnings(insight::get_variance(model))
-          if (is.null(vars)) {
-            vars_brms <- tryCatch(
-              {
-                performance::variance_decomposition(model)
-              },
-              error = function(e) {
-                NULL
+          # messages of insight::get_variance() are shown only with variance rows.
+          # The alert below replaces them when no variances are returned.
+          msgs <- list()
+          vars <- withCallingHandlers(
+            suppressWarnings(insight::get_variance(model)),
+            message = function(m) {
+              msgs[[length(msgs) + 1L]] <<- m
+              invokeRestart("muffleMessage")
+            }
+          )
+          if (!is.null(vars) && (show.icc || show.re.var)) {
+            for (m in msgs) message(m)
+          }
+          if (is.null(vars) && (show.icc || show.re.var)) {
+            insight::format_alert(
+              paste(
+                "Variance components of this `brms` model are not shown, because",
+                "`insight::get_variance()` returned no variance components for it."
+              ),
+              if (show.icc && !insight::is_multivariate(model)) {
+                paste(
+                  "The row 'ICC (variance decomposition)' shows the ratio of posterior predictive",
+                  "variances from `performance::variance_decomposition()`.",
+                  "It is not comparable to the adjusted ICC."
+                )
               }
             )
-            if (!is.null(vars_brms)) {
-              vars$var.intercept <- attr(vars_brms, "var_rand_intercept")
-              vars$var.residual <- attr(vars_brms, "var_residual")
-            }
+          }
+          # fallback for univariate brms models: ratio of posterior predictive
+          # variances, shown in its own row (not comparable to the adjusted ICC)
+          if (is.null(vars) && show.icc && !insight::is_multivariate(model)) {
+            vars_brms <- tryCatch(
+              suppressWarnings(performance::variance_decomposition(model)),
+              error = function(e) NULL
+            )
           }
         } else {
           vars <- suppressWarnings(insight::get_variance(model))
@@ -723,11 +749,9 @@ tab_model <- function(
       icc <- NULL
 
       if (show.icc && is_mixed_model(model) && !is.null(vars) && !all(is.na(vars))) {
-        if (inherits(model, "brmsfit") && !is.null(vars_brms)) {
-          icc <- list(icc.adjusted = vars_brms$ICC_decomposed)
-        } else {
-          icc <- list(icc.adjusted = vars$var.random / (vars$var.random + vars$var.residual))
-        }
+        icc <- list(icc.adjusted = vars$var.random / (vars$var.random + vars$var.residual))
+      } else if (show.icc && !is.null(vars_brms) && !is.null(vars_brms$ICC_decomposed)) {
+        icc <- list(icc.decomposed = vars_brms$ICC_decomposed)
       }
 
       # Add r-squared statistic ----
